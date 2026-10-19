@@ -60,7 +60,7 @@ ReShade(`d3d12.dll`)와 DLSS5 애드온을 쓰면서 계산기의 네이티브 �
 
 → [가이드: ReShade·DLSS5와 함께 쓰기 (Loader 방식)](docs/COEXIST_RESHADE_DLSS.ko.md)
 
-> 2.3.1에서 Loader와 ReShade를 함께 쓰는 구성은 아직 실제 게임으로 확인하지 않았습니다. 자세한 내용은 가이드를 보세요.
+> 2026-10-14 실제 게임에서 Loader와 ReShade를 함께 켜도 게임이 꺼지지 않고 실행되는 것을 확인했습니다(PC 한 대, 계산기 연결은 아직 화면으로 확인하지 못함). DLSS5 애드온은 최신 버전이어야 합니다. RTSS(RivaTuner/MSI Afterburner)를 함께 쓴다면 [가이드의 RTSS 절](docs/COEXIST_RESHADE_DLSS.ko.md#rtssrivatunermsi-afterburner와-함께-쓰기)에 있는 설정이 필요합니다.
 
 ## 주의
 
