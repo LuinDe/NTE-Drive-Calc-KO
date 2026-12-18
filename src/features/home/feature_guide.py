@@ -1,6 +1,7 @@
 # 以无音效的普通弹窗展示工作台功能入口与简短操作说明。
 from __future__ import annotations
 
+from src.ui.common.text_catalog import TextActionButton, plain_label, resolve_text_catalog
 from dataclasses import dataclass
 from collections.abc import Callable
 
@@ -12,6 +13,7 @@ from PySide6.QtWidgets import (
 
 from src.app.theme import themed_style
 from src.app.window_geometry import fit_dialog_to_available_screen
+from src.ui.common.enum_text import ui_enum_text
 
 
 @dataclass(frozen=True)
@@ -31,94 +33,97 @@ class FeatureGuide:
 
 FEATURE_GUIDES = (
     FeatureGuide(
-        "기본 계산", "계산",
+        "基础计算", "计算",
         (
             GuideSection("", (
-                "먼저 선택한 위험 모드에 따라 데이터를 가져오세요.",
-                "「계산」에서 캐릭터 우선순위와 분배 설정을 선택하세요.",
-                "「계산 시작」을 클릭해 결과를 확인하세요; 마음에 들면 「장비 세팅 저장」을 클릭하세요.",
+                "先根据选择的风险模式获取数据。",
+                "在「计算」选择角色优先级和分配设置。",
+                "点击「开始计算」查看结果；满意后点击「保存配装」。",
             ), True),
-            GuideSection("저위험", ("작업 공간-가방 동기화(권장) 또는 계산-스캔 모드를 사용하세요.",)),
-            GuideSection("중위험", ("작업 공간-게임 데이터 동기화(권장)를 사용하세요. 가방 동기화보다 실시간으로 동기화할 수 있습니다.",)),
+            GuideSection("低风险", ("使用工作台-背包同步（推荐），或者计算-扫描模式。",)),
+            GuideSection("中风险", ("使用工作台-同步游戏数据（推荐），相比背包同步可实时同步。",)),
         ),
-        (("계산으로 이동", "execute"),),
+        (("前往计算", "execute"),),
     ),
     FeatureGuide(
-        "장비 세팅", "장비 세팅",
+        "配装功能", "配装",
         (
             GuideSection("", (
-                "「계산」에서 방안을 저장해 두었는지 확인하세요.",
-                "「장비 세팅」에서 캐릭터와 슬롯을 선택하고 「계산 세팅」과 「게임 세팅」을 확인하세요.",
-                "게임 내 장비가 필요하면 오른쪽 위에서 사용 가능한 장착 방식을 선택하세요.",
+                "确保已经在「计算」保存过方案。",
+                "在「配装」选择角色、槽位，查看「计算配装」与「游戏配装」。",
+                "需要游戏内装备时，右上角选择可用的装配方式。",
             ), True),
-            GuideSection("저위험", ("「자동 장착」을 사용할 수 있으며, 시간이 더 걸립니다.",)),
-            GuideSection("중위험", ("「고속 장착」을 사용할 수 있으며, 빠르고 편리합니다 (추천).",)),
+            GuideSection("低风险", ("可使用「自动装配」，耗时较长。",)),
+            GuideSection("中风险", ("可使用「极速装配」，方便快捷（推荐）。",)),
         ),
-        (("장비 세팅으로 이동", "equipment"),),
+        (("前往配装", "equipment"),),
     ),
     FeatureGuide(
-        "폐기 잠금", "저위험 계산, 중위험 창고 (권장)",
+        "弃置锁定", "低风险计算，中风险仓库（推荐）",
         (
-            GuideSection("저위험", (
-                "「계산」의 첫 단계에서 전체 스캔을 선택하고 「관리」를 클릭하세요.",
-                "「관리」에서 정상, 잠금 또는 폐기 기준을 선택하세요 (켜는 것을 잊지 마세요).",
-                "목표를 확인한 후 저장하세요. 스캔 완료 후 폐기 잠금이 천천히 진행됩니다.",
+            GuideSection("低风险", (
+                "在「计算」中第一步选择全量扫描，点击「管理」。",
+                "通过「管理」选择正常、锁定或弃置标准（记得开启）。",
+                "核对目标后保存，在扫描完成后会缓慢进行弃置锁定。",
             ), True),
-            GuideSection("중위험", (
-                '「창고」에서 콘솔을 선택해 상태를 "폐기/잠금/정상"으로 변경할 수 있습니다.',
-                "오른쪽 위 「관리」에서 정상, 잠금 또는 폐기 기준을 선택하세요 (켜는 것을 잊지 마세요).",
-                "목표를 확인한 후 저장하세요. 게임 내 콘솔에서 폐기 잠금이 빠르게 완료됩니다.",
+            GuideSection("中风险", (
+                "在「仓库」可以选中空幕改动状态“弃置/锁定/正常”。",
+                "通过右上角「管理」选择正常、锁定或弃置标准（记得开启）。",
+                "核对目标后保存，游戏内空幕会快速完成弃置锁定。",
             ), True),
         ),
-        (("계산으로 이동", "execute"), ("창고로 이동", "warehouse")),
+        (("前往计算", "execute"), ("前往仓库", "warehouse")),
     ),
     FeatureGuide(
-        "콘솔 감정", "감정",
+        "空幕鉴定", "鉴定",
         (GuideSection("", (
-            "콘솔 유형과 품질을 선택하세요.",
-            "이미지 선택, 붙여넣기, 스크린샷 또는 수동으로 속성을 입력하세요.",
-            "「이미지 분석」 또는 「감정 시작」을 클릭해 속성과 점수를 확인하세요.",
+            "选择空幕类型与品质。",
+            "选择图片、粘贴、截图，或手工填写属性。",
+            "点击「解析图片」或「开始鉴定」，查看属性和评分。",
         ), True),),
-        (("감정으로 이동", "identify"),),
+        (("前往鉴定", "identify"),),
     ),
     FeatureGuide(
-        "되감기", "도구 → 되감기 추천",
+        "倒带推荐", "工具 → 倒带推荐",
         (GuideSection("", (
-            "목표 캐릭터, 추천 방식, 목표 단계를 선택하세요.",
-            "「방안 생성」을 클릭해 각 슬롯의 추천을 확인하세요.",
-            "확인 후 「방안 저장」을 사용할 수 있습니다; 되감기를 맡기려면 「되감기 진행」을 이어서 선택하세요.",
+            "选择目标角色、推荐方式和目标档位。",
+            "点击「生成方案」，查看各位置的推荐。",
+            "确认后可「保存方案」；如要帮忙倒带，可再选择「进行倒带」。",
         ), True),),
-        (("도구로 이동", "toolbox"),),
+        (("前往工具", "toolbox"),),
     ),
     FeatureGuide(
-        "한계 이득", "전투 리포트 → 감사 → 한계 이득 계산",
+        "边际计算", "战报 → 审计 → 边际计算",
         (GuideSection("", (
-            "「전투 리포트」에서 분석 가능한 저장된 전투 리포트를 하나 여세요.",
-            "「감사」에서 「한계 이득 계산」을 클릭하고, 분석할 캐릭터를 선택한 뒤 후보 구성을 조정하세요.",
-            "「재계산」을 클릭해 현재와 후보의 피해를 비교하세요; 결과는 고정 축 추정치이며, 실측 전투 리포트는 변경하지 않습니다.",
+            "在「战报」打开一场可分析的已保存战报。",
+            "在「审计」点击「边际计算」，选择分析角色并调整候选配置。",
+            "点击「重算」比较当前与候选伤害；结果是固定轴估计，不改实测战报。",
         ), True),),
-        (("전투 리포트로 이동", "battle_report"),),
+        (("前往战报", "battle_report"),),
     ),
 )
 
 
 class FeatureGuideDialog(QDialog):
-    """Use a plain QDialog rather than an audible system message box."""
+    """普通帮助使用无系统提示音的 QDialog，导航仅消费显式点击。"""
 
-    def __init__(self, parent: QWidget, guide: FeatureGuide, navigate: Callable[[str], None]):
+    def __init__(self, parent: QWidget, guide: FeatureGuide, navigate: Callable[[str], None], *, text_catalog=None):
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self.setObjectName("featureGuideDialog")
-        self.setWindowTitle(guide.title + " · 기능 설명")
+        # 引导表保留中文原文作身份；展示时经冻结目录投影为译文。
+        tr = lambda text: ui_enum_text(self.text_catalog, text)  # noqa: E731
+        self.setWindowTitle(tr(guide.title) + resolve_text_catalog(text_catalog).render('ui.home.init.self_3'))
         self.setWindowModality(Qt.WindowModal)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 16)
         layout.setSpacing(14)
 
-        heading = QLabel(guide.title, self)
+        heading = plain_label(tr(guide.title), self)
         heading.setObjectName("featureGuideDialogTitle")
         heading.setStyleSheet(themed_style("font-size:18px;font-weight:700;color:#f0f6fc"))
         layout.addWidget(heading)
-        entry = QLabel("진입 경로:" + guide.entry, self)
+        entry = plain_label(resolve_text_catalog(text_catalog).render('ui.home.init.entry') + tr(guide.entry), self)
         entry.setObjectName("featureGuideEntry")
         entry.setWordWrap(True)
         layout.addWidget(entry)
@@ -132,11 +137,11 @@ class FeatureGuideDialog(QDialog):
         content_layout.setSpacing(10)
         for section in guide.sections:
             if section.title:
-                title = QLabel(section.title + "：", content)
+                title = plain_label(tr(section.title) + "：", content)
                 title.setStyleSheet(themed_style("font-weight:700;color:#58a6ff"))
                 content_layout.addWidget(title)
             for index, line in enumerate(section.lines, 1):
-                label = QLabel(f"{index}. {line}" if section.numbered else line, content)
+                label = plain_label(f"{index}. {tr(line)}" if section.numbered else tr(line), content)
                 label.setWordWrap(True)
                 label.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
                 content_layout.addWidget(label)
@@ -147,32 +152,62 @@ class FeatureGuideDialog(QDialog):
         actions = QHBoxLayout()
         actions.addStretch()
         for text, key in guide.destinations:
-            button = QPushButton(text, self)
+            button = QPushButton(tr(text), self)
             button.clicked.connect(lambda _checked=False, target=key: self._navigate(navigate, target))
             actions.addWidget(button)
-        close = QPushButton("닫기", self)
+        close = TextActionButton(resolve_text_catalog(text_catalog).render('common.close'), self)
         close.setDefault(True)
         close.clicked.connect(self.reject)
         actions.addWidget(close)
         layout.addLayout(actions)
-        fit_dialog_to_available_screen(self, QSize(650, 480 if guide.title == "폐기 잠금" else 360))
+        if guide.title in {"弃置锁定", "空幕鉴定", "倒带推荐", "边际计算"}:
+            self._fit_compact_content(layout, heading, entry, scroll, content_layout, actions)
+        else:
+            fit_dialog_to_available_screen(self, QSize(650, 360))
+
+    def _fit_compact_content(self, layout, heading, entry, scroll, content_layout, actions):
+        """先约束宽度，再按实际换行测高度；长说明仍由原正文视口滚动。"""
+        self.ensurePolished()
+        layout.activate()
+        margins = layout.contentsMargins()
+        labels = [heading, entry, *scroll.widget().findChildren(QLabel)]
+        natural_width = max(label.fontMetrics().horizontalAdvance(label.text()) for label in labels)
+        preferred_width = max(440, min(650, natural_width + margins.left() + margins.right() + 8))
+        fitted = fit_dialog_to_available_screen(self, QSize(preferred_width, 360))
+        # 按实际内容宽度测量，标题与入口不受正文滚动条影响。
+        body_width = max(1, self.contentsRect().width() - margins.left() - margins.right())
+        # QScrollArea 不向外传播正文的 heightForWidth，不能拿它的固定 sizeHint 猜空白。
+        # 预留主题滚动条宽度，避免初次布局按旧 sizeHint 先加滚动条、再挤窄正文的循环。
+        text_width = max(1, body_width - 2 * scroll.frameWidth() - scroll.verticalScrollBar().sizeHint().width())
+        content_height = content_layout.heightForWidth(text_width)
+        if content_height < 0:
+            content_height = content_layout.sizeHint().height()
+        entry_height = entry.heightForWidth(body_width)
+        if entry_height < 0:
+            entry_height = entry.sizeHint().height()
+        height = (margins.top() + margins.bottom() + 3 * layout.spacing()
+                  + heading.sizeHint().height() + entry_height + actions.sizeHint().height()
+                  + content_height + 2 * scroll.frameWidth()
+                  + self.height() - self.contentsRect().height())
+        fit_dialog_to_available_screen(self, QSize(fitted.width(), height))
 
     def _navigate(self, navigate: Callable[[str], None], key: str) -> None:
         self.accept()
         navigate(key)
 
 
-def add_feature_guides(layout: QVBoxLayout, parent: QWidget, navigate: Callable[[str], None]) -> None:
-    """Show six small buttons on one row without executing the feature."""
+def add_feature_guides(layout: QVBoxLayout, parent: QWidget, navigate: Callable[[str], None], *, text_catalog=None) -> None:
+    """只打开功能说明；不通过帮助按钮启动同步、装配或其他业务。"""
     row = QHBoxLayout()
     row.setSpacing(10)
     for guide in FEATURE_GUIDES:
-        button = QPushButton(guide.title, parent)
+        title = ui_enum_text(text_catalog, guide.title)
+        button = QPushButton(title, parent)
         button.setObjectName("featureGuideButton")
-        button.setAccessibleName(guide.title + "설명")
+        button.setAccessibleName(title + resolve_text_catalog(text_catalog).render('ui.home.add_feature_guides.button'))
         button.setFixedWidth(88)
         button.clicked.connect(
-            lambda _checked=False, item=guide: FeatureGuideDialog(parent, item, navigate).exec()
+            lambda _checked=False, item=guide: FeatureGuideDialog(parent, item, navigate, text_catalog=text_catalog).exec()
         )
         row.addWidget(button)
     row.addStretch()

@@ -81,5 +81,5 @@ def require_mouse_scan_runtime(
 ) -> MouseScanRuntimeReport:
     checked = report or probe_mouse_scan_runtime()
     if not checked.ok:
-        raise MouseScanRuntimeError("마우스 스캔 실행 환경 사전 검사 실패:" + "、".join(checked.failures))
+        raise MouseScanRuntimeError("鼠标扫描运行环境预检失败：" + "、".join(checked.failures))
     return checked

@@ -1,0 +1,925 @@
+{
+ "meta": {
+  "format": "nte-ko-assembly-fixes/1",
+  "generated_by": "work/assemble/make_fixes.py",
+  "applied_by": "tools/assemble_ko.py",
+  "order": [
+   "unify",
+   "glue",
+   "edits",
+   "overrides",
+   "spacing",
+   "keep-chinese"
+  ],
+  "later_step": "tools/apply_awakening_fixes.py (rebuild step 4, data/ko_awakening_fixes.json; maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파) rewrites the 22 edits and overrides whose reason says SUPERSEDED: their texts are an intermediate state in the withdrawn notation (Global 2.3.7 wording) and step 4's 'was'; rebuild from step 1 (work/align/rebuild_check.py runs the 4 steps)"
+ },
+ "unify": [
+  {
+   "id": "u_outer_realm",
+   "zh": [
+    "轨外"
+   ],
+   "from": [
+    "궤외지경",
+    "궤외 경계",
+    "궤외 영역",
+    "궤도 밖 영역",
+    "궤외"
+   ],
+   "to": "궤도 너머",
+   "reason": "official: 轨外之境 = 궤도 너머 (https://static.nanoka.cc/nte/1.5.4/ko/item.json abyss_ticket); the app's 轨外 is the short form of that mode; the candidate mixed 궤외/궤외지경/궤외 경계/궤외 영역/궤도 밖 영역"
+  },
+  {
+   "id": "u_world_boss",
+   "zh": [
+    "异象追猎"
+   ],
+   "from": [
+    "이상 현상 사냥",
+    "이상 현상 추격",
+    "이변 사냥"
+   ],
+   "to": "이상 추적",
+   "reason": "official: 异象追猎「…」 = 이상 추적 「…」 (https://static.nanoka.cc/nte/1.5.4/ko/item.json worldboss_material_01..06)"
+  },
+  {
+   "id": "u_ult_energy",
+   "zh": [
+    "终结能量"
+   ],
+   "from": [
+    "종결 에너지"
+   ],
+   "to": "울트에너지",
+   "reason": "official: 终结能量 = 울트에너지 in all character files (https://static.nanoka.cc/nte/1.5.4/ko/character/1036.json)"
+  },
+  {
+   "id": "u_rose_pact",
+   "zh": [
+    "玫约"
+   ],
+   "from": [
+    "장미 서약",
+    "장미 계약"
+   ],
+   "to": "장미의 약속",
+   "reason": "official: 「玫约子弹」 = 「장미의 약속 탄환」, 强制缔结玫约 = 강제로 장미의 약속을 맺는다 (https://static.nanoka.cc/nte/1.5.4/ko/character/1055.json)"
+  },
+  {
+   "id": "u_dark_thorn",
+   "zh": [
+    "暗棘"
+   ],
+   "from": [
+    "암극"
+   ],
+   "to": "암흑 가시",
+   "reason": "official: 「暗棘」 = 「암흑 가시」 (fork_Rose)"
+  },
+  {
+   "id": "u_jellyfish",
+   "zh": [
+    "水母弹"
+   ],
+   "from": [
+    "해파리탄"
+   ],
+   "to": "해파리 탄환",
+   "reason": "official (https://static.nanoka.cc/nte/1.5.4/ko/character/1070.json)"
+  },
+  {
+   "id": "u_crit_rate",
+   "zh": [
+    "暴击率"
+   ],
+   "from": [
+    "치명타 확률"
+   ],
+   "to": "치명 확률",
+   "reason": "official stat name 暴击率 = 치명 확률 (nanoka character stats); compounds 暴击率上限/最小值 follow it"
+  },
+  {
+   "id": "u_topple_intensity",
+   "zh": [
+    "失衡强度"
+   ],
+   "from": [
+    "스태거 강도"
+   ],
+   "to": "붕괴 강도",
+   "reason": "失衡强度 carries UnbalIntensityAdd = 倾陷强度 = 붕괴 강도 (maintainer: 倾陷 = 붕괴)"
+  },
+  {
+   "id": "u_shinku_rage",
+   "zh": [
+    "升腾"
+   ],
+   "from": [
+    "승천"
+   ],
+   "to": "적염 해방",
+   "reason": "official: 升腾之赤 = 적염 해방 (https://static.nanoka.cc/nte/1.5.4/ko/character/1076.json nouns.shinku_rage)"
+  },
+  {
+   "id": "u_shinku_watch",
+   "zh": [
+    "威慑凝视"
+   ],
+   "from": [
+    "위압의 응시"
+   ],
+   "to": "위압적 응시",
+   "reason": "official (1076.json abilities[6])"
+  },
+  {
+   "id": "u_shinku_alone",
+   "zh": [
+    "独行"
+   ],
+   "from": [
+    "독행"
+   ],
+   "to": "고독",
+   "reason": "official (1076.json abilities, glossary status official)"
+  },
+  {
+   "id": "u_erosion",
+   "zh": [
+    "蚀心"
+   ],
+   "from": [
+    "침심"
+   ],
+   "to": "잠식",
+   "reason": "official: 蚀心 = 잠식 (glossary official, check=true)"
+  },
+  {
+   "id": "u_fadia_state",
+   "zh": [
+    "敌神者"
+   ],
+   "from": [
+    "신을 대적하는 자"
+   ],
+   "to": "신의 대적자",
+   "reason": "official: 「敌神者」 = 「신의 대적자」 (https://static.nanoka.cc/nte/1.5.4/ko/character/1039.json)"
+  },
+  {
+   "id": "u_precise_tuning",
+   "zh": [
+    "精确调频"
+   ],
+   "from": [
+    "(?<!주파수 )정밀 조율"
+   ],
+   "to": "주파수 정밀 조율",
+   "reason": "official: 精确调频 = 주파수 정밀 조율 (1072.json)",
+   "regex": true
+  },
+  {
+   "id": "u_weak_point",
+   "zh": [
+    "弱点感应"
+   ],
+   "from": [
+    "약점 감응"
+   ],
+   "to": "약점 간파",
+   "reason": "official: 弱点感应 = 약점 간파"
+  },
+  {
+   "id": "u_glove",
+   "zh": [
+    "拳套"
+   ],
+   "from": [
+    "너클"
+   ],
+   "to": "글러브",
+   "reason": "拳套 has no official name; Global 2.3.7 uses 글러브 (拳套家具加成 → 글러브 가구 보너스); one Global string said 너클"
+  },
+  {
+   "id": "u_shield",
+   "zh": [
+    "护盾"
+   ],
+   "from": [
+    "보호막",
+    "실드"
+   ],
+   "to": "방어막",
+   "reason": "official game text renders 护盾 as 방어막 in every occurrence (1033/1039 abilities, console.json shield set: 护盾效果 = 방어막 효과); Global 2.3.7 used 보호막"
+  },
+  {
+   "id": "u_frozen",
+   "zh": [
+    "冻结"
+   ],
+   "from": [
+    "동결"
+   ],
+   "to": "고정",
+   "reason": "冻结 = 고정 in 259 of 267 entries (candidate 91, all chunks); 8 candidate strings said 동결"
+  },
+  {
+   "id": "u_companion_component",
+   "zh": [
+    "配套组件"
+   ],
+   "from": [
+    "연동 컴포넌트",
+    "매칭 컴포넌트",
+    "구성 컴포넌트",
+    "함께 제공되는 컴포넌트"
+   ],
+   "to": "호환 컴포넌트",
+   "reason": "配套组件 = 호환 컴포넌트 in 15 of 22 entries (candidate and chunks 1/2/4)"
+  },
+  {
+   "id": "u_linko_coattack",
+   "zh": [
+    "同频合击"
+   ],
+   "from": [
+    "동조 합동 공격",
+    "동조 합공"
+   ],
+   "to": "동기화 협공",
+   "reason": "official: 「同频合击」 = 「동기화 협공」 (https://static.nanoka.cc/nte/1.5.4/ko/character/1072.json abilities[0..1])"
+  },
+  {
+   "id": "u_cooldown",
+   "zh": [
+    "冷却"
+   ],
+   "from": [
+    "재사용 대기시간",
+    "재사용 대기 시간",
+    "재사용 대기 중"
+   ],
+   "to": "쿨타임",
+   "reason": "冷却 = 쿨타임 (official game text: '(쿨타임 30초)'; glossary; chunks 2/3/6); 11 candidate strings said 재사용 대기시간"
+  },
+  {
+   "id": "u_inferred",
+   "zh": [
+    "推断"
+   ],
+   "from": [
+    "추론"
+   ],
+   "to": "추정",
+   "reason": "推断 = 추정 (glossary, Global labels, chunks 2/3: 35 entries); 36 candidate sentences said 추론. 推论/推理/推导 keep 추론"
+  },
+  {
+   "id": "u_crit_policy",
+   "zh": [
+    "暴击策略"
+   ],
+   "from": [
+    "치명타 정책",
+    "치명 전략",
+    "치명 정책"
+   ],
+   "to": "치명타 전략",
+   "reason": "暴击策略 = 치명타 전략 (glossary); the candidate mixed 4 forms"
+  },
+  {
+   "id": "u_joint_metric",
+   "zh": [
+    "联合指标"
+   ],
+   "from": [
+    "통합 지표"
+   ],
+   "to": "공동 지표",
+   "reason": "联合 = 공동 in teams (chunk 1 联合指标 → 공동 지표, 联合增强 → 공동 강화); chunk 6 said 통합 지표"
+  }
+ ],
+ "glue": [
+  [
+   "비교에는대상",
+   "비교에는 대상"
+  ],
+  [
+   "항이같은",
+   "항이 같은"
+  ],
+  [
+   "중의임시",
+   "중의 임시"
+  ],
+  [
+   "피해가관측",
+   "피해가 관측"
+  ],
+  [
+   "여부는피해",
+   "여부는 피해"
+  ],
+  [
+   "결산의노바",
+   "결산의 노바"
+  ],
+  [
+   "안에악몽",
+   "안에 악몽"
+  ],
+  [
+   "확인에서같은",
+   "확인에서 같은"
+  ],
+  [
+   "명시했으므로분석",
+   "명시했으므로 분석"
+  ],
+  [
+   "이미대상",
+   "이미 대상"
+  ],
+  [
+   "비율로이번",
+   "비율로 이번"
+  ],
+  [
+   "신뢰도의동조",
+   "신뢰도의 동조"
+  ],
+  [
+   "불과하므로결과를",
+   "불과하므로 결과를"
+  ],
+  [
+   "외피를정식",
+   "외피를 정식"
+  ],
+  [
+   "표식은발동",
+   "표식은 발동"
+  ],
+  [
+   "대상은중복",
+   "대상은 중복"
+  ],
+  [
+   "안에서같은",
+   "안에서 같은"
+  ],
+  [
+   "필요하지만현재",
+   "필요하지만 현재"
+  ],
+  [
+   "캐릭터의정식",
+   "캐릭터의 정식"
+  ],
+  [
+   "확인하고이 보고서",
+   "확인하고 이 보고서"
+  ],
+  [
+   "같은nte-core",
+   "같은 nte-core"
+  ],
+  [
+   "channel어댑터",
+   "channel 어댑터"
+  ],
+  [
+   "expected_damage원본",
+   "expected_damage 원본"
+  ],
+  [
+   "계속순방향",
+   "계속 순방향"
+  ],
+  [
+   "신뢰도의Q 동작",
+   "신뢰도의 Q 동작"
+  ]
+ ],
+ "glue_reason": "KO 2.3.1 literals lost the space before a substituted term; zh/Korean word boundary restored",
+ "edits": {
+  "auto.services.battle_report.characters.daffodill_marginal.composition_replay.fb68f02c5": [
+   {
+    "old": "후보 5각은",
+    "new": "후보 돌파 효과 ⑤는",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "analysis_core.template.ta940554ea1": [
+   {
+    "old": "후보 5각은",
+    "new": "후보 돌파 효과 ⑤는",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "auto.services.battle_report.characters.daffodill_marginal.derived_rows.f5544a292": [
+   {
+    "old": "5각 추가 붕괴",
+    "new": "돌파 효과 ⑤ 추가 붕괴",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "auto.services.battle_report.characters.daffodill_marginal.composition_replay.tbcf9e5e4": [
+   {
+    "old": "후보 5각·",
+    "new": "후보 돌파 효과 ⑤·",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "auto.services.battle_report.mechanics.dot_state.reconstruct_dot_stack_states.t34cceea8": [
+   {
+    "old": "3각:",
+    "new": "돌파 효과 ③:",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "auto.services.battle_report.characters.daffodill.resonance_six_intervals.td9223df0": [
+   {
+    "old": "6각 공명",
+    "new": "돌파 효과 ⑥ 공명",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "auto.services.battle_report.characters.awakening.module.t27d42442": [
+   {
+    "old": "(6돌파 공명)",
+    "new": "(돌파 효과 ⑥ 공명)",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'; that withdrawn form of 六觉共鸣 came from Global ui.official_role.build_awakening_group.awakening_level_2 and chunk 2"
+   }
+  ],
+  "auto.services.battle_report.characters.shinku.infer.t09f8e6d9": [
+   {
+    "old": "(3돌파 공명 포함)",
+    "new": "(돌파 효과 ③ 공명 포함)",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "ui.official_role.build_awakening_group.explanation": [
+   {
+    "old": "3/6돌파 공명",
+    "new": "돌파 효과 ③/⑥ 공명",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "ui.official_role.refresh_effective_levels.effective_labels_skill_id": [
+   {
+    "old": "(3돌파 +1)",
+    "new": "(돌파 효과 ③ +1)",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "auto.services.static_catalog.formulas.service.support_entries.t5c23588b": [
+   {
+    "old": "3/6돌파 공명",
+    "new": "돌파 효과 ③/⑥ 공명",
+    "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+   }
+  ],
+  "ui.battle_report.emit_preset.summary_label": [
+   {
+    "old": "히트 리플레이",
+    "new": "히트별 리플레이",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "ui.battle_report.apply_preset.condition_note": [
+   {
+    "old": "히트 리플레이",
+    "new": "히트별 리플레이",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "ui.battle_report.build.timeline_card_timeline_layout_2": [
+   {
+    "old": "조정 후 히트 축",
+    "new": "조정 후 히트별 축",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "ui.battle_report.paintevent.painter_2": [
+   {
+    "old": "정식 히트 축",
+    "new": "정식 히트별 축",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "auto.services.battle_report.characters.shinku.estimate_one.tfe4110be": [
+   {
+    "old": "히트 축이",
+    "new": "히트별 축이",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "auto.services.battle_report.creation.counterfactual.without_observed_event.tb90a92ca": [
+   {
+    "old": "히트 축이",
+    "new": "히트별 축이",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "auto.services.battle_report.creation.evaluation.calculate_one.tf842018e": [
+   {
+    "old": "히트 축이",
+    "new": "히트별 축이",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "auto.features.battle_report.timeline.layout.format_analysis_evidence.t9aaac927": [
+   {
+    "old": "정식 히트 근거",
+    "new": "정식 히트별 근거",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "auto.services.battle_report.buffs.damage_stacks.append_interval.tbbe59315": [
+   {
+    "old": "히트 단위 순방향",
+    "new": "히트별 순방향",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "auto.services.battle_report.damage.counterfactual.compare.t3874b949": [
+   {
+    "old": "현재 히트 공식 계열",
+    "new": "현재 히트별 공식 계열",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "auto.services.battle_report.damage.counterfactual.compare.t3c6285f4": [
+   {
+    "old": "공용 히트 공식",
+    "new": "공용 히트별 공식",
+    "reason": "逐击 before a noun = 히트별 (glossary; 逐击轴/逐击重放/逐击公式/逐击证据 are 히트별 elsewhere in the pack)"
+   }
+  ],
+  "ui.allocation.persist_search_mode.qmessagebox": [
+   {
+    "old": "검색 티어",
+    "new": "탐색 티어",
+    "reason": "搜索 in the optimization sense = 탐색 (46 entries: chunks 1/2/4 and the candidate's 有界搜索 → 제한 탐색); 검색 stays for search boxes"
+   }
+  ],
+  "auto.app.facade.execute_allocation_inventory.a4c1da9a": [
+   {
+    "old": "검색 티어",
+    "new": "탐색 티어",
+    "reason": "搜索 in the optimization sense = 탐색 (46 entries: chunks 1/2/4 and the candidate's 有界搜索 → 제한 탐색); 검색 stays for search boxes"
+   }
+  ],
+  "auto.app.facade.execute_allocation_inventory.fa301825": [
+   {
+    "old": "심층 검색에는",
+    "new": "심층 탐색에는",
+    "reason": "搜索 in the optimization sense = 탐색 (46 entries: chunks 1/2/4 and the candidate's 有界搜索 → 제한 탐색); 검색 stays for search boxes"
+   },
+   {
+    "old": "빠른 검색을",
+    "new": "빠른 탐색을",
+    "reason": "搜索 in the optimization sense = 탐색 (46 entries: chunks 1/2/4 and the candidate's 有界搜索 → 제한 탐색); 검색 stays for search boxes"
+   }
+  ],
+  "warehouse.recommendation.reason.review_incomplete": [
+   {
+    "old": "검색 커버리지",
+    "new": "탐색 커버리지",
+    "reason": "搜索 in the optimization sense = 탐색 (46 entries: chunks 1/2/4 and the candidate's 有界搜索 → 제한 탐색); 검색 stays for search boxes"
+   }
+  ],
+  "auto.services.progression.stamina_service.init.t45e1a863": [
+   {
+    "old": "계획 검색 상한",
+    "new": "계획 탐색 상한",
+    "reason": "搜索 in the optimization sense = 탐색 (46 entries: chunks 1/2/4 and the candidate's 有界搜索 → 제한 탐색); 검색 stays for search boxes"
+   }
+  ],
+  "auto.storage.sqlite.teams.team_axis_graduation_results_dao.axis_result.tc9bf18ce": [
+   {
+    "old": "내용 해시",
+    "new": "내용 다이제스트",
+    "reason": "摘要 meaning a hash digest = 다이제스트 (chunk 1 ×5 and the candidate); a human summary stays 요약"
+   }
+  ],
+  "auto.integrations.distribution.data_lifecycle.restore_data_recovery.t0149c96b": [
+   {
+    "old": "파일 해시가",
+    "new": "파일 다이제스트가",
+    "reason": "摘要 meaning a hash digest = 다이제스트 (chunk 1 ×5 and the candidate); a human summary stays 요약"
+   }
+  ],
+  "auto.integrations.distribution.retired_files.accepted.t2b2e69dd": [
+   {
+    "old": "기록의 해시가",
+    "new": "기록의 다이제스트가",
+    "reason": "摘要 meaning a hash digest = 다이제스트 (chunk 1 ×5 and the candidate); a human summary stays 요약"
+   }
+  ],
+  "auto.storage.sqlite.teams.team_enhancement_dao.assert_team_result_context.t7fd3f812": [
+   {
+    "old": "요약 출처",
+    "new": "브리핑 출처",
+    "reason": "简报 = 브리핑 (9 chunk-1 entries); chunk 6 said 요약"
+   }
+  ],
+  "auto.features.settings.work_mode_card.begin.t4dcbfe3c": [
+   {
+    "old": "관련 컴포넌트",
+    "new": "호환 컴포넌트",
+    "reason": "配套组件 = 호환 컴포넌트 (unified term)"
+   }
+  ],
+  "ui.rules.summary.kind.cross_suit": [
+   {
+    "old": "빛 세트를",
+    "new": "「잃어버린 빛」 세트를",
+    "reason": "光套 = Suit6 「失落光芒」 = 「잃어버린 빛」 (official, console.json); chunk 4 uses 「잃어버린 빛」 세트"
+   }
+  ],
+  "static_catalog.formulas.label.l014": [
+   {
+    "old": "최종 출력에서 정수화합니다",
+    "new": "최종 출력에서 내림합니다",
+    "reason": "取整 in the damage settlement is floor (replay/support.py:29, explanation.py floor(...)); the pack writes 내림 (23 entries)"
+   }
+  ],
+  "static_catalog.formulas.label.l018": [
+   {
+    "old": "최종 정수화합니다",
+    "new": "최종 내림합니다",
+    "reason": "取整 in the damage settlement is floor (replay/support.py:29, explanation.py floor(...)); the pack writes 내림 (23 entries)"
+   }
+  ],
+  "static_catalog.formulas.label.l022": [
+   {
+    "old": "곱한 뒤 정수화합니다",
+    "new": "곱한 뒤 내림합니다",
+    "reason": "取整 in the damage settlement is floor (replay/support.py:29, explanation.py floor(...)); the pack writes 내림 (23 entries)"
+   }
+  ],
+  "static_catalog.formulas.label.l038": [
+   {
+    "old": "읽은 뒤 정수화합니다",
+    "new": "읽은 뒤 내림합니다",
+    "reason": "取整 in the damage settlement is floor (replay/support.py:29, explanation.py floor(...)); the pack writes 내림 (23 entries)"
+   }
+  ],
+  "auto.services.static_catalog.mechanics.models.module.tb7ac4dfe": [
+   {
+    "old": "최종 반올림",
+    "new": "최종 내림",
+    "reason": "取整 in the damage settlement is floor (replay/support.py:29, explanation.py floor(...)); the pack writes 내림 (23 entries)"
+   }
+  ],
+  "auto.services.battle_report.forks.state_refinement.rules_bit_game.tcd732558": [
+   {
+    "old": "조작 중 혼속성 피해",
+    "new": "조작 중 정신 피해",
+    "reason": "faithful to zh 心灵 (= 정신, official); chunk 3 had silently changed it to 혼속성 because the modifier is DamageUpPsycheBase - that possible upstream mislabel is reported, not fixed in the translation"
+   }
+  ],
+  "auto.services.battle_report.forks.state_refinement.rules_bit_game.t96ca026f": [
+   {
+    "old": "일반 공격 혼속성 피해 중첩",
+    "new": "일반 공격 정신 피해 중첩",
+    "reason": "faithful to zh 心灵 (= 정신, official); chunk 3 had silently changed it to 혼속성 because the modifier is DamageUpPsycheBase - that possible upstream mislabel is reported, not fixed in the translation"
+   }
+  ],
+  "allocation.strategy.role": [
+   {
+    "old": "캐릭터 순서대로 세팅,",
+    "new": "캐릭터 순서대로 장비 세팅,",
+    "reason": "maintainer decision: 配装 = 장비 세팅 (never 세팅/구성 alone)"
+   }
+  ],
+  "ui.allocation.build_plan_diff_dialog.caption": [
+   {
+    "old": "이번 세팅은",
+    "new": "이번 장비 세팅은",
+    "reason": "maintainer decision: 配装 = 장비 세팅 (never 세팅/구성 alone)"
+   }
+  ],
+  "allocation.results_diff.no_changes": [
+   {
+    "old": "이번 세팅은",
+    "new": "이번 장비 세팅은",
+    "reason": "maintainer decision: 配装 = 장비 세팅 (never 세팅/구성 alone)"
+   }
+  ],
+  "inventory.equipment.empty.saved_roles": [
+   {
+    "old": "일치하는 세팅된 캐릭터",
+    "new": "일치하는 장비 세팅된 캐릭터",
+    "reason": "maintainer decision: 配装 = 장비 세팅 (never 세팅/구성 alone)"
+   }
+  ],
+  "auto.features.allocation.execute_page.add_scan_mode_options.t343e6864": [
+   {
+    "old": "스캔 없이 바로 재배치",
+    "new": "스캔 없이 바로 다시 장비 세팅",
+    "reason": "maintainer decision: 配装 = 장비 세팅 (never 세팅/구성 alone)"
+   }
+  ],
+  "auto.features.battle_report.marginal.page.profiles.t5c94030b": [
+   {
+    "old": "계산 장비 세팅이",
+    "new": "계산 세팅이",
+    "reason": "glossary: 计算配装 = 계산 세팅 (check=true)"
+   }
+  ],
+  "rewind.slots.refresh_rewind_metric_labels.label.state": [
+   {
+    "old": " ·보유",
+    "new": " · 보유",
+    "reason": "join separator ' · ' keeps a space on both sides as in zh"
+   }
+  ],
+  "rewind.slots.populate_rewind_slot_grid.probability_label.state": [
+   {
+    "old": " ·보유",
+    "new": " · 보유",
+    "reason": "join separator ' · ' keeps a space on both sides as in zh"
+   }
+  ],
+  "battle_report.history.summary": [
+   {
+    "old": "  ·DPS",
+    "new": "  ·  DPS",
+    "reason": "join separator ' · ' keeps a space on both sides as in zh"
+   }
+  ],
+  "auto.services.battle_report.targets.encounter.catalog.outer_candidates.feb6c1325": [
+   {
+    "old": "궤도 너머 ·{value}",
+    "new": "궤도 너머 · {value}",
+    "reason": "join separator ' · ' keeps a space on both sides as in zh"
+   }
+  ],
+  "auto.services.battle_report.mechanics.dot_evidence.dot_final_basis.t8514155a": [
+   {
+    "old": "; 그중",
+    "new": "; 그중 ",
+    "reason": "edge whitespace restored to zh (runtime join)"
+   }
+  ],
+  "auto.storage.sql_labels.ta77424dea4": [
+   {
+    "old": "개 출처 행",
+    "new": " 개 출처 행",
+    "reason": "edge whitespace restored to zh (runtime join)"
+   }
+  ],
+  "ui.settings.component_risk_prefix": [
+   {
+    "old": "위험 안내:",
+    "new": "위험 안내: ",
+    "reason": "prefix is concatenated with the body (zh '风险提示：' + body); Korean needs ': ' (lint: info only)"
+   }
+  ],
+  "ui.settings.confirm_mode.dialog_2": [
+   {
+    "old": "모드",
+    "new": " 모드",
+    "reason": "title = dialog + mode label + dialog_2 (work_mode_card.py:668): '전환 확인: 저위험 모드'"
+   }
+  ],
+  "auto.features.static_catalog.domain_pages.monsters.browse_models.home_badge.a4936d19": [
+   {
+    "old": "개의 사냥 대상",
+    "new": "개의 추적 대상",
+    "reason": "追猎 = 추적 (official 异象追猎 = 이상 추적)"
+   }
+  ],
+  "auto.services.battle_report.characters.passives.module.t58361d72": [
+   {
+    "old": "시작 시 사이클 값은",
+    "new": "시작 시 사이클 수치는",
+    "reason": "official: 环合值 = 사이클 수치"
+   }
+  ],
+  "ui.static_catalog.domain_pages.forks.components.event_labels_15": [
+   {
+    "old": "종결 스킬 사용",
+    "new": "울티메이트 사용",
+    "reason": "终结技 is the ultimate (official 极轨终结 = 울티메이트); 终结技能量 = ultimate energy (official 终结能量 = 울트에너지)"
+   }
+  ],
+  "auto.features.battle_report.marginal.character_panel.module.e64d2021": [
+   {
+    "old": "추가 종결 스킬 에너지",
+    "new": "추가 울트에너지",
+    "reason": "终结技 is the ultimate (official 极轨终结 = 울티메이트); 终结技能量 = ultimate energy (official 终结能量 = 울트에너지)"
+   }
+  ],
+  "auto.services.static_catalog.formulas.service.support_entries.t7122d56c": [
+   {
+    "old": "기본 보호막 없음",
+    "new": "기본 방어막 없음",
+    "reason": "盾/护盾 = 방어막 (official)"
+   },
+   {
+    "old": "실제로 보호막이",
+    "new": "실제로 방어막이",
+    "reason": "盾/护盾 = 방어막 (official)"
+   }
+  ],
+  "static_catalog.formulas.label.l079": [
+   {
+    "old": "블라썸 꽃 한 송이 피해",
+    "new": "꽃 한 송이당 블라썸 피해",
+    "reason": "单朵创生伤害 = Blossom (创生, official 블라썸) damage of one flower; 블라썸 꽃 mixed the reaction and the official 창조의 꽃"
+   }
+  ],
+  "static_catalog.formulas.label.l287": [
+   {
+    "old": "방어막와",
+    "new": "방어막과",
+    "reason": "particle after the unified term 방어막 (실드와 -> 방어막과)"
+   }
+  ],
+  "auto.services.battle_report.creation.counterfactual.module.tc9603ccb": [
+   {
+    "old": "최초 계약 체결",
+    "new": "첫 약속 체결",
+    "reason": "首次缔约 = first conclusion of the 장미의 약속 (official 缔结玫约 = 장미의 약속을 맺는다)"
+   }
+  ]
+ },
+ "overrides": {
+  "auto.services.battle_report.characters.awakening.module.t0092d8ae": {
+   "ko": "하나된 신성의 소유자 (돌파 효과 ⑥ 공명)",
+   "reason": "official awakening/resonance name from nanoka 1.5.4 (the app drops 「」 and ！); SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'; 归一的「圣洁」之人 = 하나된 「신성」의 소유자 (1039.json resonance)"
+  },
+  "auto.services.battle_report.characters.awakening.module.t83170de9": {
+   "ko": "만물이 공명하는 순간 (돌파 효과 ⑥ 공명)",
+   "reason": "official awakening/resonance name from nanoka 1.5.4 (the app drops 「」 and ！); SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'; 万籁同频的刹那！ = 만물이 공명하는 순간! (1072.json resonance)"
+  },
+  "auto.services.battle_report.characters.awakening.module.t5e39bdd9": {
+   "ko": "축복을 저주하는 자 (돌파 효과 ③)",
+   "reason": "official awakening/resonance name from nanoka 1.5.4 (the app drops 「」 and ！); SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'; 诅咒祝福之人 = 축복을 저주하는 자 (1039.json awaken)"
+  },
+  "auto.services.battle_report.characters.awakening.module.tae7e0d9c": {
+   "ko": "온 세상의 메아리를 받아라 (돌파 효과 ⑥)",
+   "reason": "official awakening/resonance name from nanoka 1.5.4 (the app drops 「」 and ！); SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'; 世界将予你回声！ = 온 세상의 메아리를 받아라! (1072.json awaken)"
+  },
+  "auto.services.battle_report.characters.awakening.module.tbb812545": {
+   "ko": "개근상 장학금 (돌파 효과 ③)",
+   "reason": "official awakening/resonance name from nanoka 1.5.4 (the app drops 「」 and ！); SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'; 全勤奖金 = 개근상 장학금 (1019.json awaken)"
+  },
+  "auto.services.battle_report.characters.daffodill.native_intervals.tc6f1d5e4": {
+   "ko": "Q 동작은 같은 대상에 통찰을 최대 2중첩까지 부여합니다. 돌파 효과 ④는 중첩당 다포딜 본인의 붕괴 피해만 높입니다. 구간은 축에서 관측된 같은 대상의 붕괴 정산 묶음만 포함합니다.",
+   "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+  },
+  "auto.services.battle_report.characters.daffodill.native_intervals.t1acdf861": {
+   "ko": "후보 설정에서 돌파 효과 ⑤를 활성화했습니다. 0돌파 기본 통찰은 이미 1회 추가 정산되었고, 돌파 효과 ⑤는 원본 축의 Q 동작이 같은 대상에 부여한 통찰 중첩마다 1회씩 더 추가합니다. 따라서 1중첩이면 총 2회, 돌파 효과 ③으로 2중첩까지 쌓이면 총 3회입니다. 파생 행은 기본 대비 초과분만 나타내며 원본 히트에 기록되지 않습니다.",
+   "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'"
+  },
+  "auto.services.battle_report.characters.daffodill_marginal.derived_rows.fd0ab5523": {
+   "ko": "후보 돌파 효과 ⑤는 원본 축의 같은 대상 통찰 {ordinal}중첩에 따라 기존 붕괴 시점에 다포딜 개인 붕괴 정산을 1회 추가합니다. 0돌파 기본 정산 1회는 원본 히트가 그대로 유지하므로 총 횟수는 1 + 통찰 중첩 수입니다. 공식 앵커: {anchor_basis}",
+   "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'; '；' between full sentences -> '. '"
+  },
+  "analysis_core.template.t980f65754a": {
+   "ko": "후보 돌파 효과 ⑤는 원본 축의 같은 대상 통찰 {ordinal}중첩에 따라 기존 붕괴 시점에 다포딜 개인 붕괴 정산을 1회 추가합니다. 0돌파 기본 정산 1회는 원본 히트가 그대로 유지하므로 총 횟수는 1 + 통찰 중첩 수입니다. 공식 앵커: {basis}",
+   "reason": "SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 一觉…六觉 / 觉醒一…六 = Lv.1 각성…Lv.6 각성, 零觉 = Lv.0 각성): intermediate step-1 text in the withdrawn notation 돌파 효과 ①…⑥ / 0돌파 (Global 2.3.7 wording), kept as step 4's 'was'; same text as the Python-side sibling"
+  },
+  "auto.services.battle_report.creation.evaluation.module.t7a29c22d": {
+   "ko": "창조의 줄기의 안정된 식별자가 없어 꽃 히트를 각 줄기로 되돌릴 수 없습니다.",
+   "reason": "official: 创生株 = 창조의 줄기 (glossary check=true; nanoka 1010.json)"
+  },
+  "teams.graduation.target.fork_none": {
+   "ko": "미장착",
+   "reason": "inserted as {fork} in teams.graduation.target.member ('…; 아크 {fork}'); style: 未X -> 미X"
+  },
+  "battle_report.hit_inspection.side.team": {
+   "ko": "팀",
+   "reason": "same zh 队伍 as teams.graduation.axis.advice.team, which wins the projection; rendered by key it said 파티, projected it said 팀 - one wording for both paths (glossary 队伍 = 팀)"
+  },
+  "teams.graduation.axis.advice.team": {
+   "ko": "팀",
+   "reason": "team-level row label in graduation advice; teams feature uses 팀 (glossary 队伍 = 팀); it is also the projection winner for the zh text 队伍"
+  },
+  "auto.services.battle_report.targets.encounter.catalog.feast_candidates.fd875a0a9": {
+   "ko": "쟁봉 연회 · {value} · {value_2}{option_suffix}",
+   "reason": "争锋赏宴 = 쟁봉 연회 like its projection sibling build_feast_detail.f2e66e9b9 (this key wins the projection, so the candidate's 경합의 향연 was what users saw)"
+  },
+  "analysis_core.template.t9a84812fcc": {
+   "ko": "정식 상태 머신은 이번 히트 전에 {v1}중첩이었습니다. 과거의 순수 자체 틱 축은 잠식이 단일분 또는 정식 전량으로 정산될 수 있음을 증명하며, 이번 히트는 두 유형 중 {v2}(으)로만 일치합니다. 치명타는 틱 전체 단위로 한 번 선택하며, 이 선택은 정식 중첩 수에 반영하지 않습니다",
+   "reason": "same text as battle_report.audit.basis.erosion_layers, which wins the projection of this line"
+  },
+  "analysis_core.template.t6733f87131": {
+   "ko": "이번 전투의 고정 캐릭터 레벨 돌파로 {definition}이(가) 해금되었습니다. 감사된 캐릭터 패시브 이벤트 {event}에 따라 투영합니다. 런타임 Buff 이벤트를 사용할 수 있으면 여전히 고신뢰 근거가 우선합니다.",
+   "reason": "same text as auto.services.battle_report.buffs.interval_support.basis.fcb18edcd (projection winner); SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 突破 = 돌파): its 레벨 돌파 for 突破 is the intermediate step-1 wording of the withdrawn rule (Global 2.3.7 wording), kept as step 4's 'was'"
+  },
+  "auto.services.battle_report.damage.skill_evidence.load.f50e07357": {
+   "ko": "고정된 잔홍 레벨 돌파가 정식 스코치 기록 {original_damage_id}을(를) {damage_id}(으)로 교체합니다",
+   "reason": "same text as analysis_core.template.t657a1a802d; this key wins the projection (style: complete statement takes -습니다); SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 突破 = 돌파): its 레벨 돌파 for 突破 is the intermediate step-1 wording of the withdrawn rule (Global 2.3.7 wording), kept as step 4's 'was'"
+  }
+ },
+ "spacing": {
+  "enabled": true,
+  "skip_keys": [
+   "analysis_core.template.t0aa9148b02"
+  ],
+  "reason": "style_ko.txt section 3: ', ' ': ' '; ' (53 candidate entries had ';팀', ',{remaining}' ...). t0aa9148b02 is a CSV header: its commas stay without spaces."
+ }
+}

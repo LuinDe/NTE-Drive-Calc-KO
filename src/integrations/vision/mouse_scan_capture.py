@@ -8,7 +8,7 @@ from typing import Protocol
 
 import numpy as np
 
-from src.scanner.window_capture import WindowRect, get_foreground_client_rect
+from src.integrations.vision.window_capture import WindowRect, get_foreground_client_rect
 
 
 @dataclass(frozen=True)
@@ -46,7 +46,7 @@ class ForegroundWindowFrameProvider:
         screenshot = self._sct.grab(rect.to_mss_monitor())
         image = np.array(screenshot)
         if image.ndim != 3 or image.shape[2] < 3:
-            raise RuntimeError("전경 창 스크린샷 형식이 잘못되었습니다")
+            raise RuntimeError("前台窗口截图格式无效")
         return MouseCapturedFrame(
             image=image[:, :, :3].copy(),
             rect=rect,

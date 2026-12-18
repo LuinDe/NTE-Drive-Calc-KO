@@ -1,55 +1,58 @@
 # 展示简洁的旧版组件升级步骤，技术证据按需展开。
 from __future__ import annotations
 
+from src.ui.common.text_catalog import TextActionButton, plain_label, resolve_text_catalog
+from src.ui.common.enum_text import ui_enum_text
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QPushButton, QVBoxLayout
 
 from src.app.theme import theme_color
 from src.app.window_geometry import fit_dialog_to_available_screen
 
 
-_STEP_LABELS = ("기존 컴포넌트 확인", "기존 배포 정리", "작업 모드 확인", "현재 컴포넌트 배포 (필요 시)")
+_STEP_LABELS = ("核对旧组件", "清理旧部署", "确认工作模式", "部署当前组件（按需）")
 _STAGES = {
-    "cleanup": (1, "이전 버전 컴포넌트 발견", "이전 배포가 현재 버전과 일치하지 않습니다.", "게임을 완전히 종료하세요; Loader 사용자는 런처도 종료해야 합니다. 그다음 이전 컴포넌트를 정리하세요.", "기존 컴포넌트 정리"),
-    "path": (0, "게임 위치 확인 필요", "이전 배포의 게임 경로가 아직 확인되지 않았습니다.", "환경 설정으로 이동해 현재 게임의 HTGame.exe를 선택한 뒤 다시 확인하세요.", "환경 설정으로 이동"),
-    "mode": (2, "구버전 컴포넌트 정리 완료", "정리하면 동기화가 일시 중지되며, 기존 계정 데이터는 그대로 유지됩니다.", "작업 모드 설정으로 이동해 필요한 모드를 다시 선택하고 확인하세요. 기존 모드를 계속 사용하더라도 확인이 필요합니다.", "작업 모드 확인"),
-    "deploy": (3, "현재 컴포넌트 배포 준비", "작업 모드가 확인되었습니다. 컴포넌트는 아직 배포 대기 중입니다.", "환경 설정으로 이동해 선택한 D3D 또는 Loader 방식으로 배포하세요. 배포 전에 게임을 종료하고, Loader는 런처도 종료해야 합니다. 배포 후 검사 상세에서 동기화 상태를 확인할 수 있습니다.", "배포로 이동"),
-    "done": (2, "정리 완료", "현재 모드에서는 네이티브 컴포넌트를 배포할 필요가 없습니다.", "동기화가 필요하면 작업 공간의 안내에 따라 동기화를 켜세요.", "가이드 완료"),
+    "cleanup": (1, "发现旧版组件", "旧部署与当前版本不一致。", "完全退出游戏；Loader 用户还需退出启动器。随后清理旧组件。", "清理旧组件"),
+    "path": (0, "需要确认游戏位置", "旧部署的游戏路径尚未确认。", "前往环境设置，选择当前游戏的 HTGame.exe，再重新核对。", "前往环境设置"),
+    "mode": (2, "旧组件已清理", "清理会暂停同步，原有账号数据仍保留。", "前往工作模式设置，重新选择并确认需要的模式；继续使用原模式也需要确认。", "确认工作模式"),
+    "deploy": (3, "准备部署当前组件", "工作模式已确认，组件尚待部署。", "前往环境设置，按选定的 D3D 或 Loader 方式部署；部署前退出游戏，Loader 还需退出启动器。部署后可在检测详情查看同步状态。", "前往部署"),
+    "done": (2, "清理已完成", "当前模式无需部署原生组件。", "如需同步，请按工作台提示开启同步。", "完成引导"),
 }
 
 
 class ComponentUpgradeDialog(QDialog):
     def __init__(self, parent, *, stage: str, detail: str, method: str,
-                 on_action):
+                 on_action, text_catalog=None):
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self.setObjectName("componentUpgradeDialog")
-        self.setWindowTitle("구버전 플러그인 업그레이드 안내")
+        self.setWindowTitle(resolve_text_catalog(text_catalog).render('ui.settings.init.self'))
         self.setWindowModality(Qt.WindowModal)
         self._on_action = on_action
         self._stage = stage
         layout = QVBoxLayout(self)
         layout.setContentsMargins(22, 20, 22, 18)
         layout.setSpacing(12)
-        self.steps = QLabel(self)
+        self.steps = plain_label(self)
         self.steps.setObjectName("componentUpgradeSteps")
         self.steps.setWordWrap(True)
         layout.addWidget(self.steps)
-        self.title = QLabel(self)
+        self.title = plain_label(self)
         self.title.setObjectName("componentUpgradeTitle")
         self.title.setStyleSheet(f"color:{theme_color('#f0f6fc')};font-size:17px;font-weight:700")
         layout.addWidget(self.title)
-        self.reason = QLabel(self)
+        self.reason = plain_label(self)
         self.reason.setWordWrap(True)
         layout.addWidget(self.reason)
-        self.next_step = QLabel(self)
+        self.next_step = plain_label(self)
         self.next_step.setWordWrap(True)
         layout.addWidget(self.next_step)
-        self.technical_toggle = QPushButton("확인 근거 보기 ▾", self)
+        self.technical_toggle = TextActionButton(resolve_text_catalog(text_catalog).render('ui.settings.init.technical_toggle'), self)
         self.technical_toggle.setObjectName("componentUpgradeTechnicalToggle")
         self.technical_toggle.setFlat(True)
         self.technical_toggle.setFocusPolicy(Qt.StrongFocus)
         layout.addWidget(self.technical_toggle)
-        self.technical = QLabel(detail or "이번에는 추가 진단 정보가 없습니다.", self)
+        self.technical = plain_label(detail or resolve_text_catalog(text_catalog).render('ui.settings.init.technical'), self)
         self.technical.setObjectName("componentUpgradeTechnical")
         self.technical.setTextFormat(Qt.PlainText)
         self.technical.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
@@ -59,7 +62,7 @@ class ComponentUpgradeDialog(QDialog):
         self.technical_toggle.clicked.connect(self._toggle_technical)
         actions = QHBoxLayout()
         actions.addStretch()
-        self.cancel = QPushButton("나중에 처리", self)
+        self.cancel = TextActionButton(resolve_text_catalog(text_catalog).render('ui.settings.init.cancel'), self)
         self.cancel.setDefault(True)
         self.cancel.clicked.connect(self.reject)
         actions.addWidget(self.cancel)
@@ -74,7 +77,7 @@ class ComponentUpgradeDialog(QDialog):
     def _toggle_technical(self):
         visible = not self.technical.isVisible()
         self.technical.setVisible(visible)
-        self.technical_toggle.setText("확인 근거 접기 ▴" if visible else "확인 근거 보기 ▾")
+        self.technical_toggle.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.toggle_technical.technical_toggle') if visible else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.init.technical_toggle'))
         fit_dialog_to_available_screen(self, QSize(600, 400 if visible else 310))
 
     def show_stage(self, stage: str, *, method: str) -> None:
@@ -82,16 +85,17 @@ class ComponentUpgradeDialog(QDialog):
         index, title, reason, next_step, action = _STAGES[stage]
         self.steps.setText("  ›  ".join(
             (f"● {label}" if position == index else f"○ {label}")
-            for position, label in enumerate(_STEP_LABELS)
+            for position, label in enumerate(ui_enum_text(getattr(self, 'text_catalog', None), _STEP_LABELS))
         ))
         self.title.setText(title)
-        self.reason.setText("원인: " + reason)
+        self.reason.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.show_stage.reason') + reason)
         if stage == "deploy":
-            next_step = next_step.replace("D3D 또는 Loader", "Loader" if method == "loader" else "D3D")
-        self.next_step.setText("다음 단계: " + next_step)
+            next_step = next_step.replace("D3D 或 Loader", "Loader" if method == "loader" else "D3D")
+        self.next_step.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.show_stage.next_step') + next_step)
         self.action.setText(action)
 
     def _act(self) -> None:
+        # 显式按钮交给引导 owner；仅展示阶段不执行清理或部署。
         stage = self._stage
         self.accept()
         self._on_action(stage)

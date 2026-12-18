@@ -1,11 +1,13 @@
 # 在后台执行显式组件更新，界面只解释前置条件和已确认的操作结果。
+from src.ui.common.enum_text import ui_enum_text
+from src.ui.common.text_catalog import plain_tooltip, resolve_text_catalog
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QThread, Signal
 from PySide6.QtWidgets import QMessageBox
 
-from src.integrations.native_capture_process import native_game_pid
-from src.integrations.operation_guard import bind_execution_guard
+from src.integrations.game_runtime.native_capture_process import native_game_pid
+from src.integrations.runtime.operation_guard import bind_execution_guard
 
 
 class _UpdateWorker(QThread):
@@ -27,57 +29,82 @@ class _UpdateWorker(QThread):
 class NativePluginUpdateController(QObject):
     changed = Signal()
 
-    def __init__(self, *, context, policy, session, loader, generation, maintenance, parent):
+    def __init__(self, *, context, policy, session, loader, generation, maintenance, parent, text_catalog=None):
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self.context, self.policy, self.session = context, policy, session
         self.loader, self.generation = loader, generation
         self.worker = None
         self.maintenance = maintenance
         self._stopping = False
+        self._closing = False
         self._result_handled = False
 
     @property
     def running(self):
         return self.worker is not None or self.maintenance.uncertain
 
+    def is_running(self):
+        # 未消费 finished 前仍持有线程；维护结果未知则只由 running 保留业务门禁。
+        return self.worker is not None
+
     def request(self):
-        if self.running:
+        if self._closing or self.running:
             return
         owner = self.parent()
+        context, expected = self.context, self.generation()
+        root = context.paths.root
+        worker = None
+        # 确认框会运行嵌套事件循环；权限绑定必须属于打开确认前的代次，不能事后收编。
+        guard = bind_execution_guard(self.policy.require,
+            should_stop=lambda: self._closing or self.context is not context
+            or (worker is not None and worker.isInterruptionRequested()), generation=self.generation)
         try:
-            self.policy.require('native_load')
+            guard('native_load')
             pid = native_game_pid()
             if pid is None:
-                raise RuntimeError('게임이 아직 실행되지 않아 핫 업데이트할 수 있는 실행 중인 플러그인이 없습니다.\n'
-                                   '게임을 시작하기 전에 컴포넌트를 업데이트하려면 “네이티브 컴포넌트 배포”를 클릭하세요. '
-                                   '핫 업데이트하려면 먼저 게임을 시작한 뒤 이 버튼을 클릭하세요.')
+                raise RuntimeError('游戏尚未启动，当前没有运行中的插件可热更新。\n'
+                                   '要在启动游戏前更新组件，请点击“部署原生组件”；'
+                                   '要热更新，请先启动游戏后再点击本按钮。')
             settings = self.policy.settings
-            if self.policy.deployment_record.get('loading_method') == 'loader':
+            deployment = self.policy.deployment_record
+            if deployment.get('loading_method') == 'loader':
                 workspace = self.loader.native_workspace_record
                 if workspace is None:
-                    raise RuntimeError('Loader 실행 디렉터리 기록이 없습니다.')
+                    raise RuntimeError('缺少 Loader 运行目录记录。')
                 directory = workspace.directory
             else:
                 directory = Path(settings.game_executable).parent
             if not directory.is_absolute():
-                raise RuntimeError('게임 컴포넌트 디렉터리가 아직 확인되지 않았습니다.')
+                raise RuntimeError('游戏组件目录尚未确认。')
         except Exception as error:
-            QMessageBox.warning(owner, '자체 플러그인 업데이트', str(error))
+            QMessageBox.warning(owner, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.request.qmessagebox'), ui_enum_text(getattr(self, 'text_catalog', None), str(error)))
             return
-        if QMessageBox.question(owner, '자체 플러그인 업데이트',
-            'Calc와 게임은 열어 둔 채로 진행할 수 있습니다.\n동기화, HUD, 성능 표시가 잠시 일시 중지되며, 업데이트 후 현재 켜기/끄기 설정에 따라 다시 연결합니다.'
-            '\n전투 리포트 녹화나 게임 쓰기 작업이 진행 중이면 강제로 업데이트하지 않습니다. D3D 호스트가 바뀐 경우에는 여전히 게임을 종료해야 합니다.',
+        if QMessageBox.question(owner, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.request.qmessagebox'),
+            plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.request.qmessagebox_2')),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             return
+        if self._closing or self.running or self.context is not context or self.generation() != expected:
+            return
+        try:
+            guard('native_load')
+            # 账号、模式之外，游戏进程和本机部署目标也可能在确认期间变化。
+            workspace = self.loader.native_workspace_record if deployment.get('loading_method') == 'loader' else None
+            if (native_game_pid() != pid or self.policy.deployment_record != deployment
+                    or self.policy.settings.game_executable != settings.game_executable
+                    or (deployment.get('loading_method') == 'loader'
+                        and (workspace is None or workspace.directory != directory))):
+                raise RuntimeError('游戏进程或组件目录已改变，请重新发起更新。')
+        except Exception as error:
+            if not self._closing and self.generation() == expected:
+                QMessageBox.warning(owner, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.request.qmessagebox'), ui_enum_text(getattr(self, 'text_catalog', None), str(error)))
+            return
         worker = _UpdateWorker(None, self)
-        guard = bind_execution_guard(self.policy.require, should_stop=worker.isInterruptionRequested,
-                                     generation=self.generation)
-        root = self.context.paths.root
         try:
             self.maintenance.begin()
         except Exception as error:
             worker.deleteLater()
-            QMessageBox.warning(owner, '자체 플러그인 업데이트', str(error))
+            QMessageBox.warning(owner, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.request.qmessagebox'), ui_enum_text(getattr(self, 'text_catalog', None), str(error)))
             return
 
         def work():
@@ -89,7 +116,7 @@ class NativePluginUpdateController(QObject):
         self._stopping = False
         self._result_handled = False
         self._target_directory = directory
-        self._request_generation = self.generation()
+        self._request_generation = expected
         worker.result_ready.connect(self._result)
         worker.finished.connect(self._finished)
         worker.start()
@@ -108,7 +135,7 @@ class NativePluginUpdateController(QObject):
                 if recorded_directory.name.lower() == 'htgame.exe':
                     recorded_directory = recorded_directory.parent
                 if recorded_directory != self._target_directory.resolve():
-                    raise RuntimeError('플러그인은 업데이트되었지만 배포 디렉터리 기록이 변경되었습니다. 컴포넌트를 확인한 뒤 기능을 복구하세요.')
+                    raise RuntimeError('插件已更新，但部署目录记录已改变；请核对组件后恢复功能。')
                 key = 'native_workspace_files' if record.get('loading_method') == 'loader' else 'managed_files'
                 record[key] = {**record.get(key, {}), **result.managed_files}
                 record['deployment_layout'] = result.layout
@@ -122,21 +149,32 @@ class NativePluginUpdateController(QObject):
         if isinstance(result, Exception):
             detail = str(result)
             if self.maintenance.uncertain:
-                detail += '\n업데이트 또는 등록이 확인되지 않아 관련 네이티브 기능은 일시 중지 상태로 유지됩니다. 업데이트를 반복하지 말고 확인한 뒤 복구하세요.'
-            QMessageBox.warning(self.parent(), '자체 플러그인 업데이트', detail)
+                detail += '\n更新或登记未确认，相关原生功能保持暂停；不要重复更新，请核对恢复。'
+            QMessageBox.warning(self.parent(), resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.request.qmessagebox'), detail)
         else:
-            QMessageBox.information(self.parent(), '자체 플러그인 업데이트', result.detail +
-                                    '\n기능 스케줄링을 재개했으며 현재 켜기/끄기 설정에 따라 다시 연결하는 중입니다. 각 기능의 준비 여부는 해당 상태를 확인하세요.')
+            QMessageBox.information(self.parent(), resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.request.qmessagebox'), plain_tooltip(result.detail +
+                                    resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.result.qmessagebox')))
 
     def _finished(self):
-        worker, self.worker = self.worker, None
+        worker = self.worker
         if worker is not None:
+            # 已接受更新仍登记一次；停止只撤销重连与弹窗，不撤销外部已生效事实。
+            self._result(worker.result)
+            self.worker = None
             worker.deleteLater()
         self.changed.emit()
 
     def stop(self):
+        # GUI 只请求取消，线程及其父对象由窗口/账号物理退场门禁继续持有。
         self._stopping = True
         if self.worker is not None:
             self.worker.requestInterruption()
-            self.worker.wait()
-            self._result(self.worker.result)
+
+    def begin_close(self):
+        self._closing = True
+        self.stop()
+
+    def stop_for_account(self):
+        self.stop()
+        if self.is_running():
+            raise RuntimeError('插件更新正在收尾，请等待结束后再切换账号。')

@@ -1,23 +1,24 @@
 # 管理模式切换意图、单一后台观察和一次性检测弹窗。
 from __future__ import annotations
 
+from src.domain.localization.catalog import localized_text
+from src.ui.common.text_catalog import plain_tooltip, resolve_text_catalog
+from src.ui.common.enum_text import ui_enum_text
 from dataclasses import dataclass, replace
 from PySide6.QtCore import QObject, Signal, QTimer, Qt
 from PySide6.QtWidgets import QDialog, QMessageBox, QInputDialog
 
-from src.domain.work_mode import WorkMode, allowed_capabilities
+from src.domain.preferences.work_mode import allowed_capabilities
 from src.app.theme import theme_color
-from src.ui.operation_guidance import allow_operation_entry, explain_operation_unavailable
+from src.ui.common.operation_guidance import allow_operation_entry, explain_operation_unavailable
 from src.features.settings.work_mode_card import (
-    MODE_LABELS, CleanupResultDialog, ModeReportDialog, confirm_mode,
-    prompt_offline_sync_mode, report_summary,
+    MODE_LABELS, CleanupResultDialog, confirm_mode, report_summary,
 )
-from src.services.game_observation_service import GameObservationService, ObservationResult
-from src.services.work_mode_diagnostics import detection_failure_detail
-from src.services.sync_enable_preflight import decide_sync_activation, decide_sync_enable
+from src.services.work_modes.observation import GameObservationService, ObservationResult
+from src.services.work_modes.inspection import detection_failure_detail
+from src.services.work_modes.sync_preflight import decide_sync_enable
 from src.ui.controllers.component_upgrade_guide import ComponentUpgradeGuideMixin, UpgradeResult
 from src.ui.controllers.work_mode_report_actions import WorkModeReportActionsMixin
-
 
 @dataclass(frozen=True)
 class _TeardownResult:
@@ -26,13 +27,11 @@ class _TeardownResult:
     error: str = ""
     service: object = None
 
-
 @dataclass(frozen=True)
 class _PathResult:
     revision: int
     generation: int
     paths: tuple[str, ...]
-
 
 @dataclass(frozen=True)
 class _CleanupResult:
@@ -42,16 +41,14 @@ class _CleanupResult:
     state: str
     detail: str
 
-
-
-
 class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin, QObject):
     observed = Signal(object)
     plugins_applied = Signal(object)
 
     def __init__(self, *, window, policy, runtime, navigate=None, observe_plugins=None,
-                 apply_plugin_policy=None, apply_plugins=None) -> None:
+                 apply_plugin_policy=None, apply_plugins=None, text_catalog=None) -> None:
         super().__init__(window)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self.window, self.policy, self.runtime = window, policy, runtime
         self._navigate = navigate
         self._observe_plugins = observe_plugins
@@ -134,7 +131,7 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
             return
         card, focus = widgets
         if not card.isVisible():
-            return  # Navigation may have been cancelled by another page's unsaved-edit prompt.
+            return  # 其它页面未保存草稿可能取消导航；不强行聚焦隐藏卡片。
         self._clear_settings_highlight()
         self._highlighted_card, self._highlight_style = card, card.styleSheet()
         card.setProperty("workModeHighlight", True)
@@ -157,7 +154,7 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
             return False
         self._guidance_active = True
         try:
-            return allow_operation_entry(self.window, self.policy, capability, feature, self.open_settings)
+            return allow_operation_entry(self.window, self.policy, capability, feature, self.open_settings, text_catalog=getattr(self, 'text_catalog', None))
         finally:
             self._guidance_active = False
 
@@ -167,7 +164,7 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
         self._guidance_active = True
         try:
             navigate = self._navigate if target == "home" and self._navigate is not None else self.open_settings
-            explain_operation_unavailable(self.window, feature, detail, navigate, target)
+            explain_operation_unavailable(self.window, feature, detail, navigate, target, text_catalog=getattr(self, 'text_catalog', None))
         finally:
             self._guidance_active = False
 
@@ -190,7 +187,9 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
         ):
             return None
         try:
-            tick_args = {"allow_connect": allow_connect and not self.policy.settings.paused}
+            preview = preview or self.policy.machine_revalidation_required is True
+            tick_args = {"allow_connect": allow_connect and not self.policy.settings.paused,
+                         "text_catalog": getattr(self, 'text_catalog', None)}
             if allow_unrecorded_legacy_cleanup:
                 tick_args["allow_unrecorded_legacy_cleanup"] = True
             if preview:
@@ -198,13 +197,15 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
             probe = self.runtime.tick(**tick_args)
             if getattr(self.runtime.native_session, 'maintenance_active', False):
                 return None
-            if self._observe_plugins is not None:
+            # 预检只读取环境事实，不借观察回调应用插件或创建业务连接。
+            if not preview and self._observe_plugins is not None:
                 self._observe_plugins(probe)
             return revision, generation, probe, request_id
         except Exception as error:
             if getattr(self.runtime.native_session, 'maintenance_active', False):
                 return None
-            detail = detection_failure_detail(error, record=bool(request_id or allow_connect))
+            detail = detection_failure_detail(error, record=bool(request_id or allow_connect),
+                                              text_catalog=getattr(self, 'text_catalog', None))
             return ObservationResult("fault", detail, revision, generation, request_id)
 
     def _stop_live_work(self) -> None:
@@ -222,7 +223,7 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
             try:
                 action()
             except Exception:
-                errors.append("중지 요청이 모두 완료되지는 않았습니다")
+                errors.append("停止请求未全部完成")
         self._queue_teardown(service)
         if errors:
             raise RuntimeError("；".join(errors))
@@ -237,7 +238,11 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
             try:
                 action()
             except Exception:
-                errors.append("백그라운드 서비스 마무리가 완료되지 않았습니다. 다시 검사해 주세요.")
+                errors.append(localized_text(
+                    getattr(self, 'text_catalog', None),
+                    "ui.work_mode_controller.teardown.incomplete",
+                    "后台服务收尾未完成，请重新检测。",
+                ))
         return "; ".join(errors)
 
     def _queue_teardown(self, service) -> None:
@@ -258,18 +263,22 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
             try:
                 self._stop_live_work()
             except Exception:
-                return "; 중지 요청이 모두 완료되지 않았습니다. 현재 모드를 유지하고 다시 검사해 주세요"
+                return localized_text(
+                    getattr(self, 'text_catalog', None),
+                    "ui.work_mode_controller.stop_failed_revocation",
+                    "；停止请求未全部完成，请保持当前模式并重新检测",
+                )
         return ""
 
     def select_mode(self, mode: str) -> None:
-        if self._closed or mode not in MODE_LABELS:
+        if self._closed or mode not in ui_enum_text(getattr(self, 'text_catalog', None), MODE_LABELS):
             return
-        if not confirm_mode(self.window, mode):
+        if not confirm_mode(self.window, mode, text_catalog=getattr(self, 'text_catalog', None)):
             self.refresh_controls(reset_selection=True)
             return
         before = self.policy.settings
         try:
-            # Revoke at the policy boundary before stopping owners; finish calls remain legal.
+            # 先在策略边界撤销新副作用权限，再停止 owner；收尾调用仍保留。
             self.policy.select_mode(mode, risk_confirmed=mode != "offline")
             try:
                 if self._apply_plugin_policy is not None:
@@ -282,10 +291,17 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
         except Exception as error:
             stop_error = self._stop_after_failed_revocation(before)
             self.refresh_controls(reset_selection=True)
-            QMessageBox.warning(self.window, "작업 모드", f"모드 설정 또는 마무리가 완료되지 않았습니다: {error}{stop_error}")
+            QMessageBox.warning(self.window, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.build_work_mode_card.card'), plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.select_mode.qmessagebox', error=f'{error}', stop_error=f'{stop_error}')))
 
     def set_raw_capture_draft(self, enabled: bool) -> None:
-        if not enabled or self.operation_entry("diagnostics", "원본 패킷 캡처 저장"):
+        if not enabled or self.operation_entry(
+            "diagnostics",
+            localized_text(
+                getattr(self, 'text_catalog', None),
+                "ui.work_mode_controller.feature.raw_capture",
+                "保存原始抓包",
+            ),
+        ):
             return
         toggle = self.window._sync_raw_capture_toggle
         toggle.blockSignals(True)
@@ -302,87 +318,11 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
             self._plugin_worker.submit(apply, key="plugins")
 
     def component_state_changed(self) -> None:
-        """Refresh a visible report and the compact summary after manual component work."""
+        """显式组件动作后刷新当前报告和窄摘要，不把派发当业务成功。"""
         if not self._closed:
             self.check(show=self._report_dialog is not None,
                        preview=self._sync_preflight_callback is not None)
             self.request_upgrade_assessment()
-
-    def begin_sync_enable(self, confirm) -> None:
-        if self._closed:
-            return
-        if self.policy.settings.mode == WorkMode.OFFLINE:
-            if prompt_offline_sync_mode(self.window):
-                self.open_settings("mode")
-            return
-        if self._sync_activation_request is not None:
-            if self._report_dialog is not None:
-                self._report_dialog.raise_()
-            return
-        self._sync_preflight_callback = confirm
-        self._sync_preflight_context = (
-            self.policy.settings.revision, self.window.app_context.generation,
-        )
-        self.check(show=True, preview=True)
-
-    def check(self, *, show: bool = False, allow_unrecorded_legacy_cleanup: bool = False,
-              preview: bool = False, retry_deployment: bool = False) -> None:
-        if self._closed or self._sync_activation_request is not None:
-            return
-        if not preview:
-            self.cancel_report_sync_guidance()
-        self._request_serial += 1
-        request_id = self._request_serial
-        if preview:
-            self._sync_preflight_request = request_id
-            self._sync_preflight_context = (
-                self.policy.settings.revision, self.window.app_context.generation,
-            )
-        else:
-            self._sync_preflight_request = None
-            self._sync_preflight_callback = None
-        if show or self._show_request_id is not None:
-            self._show_request_id = request_id
-            if self._report_dialog is None:
-                self._report_dialog = ModeReportDialog(
-                    self.window, self, sync_action_provider=self.sync_enable_action_for_report,
-                )
-                self._report_dialog.finished.connect(self._dismiss_report)
-            self._report_dialog.begin(self.policy.settings.mode.value, preview=preview)
-            if self._controls:
-                self._controls[1].setText("동기화 조건을 확인하는 중…" if preview else "컴포넌트를 검사하고 처리하는 중…")
-        expected = self.policy.settings.revision, self.window.app_context.generation
-
-        def perform():
-            if self._closed:
-                return None
-            self.runtime.invalidate(retry_deployment=retry_deployment and not preview)
-            result = self._observe(
-                allow_connect=not preview,
-                request_id=request_id,
-                expected=expected,
-                allow_unrecorded_legacy_cleanup=allow_unrecorded_legacy_cleanup,
-                preview=preview,
-            )
-            return result or ObservationResult("superseded", "검사 컨텍스트가 변경되었습니다. 다시 검사해 주세요.", *expected, request_id)
-        self._observer.submit(perform, key="check")
-
-    def _dismiss_report(self, _result=0) -> None:
-        self.cancel_report_sync_guidance()
-        dialog, self._report_dialog = self._report_dialog, None
-        self._show_request_id = None
-        self._sync_preflight_request = None
-        self._sync_preflight_callback = None
-        if self._sync_activation_callback is not None:
-            self._sync_activation_callback = None
-            if not self._sync_activation_prior_ready:
-                try:
-                    self.policy.set_component_auto_ready(False)
-                except OSError:
-                    pass  # The in-process automatic authority was revoked before saving.
-                self.refresh_controls()
-        if dialog is not None:
-            dialog.deleteLater()
 
     def detect_path(self) -> None:
         if self._closed:
@@ -420,14 +360,18 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
         request_id = self._request_serial
         self._cleanup_request_id = request_id
         generation = self.window.app_context.generation
-        dialog = CleanupResultDialog(self.window, continue_upgrade=self._upgrade_cleanup_resume)
+        dialog = CleanupResultDialog(self.window, continue_upgrade=self._upgrade_cleanup_resume, text_catalog=getattr(self, 'text_catalog', None))
         self._cleanup_dialog = dialog
         dialog.finished.connect(lambda result: self._dismiss_cleanup_dialog(dialog, result))
         dialog.begin()
         if errors:
             self._apply(_CleanupResult(
                 request_id, generation, True, "fault",
-                "정리 준비가 완료되지 않았습니다; 설정 저장 권한과 백그라운드 서비스 상태를 확인한 후 다시 시도해 주세요.",
+                localized_text(
+                    getattr(self, 'text_catalog', None),
+                    "ui.work_mode_controller.cleanup.prepare_incomplete",
+                    "清理准备未完成；请检查配置保存权限与后台服务状态后重试。",
+                ),
             ))
             return
 
@@ -437,17 +381,29 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
                 self.runtime.cleanup(allow_unrecorded_legacy_workspace=True)
             except Exception:
                 failure = (self.runtime.cleanup_detail or
-                           "정리 과정에서 예외가 발생했습니다; 정리 대기 상태를 유지했으니 환경 설정을 확인한 후 다시 시도하세요.")
+                           localized_text(
+                               getattr(self, 'text_catalog', None),
+                               "ui.work_mode_controller.cleanup.exception",
+                               "清理过程异常；已保留待清理状态，请检查环境设置后重试。",
+                           ))
             state = getattr(self.runtime, "cleanup_state", None)
             return _CleanupResult(
                 request_id, generation, self.policy.settings.pending_cleanup,
                 "fault" if failure else getattr(state, "value", state) or "waiting",
-                failure or self.runtime.cleanup_detail or "정리 결과가 아직 확인되지 않았습니다. 다시 시도해 주세요.",
+                failure or self.runtime.cleanup_detail or localized_text(
+                    getattr(self, 'text_catalog', None),
+                    "ui.work_mode_controller.cleanup.unconfirmed",
+                    "尚未确认清理结果，请重试。",
+                ),
             )
 
         if not self._observer.submit(perform, key="cleanup"):
             self._apply(_CleanupResult(
-                request_id, generation, True, "fault", "백그라운드 서비스가 중지되었습니다; 프로그램을 다시 연 후 정리해 주세요.",
+                request_id, generation, True, "fault", localized_text(
+                    getattr(self, 'text_catalog', None),
+                    "ui.work_mode_controller.cleanup.service_stopped",
+                    "后台服务已停止；请重新打开程序后清理。",
+                ),
             ))
 
     def _dismiss_cleanup_dialog(self, dialog, result: int) -> None:
@@ -482,7 +438,7 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
         if self._controls:
             combo, _status, _check = self._controls
             selection = settings.mode.value
-            # Background status updates must preserve the user's unconfirmed choice.
+            # 后台状态刷新保留未确认的下拉草稿；显式重置才回填生效模式。
             if reset_selection or selection != self._selector_settings:
                 combo.blockSignals(True)
                 combo.setCurrentIndex(combo.findData(selection))
@@ -490,7 +446,7 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
                 self._selector_settings = selection
         button = getattr(self.window, "work_mode_button", None)
         if button is not None:
-            button.setText("모드: " + MODE_LABELS[settings.mode.value])
+            button.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.refresh_controls.button') + ui_enum_text(getattr(self, 'text_catalog', None), MODE_LABELS)[settings.mode.value])
         self.window.battle_report_controller.set_work_mode_presentation()
 
     def _apply(self, result) -> None:
@@ -510,7 +466,7 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
                 try:
                     self._set_upgrade_progress(False)
                 except OSError:
-                    pass  # The next launch can retry clearing this app-local guide marker.
+                    pass  # 本机引导标记清理失败留待下次启动，不改变组件确认事实。
             self._refresh_upgrade_banner()
             if self._upgrade_cleanup_resume:
                 self._upgrade_cleanup_assessed = True
@@ -518,7 +474,7 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
             if (result.startup and self._upgrade_stage() is not None
                     and not self._upgrade_prompted):
                 self._upgrade_prompted = True
-                QTimer.singleShot(800, self._show_upgrade_when_idle)
+                QTimer.singleShot(800, self, self._show_upgrade_when_idle)
             return
         if isinstance(result, _CleanupResult):
             if result.request_id != self._cleanup_request_id:
@@ -547,7 +503,7 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
             if result.error and (result.revision, result.generation) == (
                 self.policy.settings.revision, self.window.app_context.generation,
             ):
-                QMessageBox.warning(self.window, "서비스 마무리", result.error)
+                QMessageBox.warning(self.window, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.apply.qmessagebox'), result.error)
             return
         if isinstance(result, _PathResult):
             if (result.revision, result.generation) != (
@@ -556,13 +512,13 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
                 return
             if len(result.paths) > 1:
                 path, accepted = QInputDialog.getItem(
-                    self.window, "게임 위치 선택", "게임 디렉터리가 여러 개 발견되었습니다. 사용 중인 디렉터리를 선택하세요:",
+                    self.window, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.finish.selected_accepted'), plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.apply.path_accepted')),
                     list(result.paths), 0, False,
                 )
                 if accepted:
                     self.policy.set_game_executable(path)
             elif not result.paths:
-                QMessageBox.information(self.window, "게임 위치", "제한된 범위 탐지에서 게임을 발견하지 못했습니다. HTGame.exe를 선택하세요.")
+                QMessageBox.information(self.window, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.apply.qmessagebox_2'), plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.apply.qmessagebox_3')))
             self.check(show=True)
             return
         if isinstance(result, ObservationResult):
@@ -578,10 +534,10 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
                         self.check(show=True, preview=result.request_id == self._sync_preflight_request)
                     else:
                         self._show_request_id = None
-                        self._report_dialog.set_error("계정이 전환되었습니다. 현재 계정 환경을 다시 검사하세요.")
+                        self._report_dialog.set_error(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.apply.report_dialog'))
                 return
             if self._controls:
-                self._controls[1].setText("검사에 실패했습니다. 검사 상세 정보를 확인해 주세요.")
+                self._controls[1].setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.apply.controls_1'))
             if result.request_id == self._show_request_id:
                 self._show_request_id = None
                 if self._report_dialog is not None:
@@ -592,14 +548,18 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
         revision, generation, probe, request_id = result
         if generation != self.window.app_context.generation or revision != self.policy.settings.revision:
             if request_id == self._sync_activation_request:
-                self._finish_sync_activation(error="준비 컨텍스트가 변경되어 자동 동기화는 계속 꺼진 상태로 유지됩니다.")
+                self._finish_sync_activation(error=localized_text(
+                    getattr(self, 'text_catalog', None),
+                    "ui.work_mode_controller.sync.context_changed",
+                    "准备上下文已改变，自动同步仍保持关闭。",
+                ))
                 self._show_request_id = None
                 return
             if generation == self.window.app_context.generation and request_id == self._show_request_id:
                 self.check(show=True, preview=request_id == self._sync_preflight_request)
             elif request_id == self._show_request_id and self._report_dialog is not None:
                 self._show_request_id = None
-                self._report_dialog.set_error("계정이 전환되었습니다. 현재 계정 환경을 다시 검사하세요.")
+                self._report_dialog.set_error(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.apply.report_dialog'))
             return
         service = self.window._inventory_sync_service
         if service is not None and getattr(service.state, "capture_source", "packet") == "packet":
@@ -616,13 +576,15 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
         if auto_sync is not None:
             auto_sync.observe_probe(probe)
         self.refresh_controls()
-        report = self.policy.build_report(probe)
+        report = self.policy.build_report(probe, text_catalog=getattr(self, 'text_catalog', None))
         if self._controls and (self._show_request_id is None or request_id == self._show_request_id):
-            self._controls[1].setText(report_summary(report))
+            self._controls[1].setText(report_summary(report, text_catalog=getattr(self, 'text_catalog', None)))
         if request_id == self._show_request_id:
             self._show_request_id = None
             if self._report_dialog is not None:
                 self._report_dialog.set_report(report)
+                from src.ui.startup.migrated_machine_confirmation import confirm_migrated_machine
+                confirm_migrated_machine(self.window, self.policy, probe)
                 if request_id == self._sync_preflight_request and self._sync_preflight_callback:
                     decision = decide_sync_enable(
                         self.policy.settings, self.policy.deployment_record, probe,
@@ -634,96 +596,16 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
         if request_id == self._sync_activation_request:
             self._finish_sync_activation(probe)
 
-    def _confirm_sync_enable(self) -> None:
-        callback = self._sync_preflight_callback
-        if callback is None:
-            return
-        if self._sync_preflight_context != (
-            self.policy.settings.revision, self.window.app_context.generation,
-        ):
-            self.check(show=True, preview=True)
-            return
-        prior_ready = self.policy.settings.component_auto_ready
-        try:
-            if not prior_ready:
-                self.policy.set_component_auto_ready(True)
-        except OSError:
-            if self._report_dialog is not None:
-                self._report_dialog.set_error("컴포넌트 준비 상태를 저장하지 못했습니다. 설정 디렉터리를 확인한 후 다시 시도하세요.")
-            return
-        self._sync_preflight_callback = None
-        self._sync_preflight_request = None
-        self._sync_activation_callback = callback
-        self._sync_activation_prior_ready = prior_ready
-        self._request_serial += 1
-        request_id = self._request_serial
-        self._sync_activation_request = request_id
-        self._show_request_id = request_id
-        if self._report_dialog is not None:
-            self._report_dialog.begin(self.policy.settings.mode.value)
-        frozen = (self.policy.operation_revision, self.window.app_context.generation,
-                  self.policy.settings.mode, self.policy.settings.game_executable)
-
-        def perform():
-            settings = self.policy.settings
-            expected = settings.revision, frozen[1]
-            self.runtime.invalidate(retry_deployment=True)
-            result = self._observe(allow_connect=True, request_id=request_id, expected=expected)
-            if isinstance(result, ObservationResult) or result is None:
-                return result or ObservationResult("superseded", "준비 컨텍스트가 변경되었습니다. 다시 검사하세요.", *expected, request_id)
-            current = self.policy.settings
-            if frozen != (self.policy.operation_revision, self.window.app_context.generation,
-                          current.mode, current.game_executable):
-                return ObservationResult("superseded", "준비 중에 모드 또는 게임 경로가 변경되었습니다. 동기화를 다시 켜세요.",
-                                         current.revision, self.window.app_context.generation, request_id)
-            verified = self._observe(preview=True, request_id=request_id,
-                                     expected=(current.revision, frozen[1]))
-            return verified or ObservationResult(
-                "superseded", "준비 컨텍스트가 변경되었습니다. 동기화를 다시 켜세요.",
-                current.revision, frozen[1], request_id,
-            )
-
-        if not self._observer.submit(perform, key="check"):
-            self._finish_sync_activation(error="백그라운드 검사가 종료되었습니다. 자동 동기화는 꺼진 상태로 유지됩니다.")
-
-    def _finish_sync_activation(self, probe=None, *, error="") -> None:
-        callback = self._sync_activation_callback
-        prior_ready = self._sync_activation_prior_ready
-        self._sync_activation_request = None
-        self._sync_activation_callback = None
-        if callback is None:
-            return
-        decision = (decide_sync_activation(self.policy.settings, probe) if probe is not None
-                    else None)
-        success = False
-        if decision and decision.ready:
-            try:
-                success = bool(callback())
-            except Exception:
-                error = "동기화 설정 저장이 완료되지 않아 자동 동기화는 꺼진 상태로 유지됩니다."
-        if not success and not prior_ready:
-            try:
-                self.policy.set_component_auto_ready(False)
-            except OSError:
-                pass  # revoke_first already removed the in-process automatic authority.
-            self.refresh_controls()
-        self.finish_report_sync_guidance(success)
-        if self._report_dialog is not None:
-            if success:
-                self._report_dialog.accept()
-            else:
-                self._report_dialog.set_activation_result(
-                    False,
-                    (decision.detail if decision is not None and not decision.ready
-                     else error or "동기화 설정을 저장하지 못했습니다. 다시 검사해 주세요."),
-                )
-
     def close(self) -> None:
         if self._closed:
             return
         self._closed = True
         if self._sync_activation_request is not None:
-            self._finish_sync_activation(error="프로그램이 종료되는 중입니다. 자동 동기화는 꺼진 상태로 유지됩니다.")
+            self._finish_sync_activation(error=localized_text(
+                getattr(self, 'text_catalog', None),
+                "ui.work_mode_controller.sync.closing",
+                "程序正在退出，自动同步仍保持关闭。",
+            ))
         if self._report_dialog is not None:
             self._report_dialog.close()
         if self._cleanup_dialog is not None:
@@ -743,7 +625,6 @@ class WorkModeController(ComponentUpgradeGuideMixin, WorkModeReportActionsMixin,
         detail = self.runtime.cleanup_exit_detail
         if detail:
             QMessageBox.information(
-                self.window, "게임 컴포넌트 정리 안내",
-                detail + "\n\nCalc를 종료하면 백그라운드 모니터링이 계속되지 않습니다. 위 원인을 처리한 뒤 Calc를 다시 열고 "
-                "점검과 정리를 계속하세요; 재설치하거나 계정 데이터를 비울 필요는 없습니다.",
+                self.window, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.close.qmessagebox'),
+                plain_tooltip(detail + resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.close.qmessagebox_2')),
             )

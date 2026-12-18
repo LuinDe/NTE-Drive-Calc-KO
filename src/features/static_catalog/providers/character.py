@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from src.domain.localization.catalog import localized_text
+from src.ui.common.text_catalog import resolve_text_catalog
 from pathlib import Path
 
 from src.features.static_catalog.contracts import (
@@ -22,17 +24,17 @@ from src.features.static_catalog.providers._shared import (
     lines,
     official,
 )
-from src.services.static_catalog_character_models import CharacterDetail, CharacterSummary
-from src.services.static_catalog_character_service import StaticCatalogCharacterService
-from src.storage.sqlite.static_catalog_character_queries import (
+from src.services.static_catalog.characters.models import CharacterDetail, CharacterSummary
+from src.services.static_catalog.characters.service import StaticCatalogCharacterService
+from src.storage.sqlite.catalog.static_catalog_character_queries import (
     StaticCatalogCharacterQueries,
 )
 
 
 CHARACTER_DOMAIN = CatalogDomain(
     key="character",
-    label="캐릭터 데이터",
-    description="레벨 패널, 돌파 상태, 스킬 소모, 각성, 호감도, 육성 및 졸업 템플릿",
+    label="角色数据",
+    description="等级面板、突破状态、技能消耗、觉醒、好感度、培养与毕业模板",
     order=10,
 )
 
@@ -40,7 +42,8 @@ CHARACTER_DOMAIN = CatalogDomain(
 class CharacterCatalogProvider:
     """Own one read-only character DAO and expose only common catalog DTOs."""
 
-    def __init__(self, database_path: str | Path) -> None:
+    def __init__(self, database_path: str | Path, *, text_catalog=None) -> None:
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self._database_path = Path(database_path).resolve()
         self._queries = StaticCatalogCharacterQueries(self._database_path)
         self._service = StaticCatalogCharacterService(self._queries)
@@ -67,7 +70,7 @@ class CharacterCatalogProvider:
         page = self._service.list_characters(query=query, offset=offset, limit=limit)
         self._ensure_dataset(release, page.dataset)
         return CatalogPage(
-            items=tuple(self._item(item) for item in page.items),
+            items=tuple(self._item(item, text_catalog=getattr(self, 'text_catalog', None)) for item in page.items),
             total=page.total,
             offset=page.offset,
             limit=page.limit,
@@ -88,23 +91,23 @@ class CharacterCatalogProvider:
         growth = self._service.list_growth(character_id, limit=200)
         combat = self._service.list_combat_links(character_id, limit=500)
         sections = [
-            self._identity(detail),
-            self._availability(detail),
+            self._identity(detail, text_catalog=getattr(self, 'text_catalog', None)),
+            self._availability(detail, text_catalog=getattr(self, 'text_catalog', None)),
             CatalogSection(
-                title="1–80레벨 패널 (임계 레벨 돌파 전후 포함)",
+                title=resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.detail.caption'),
                 fields=tuple(
                     official(
-                        f"Lv.{point.level} · 단계 {point.breakthrough_stage} · {point.state}",
-                        f"HP {point.hp_base:g} / 공격 {point.atk_base:g} / 방어 {point.def_base:g}",
+                        localized_text(getattr(self, 'text_catalog', None), 'auto.features.static_catalog.providers.character.detail.f5a48096e', 'Lv.{level} · 阶段 {breakthrough_stage} · {state}', level=f'{point.level}', breakthrough_stage=f'{point.breakthrough_stage}', state=f'{point.state}'),
+                        localized_text(getattr(self, 'text_catalog', None), 'auto.features.static_catalog.providers.character.detail.f9a27ce1e', '生命 {hp_base} / 攻击 {atk_base} / 防御 {def_base}', hp_base=f'{point.hp_base:g}', atk_base=f'{point.atk_base:g}', def_base=f'{point.def_base:g}'),
                     )
                     for point in growth.items
-                ) or (derived("패널 상태", "unavailable: 이 캐릭터에는 성장 행이 없습니다"),),
+                ) or (derived("面板状态", "unavailable：该角色没有成长行"),),
             ),
         ]
         sections.extend(self._detail_sections(detail))
         if combat.items:
             sections.append(CatalogSection(
-                title="GA, GE 및 Buff 정식 관계",
+                title=resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.detail.caption_2'),
                 fields=tuple(
                     official(
                         f"{link.relationship_kind} · {link.binding_kind}",
@@ -124,17 +127,17 @@ class CharacterCatalogProvider:
             item=self._item(detail.character),
             sections=tuple(sections),
             notes=(
-                "캐릭터 레벨업과 돌파 요구 관계가 없으면 unavailable 상태를 유지하며, 텍스트·동명 캐릭터·계정 데이터로 추측하지 않습니다.",
-                "스킬 레벨업 재료 이름은 공용 용어 서비스가 해석합니다. 이 프로바이더의 raw ID는 내부 감사용으로만 쓰이며 플레이어 메인 화면에는 표시되지 않습니다.",
+                "人物升级和突破需求关系缺失时保持 unavailable，不从文本、同名角色或账号数据猜测。",
+                "技能升级材料名称由公共术语服务解析；本提供器中的 raw ID 只作内部审计，不进入玩家主界面。",
             ),
         )
 
     @staticmethod
-    def _item(summary: CharacterSummary) -> CatalogItem:
-        subtitle = (
-            f"{summary.element_label} · 스킬 {summary.skill_count} · "
-            f"각성 {summary.awakening_count} · 성장 상태 {summary.growth_count}"
-        )
+    def _item(summary: CharacterSummary, *, text_catalog=None) -> CatalogItem:
+        subtitle = localized_text(
+            text_catalog, "static_catalog.character.item.subtitle", "{element} · 技能 {skills} · 觉醒 {awakenings} · 成长状态 {growth}",
+            element=f"{summary.element_label}", skills=f"{summary.skill_count}",
+            awakenings=f"{summary.awakening_count}", growth=f"{summary.growth_count}")
         return CatalogItem(
             domain_key=CHARACTER_DOMAIN.key,
             record_id=str(summary.character_id),
@@ -153,32 +156,32 @@ class CharacterCatalogProvider:
         )
 
     @staticmethod
-    def _identity(detail: CharacterDetail) -> CatalogSection:
+    def _identity(detail: CharacterDetail, *, text_catalog=None) -> CatalogSection:
         item = detail.character
         return CatalogSection(
-            title="캐릭터 식별 정보와 목록",
+            title=resolve_text_catalog(text_catalog).render('ui.static_catalog.identity.caption'),
             fields=(
                 official("character_id", item.character_id, copyable=True),
-                official("중국어 이름", item.name_zh),
+                official("中文名", item.name_zh),
                 official("属性", f"{item.element_label} · {item.element_type or '未保留'}"),
-                official("그룹", item.group_type),
-                official("Actor 경로", item.actor_path, copyable=True),
-                official("중국 서버 공개 시간", item.mainland_show_time),
-                annotation("논리 캐릭터 키", item.logical_character_key, copyable=True),
-                annotation("정규 캐릭터 ID", item.canonical_character_id, copyable=True),
-                annotation("분류", item.classification),
-                annotation("주석 출처", detail.annotation_source),
+                official("组别", item.group_type),
+                official("Actor 路径", item.actor_path, copyable=True),
+                official("大陆服展示时间", item.mainland_show_time),
+                annotation("逻辑角色键", item.logical_character_key, copyable=True),
+                annotation("规范角色 ID", item.canonical_character_id, copyable=True),
+                annotation("分类", item.classification),
+                annotation("注解来源", detail.annotation_source),
             ),
         )
 
     @staticmethod
-    def _availability(detail: CharacterDetail) -> CatalogSection:
+    def _availability(detail: CharacterDetail, *, text_catalog=None) -> CatalogSection:
         return CatalogSection(
-            title="데이터 가용성",
+            title=resolve_text_catalog(text_catalog).render('ui.static_catalog.availability.caption'),
             fields=(
-                derived("성장 상태 수", detail.growth_count),
-                derived("전투 관계 수", detail.combat_link_count),
-                *(derived(gap.label, f"{gap.status}: {gap.reason}") for gap in detail.gaps),
+                derived("成长状态数", detail.growth_count),
+                derived("战斗关系数", detail.combat_link_count),
+                *(derived(gap.label, f"{gap.status}：{gap.reason}") for gap in detail.gaps),
             ),
         )
 
@@ -187,7 +190,7 @@ class CharacterCatalogProvider:
         if detail.likeability is not None:
             likeability = detail.likeability
             sections.append(CatalogSection(
-                title=f"호감도 {likeability.required_level}레벨 보너스",
+                title=resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.detail_sections.caption', required_level=f'{likeability.required_level}'),
                 fields=(
                     official("modify_data_id", likeability.modify_data_id, copyable=True),
                     *(official(
@@ -198,51 +201,50 @@ class CharacterCatalogProvider:
             ))
         for awakening in detail.awakenings:
             sections.append(CatalogSection(
-                title=f"각성 {awakening.ordinal} · {awakening.title_zh or awakening.effect_id}",
+                title=resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.detail_sections.caption_2', ordinal=f'{awakening.ordinal}', value=f'{awakening.title_zh or awakening.effect_id}'),
                 fields=(
                     official("effect_id", awakening.effect_id, copyable=True),
-                    official("유형", awakening.awaken_type),
-                    official("설명", awakening.description_zh),
+                    official("类型", awakening.awaken_type),
+                    official("说明", awakening.description_zh),
                     official("Gameplay Effects", lines(list(awakening.gameplay_effect_ids)), copyable=True),
                     official(
-                        "스킬 레벨 수정",
+                        "技能等级修改",
                         lines([f"{row.skill_id} {row.level_delta:+d}" for row in awakening.skill_level_bonuses]),
                     ),
                     official(
-                        "구조화된 효과",
+                        "结构化效果",
                         lines([f"{row.path} = {row.value_json}" for row in awakening.structured_effects]),
                     ),
                 ),
             ))
         for skill in detail.skills:
             sections.append(CatalogSection(
-                title=f"스킬 · {skill.name_zh or skill.skill_id}",
+                title=resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.detail_sections.caption_3', value=f'{skill.name_zh or skill.skill_id}'),
                 fields=(
                     official("skill_id", skill.skill_id, copyable=True),
-                    official("유형 / 순번", f"{skill.ability_type} / {skill.ability_index}"),
+                    official("类型 / 序号", f"{skill.ability_type} / {skill.ability_index}"),
                     official("Gameplay Tag", skill.gameplay_tag, copyable=True),
-                    official("GA 경로", skill.gameplay_ability_path, copyable=True),
-                    official("GE 경로", skill.gameplay_effect_path, copyable=True),
+                    official("GA 路径", skill.gameplay_ability_path, copyable=True),
+                    official("GE 路径", skill.gameplay_effect_path, copyable=True),
                     official(
-                        "레벨, 해금 및 소모",
+                        "等级、解锁与消耗",
                         lines([
-                            f"Lv.{level.level} · 돌파 {level.required_breakthrough_stage} · "
-                            f"각성 {level.required_awaken_level} · "
+                            localized_text(getattr(self, 'text_catalog', None), 'auto.features.static_catalog.providers.character.detail_sections.fd3c5cba2', 'Lv.{level} · 突破 {required_breakthrough_stage} · 觉醒 {required_awaken_level} · ', level=f'{level.level}', required_breakthrough_stage=f'{level.required_breakthrough_stage}', required_awaken_level=f'{level.required_awaken_level}')
                             + (", ".join(
                                 f"{cost.item_id} × {cost.quantity:g}" for cost in level.costs
-                            ) or "재료 없음")
+                            ) or "无材料")
                             for level in skill.levels
                         ]),
                     ),
                     official(
-                        "정식 설명",
+                        "正式说明",
                         lines([
                             " · ".join(filter(None, (row.title_zh, row.description_zh, row.unlock_description_zh)))
                             for row in skill.descriptions
                         ]),
                     ),
                     official(
-                        "레벨 안내와 피해 인덱스",
+                        "等级提示与伤害索引",
                         lines([
                             f"{row.name_id or row.ordinal} · {row.value_description_zh or row.description_zh or '未保留'}"
                             f" · damage={','.join(row.damage_effect_ids) or '无'}"
@@ -254,28 +256,27 @@ class CharacterCatalogProvider:
         if detail.cultivation is not None:
             guide = detail.cultivation
             references = tuple(
-                CatalogReference("추천 아크 보기", "fork", fork_id)
+                CatalogReference("查看推荐弧盘", "fork", fork_id)
                 for fork_id, _name, _description in guide.fork_recommendations
             )
             sections.append(CatalogSection(
-                title="육성 가이드",
+                title=resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.detail_sections.caption_4'),
                 fields=(
-                    official("점수 임계값", f"S {guide.s_score:g} / A {guide.a_score:g}"),
-                    official("추천 속성", lines([f"{name} ({property_id})" for property_id, name in guide.attribute_recommendations])),
-                    official("추천 아크", lines([f"{name} ({fork_id})" for fork_id, name, _description in guide.fork_recommendations])),
+                    official("评分阈值", f"S {guide.s_score:g} / A {guide.a_score:g}"),
+                    official("推荐属性", lines([f"{name} ({property_id})" for property_id, name in guide.attribute_recommendations])),
+                    official("推荐弧盘", lines([f"{name} ({fork_id})" for fork_id, name, _description in guide.fork_recommendations])),
                     official(
-                        "단계별 루트",
+                        "阶段路线",
                         lines([
-                            f"단계 {row.ordinal}: 캐릭터 {row.character_level} / 아크 {row.fork_level} / "
-                            f"콘솔 {row.core_item_id} Lv.{row.core_level} / 드라이브 Lv.{row.equipment_level} / "
-                            + "스킬:"
+                            localized_text(getattr(self, 'text_catalog', None), 'auto.features.static_catalog.providers.character.detail_sections.fa5232090', '阶段 {ordinal}：角色 {character_level} / 弧盘 {fork_level} / 空幕 {core_item_id} Lv.{core_level} / 驱动 Lv.{equipment_level} / ', ordinal=f'{row.ordinal}', character_level=f'{row.character_level}', fork_level=f'{row.fork_level}', core_item_id=f'{row.core_item_id}', core_level=f'{row.core_level}', equipment_level=f'{row.equipment_level}')
+                            + "技能："
                             + (
                                 ", ".join(
                                     f"{sex_kind}:{ability_id} Lv.{recommended_level}"
                                     for sex_kind, ability_id, recommended_level
                                     in row.recommended_skills
                                 )
-                                or "정식 단계 스킬 없음"
+                                or "无正式阶段技能"
                             )
                             for row in guide.stages
                         ]),
@@ -286,18 +287,18 @@ class CharacterCatalogProvider:
         if detail.graduation is not None:
             graduation = detail.graduation
             references = (
-                (CatalogReference("졸업 아크 보기", "fork", graduation.fork_id),)
+                (CatalogReference("查看毕业弧盘", "fork", graduation.fork_id),)
                 if graduation.fork_id else ()
             )
             sections.append(CatalogSection(
-                title="졸업 템플릿 (프로젝트 파생)",
+                title=resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.detail_sections.caption_5'),
                 fields=(
-                    annotation("출처 유형", graduation.source_kind),
-                    annotation("아크", f"{graduation.fork_name_zh or '未保留'} ({graduation.fork_id or '无'})"),
-                    annotation("아크 레벨 / 믹싱", f"{graduation.fork_level} / {graduation.fork_refinement_level}"),
-                    annotation("콘솔 세트", f"{graduation.core_suit_name_zh or '未保留'} ({graduation.core_suit_id or '无'})"),
-                    annotation("카트리지 메인 스탯", graduation.core_main_property_name_zh or graduation.core_main_property_id),
-                    annotation("기준 피해", graduation.benchmark_damage),
+                    annotation("来源类型", graduation.source_kind),
+                    annotation("弧盘", f"{graduation.fork_name_zh or '未保留'} ({graduation.fork_id or '无'})"),
+                    annotation("弧盘等级 / 混频", f"{graduation.fork_level} / {graduation.fork_refinement_level}"),
+                    annotation("空幕套装", f"{graduation.core_suit_name_zh or '未保留'} ({graduation.core_suit_id or '无'})"),
+                    annotation("卡带主属性", graduation.core_main_property_name_zh or graduation.core_main_property_id),
+                    annotation("基准伤害", graduation.benchmark_damage),
                 ),
                 references=references,
             ))

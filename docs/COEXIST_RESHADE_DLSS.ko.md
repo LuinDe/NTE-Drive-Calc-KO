@@ -353,7 +353,7 @@ HTGame.exe 프로필에서만 켰다면 이 게임에만 적용됩니다. **Glob
 
 ## 참고 링크
 
-- 원본 계산기(상류): <https://github.com/hxwd94666/NTE-Drive-Calculator>
+- 원본 계산기(상류): <https://github.com/NTE-tools/NTE-Drive-Calculator>
 - 한글패치: <https://github.com/LuinDe/NTE-Drive-Calc-KO>
 - Global(다국어판): <https://github.com/LuinDe/NTE-Drive-Calc-Global>
 - ReShade: <https://reshade.me>

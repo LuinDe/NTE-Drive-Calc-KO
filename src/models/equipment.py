@@ -19,7 +19,7 @@ class DriveShape(BaseModel):
 
         calculated_area = sum(cell for row in self.matrix for cell in row)
         if calculated_area != self.area:
-            raise ValueError(f"형태 {self.shape_id} 데이터 이상: 지정 면적은 {self.area}이지만 실제 행렬 면적은 {calculated_area}입니다")
+            raise ValueError(f"形状 {self.shape_id} 数据异常: 标定面积为 {self.area}, 实际矩阵面积为 {calculated_area}")
         return self
 
 
@@ -40,6 +40,7 @@ class BaseEquipment(BaseModel):
     duplicate_index: int | None = None
     duplicate_count: int | None = None
 
+    # 这些评分字段是单次计算投影；持久方案以冻结 assignment_scores 为准。
     role_scores: Dict[str, float] = Field(default_factory=dict)
     max_score: float = Field(default=0.0)
     is_mvp: bool = Field(default=False)
@@ -55,29 +56,27 @@ class Drive(BaseEquipment):
     @model_validator(mode='after')
     def validate_drive_rules(self):
         if len(self.main_stats) != 2:
-            raise ValueError(f"드라이브 {self.uid}는 메인 스탯을 정확히 2개 포함해야 합니다")
+            raise ValueError(f"驱动 {self.uid} 必须且仅包含 2 条主词条")
         if len(self.sub_stats) > 4:
-            raise ValueError(f"드라이브 {self.uid}의 서브 스탯은 4개를 넘을 수 없습니다")
+            raise ValueError(f"驱动 {self.uid} 副词条不能超过 4 条")
         if self.area not in [1, 2, 3, 4]:
-            raise ValueError(f"드라이브 {self.uid} 면적 이상: 물리 드라이브 면적은 1~4만 가능합니다")
+            raise ValueError(f"驱动 {self.uid} 面积异常: 物理驱动面积只能是 1~4")
         return self
 
 
 class Tape(BaseEquipment):
     item_type: Literal["tape"] = "tape"
     shape_id: str = "TAPE_15"
-    # Official suit identity used by allocation.  Legacy OCR/test objects may
-    # omit it and use the normalized display-name compatibility path.
+    # 分配优先使用正式套装 ID；旧视觉输入缺失时才走既有名称兼容，不补造 ID。
     suit_id: str | None = None
     set_name: str
     main_stats: str
-    # Exact snapshot main-stat value, in the same display unit as ``sub_stats``.
-    # Vision snapshots synthesize it from the shared max-level stat catalogue.
+    # 主值与副词条采用相同显示单位；正式来源保留快照值，视觉来源由公共满级目录投影。
     main_value: float | None = None
 
-    # Tape main_stats remains a plain text label; ``main_value`` carries its value.
+    # 卡带 main_stats 只承载标签，数值由 main_value 独立运输。
     @model_validator(mode='after')
     def validate_cartridge_rules(self):
         if self.area != 15:
-            raise ValueError(f"카트리지 {self.uid}의 곱연산 구간은 15칸 등가로 고정되어야 합니다")
+            raise ValueError(f"卡带 {self.uid} 乘区必须固定为 15 格当量")
         return self

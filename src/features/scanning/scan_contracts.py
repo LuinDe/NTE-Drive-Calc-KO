@@ -17,8 +17,8 @@ def offline_scope_replaces_inventory(scope: str) -> bool:
     return scope in ("full", "all")
 
 
-def vision_cancel_message(parsed_count: int) -> str:
+def vision_cancel_message(parsed_count: int, *, text_catalog=None) -> str:
     return (
-        f"분석을 중지했습니다. 이번에 스크린샷 {int(parsed_count or 0)}장을 분석했습니다.\n\n"
-        "분석 작업이 취소되어 이번 결과는 SQLite 가방 스냅샷에 기록/갱신되지 않았습니다."
+        localized_text(text_catalog, 'auto.features.scanning.scan_contracts.vision_cancel_message.f83ba2e3d', '已停止继续解析，本次已解析 {value} 张截图。\n\n由于解析任务已取消，本次结果未写入/更新 SQLite 背包快照。', value=f'{int(parsed_count or 0)}')
     )
+from src.domain.localization.catalog import localized_text

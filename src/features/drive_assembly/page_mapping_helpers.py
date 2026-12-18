@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from src.scanner.window_capture import game_content_rect
+from src.integrations.vision.window_capture import game_content_rect
 from src.utils.set_name import normalize_set_display_name
 
 
@@ -294,7 +294,7 @@ def _quality_control_name(quality: str) -> str:
     normalized = str(quality).strip().lower()
     if normalized not in TAPE_FILTER_QUALITY_ALIASES:
         available = "、".join(["Blue/蓝色", "Purple/紫色", "Gold/Orange/橙色"])
-        raise ValueError(f"알 수 없는 품질: {quality}. 사용 가능한 품질: {available}")
+        raise ValueError(f"未知品质: {quality}。可用品质: {available}")
     return TAPE_FILTER_QUALITY_ALIASES[normalized]
 
 
@@ -303,7 +303,7 @@ def _normalize_tape_main_stat(main_stat: str) -> str:
     normalized = TAPE_MAIN_STAT_ALIASES.get(normalized, normalized)
     if normalized not in DEFAULT_TAPE_MAIN_STAT_OPTIONS:
         available = "、".join(DEFAULT_TAPE_MAIN_STAT_OPTIONS)
-        raise ValueError(f"알 수 없는 카트리지 메인 스탯: {main_stat}. 사용 가능한 메인 스탯: {available}")
+        raise ValueError(f"未知卡带主词条: {main_stat}。可用主词条: {available}")
     return normalized
 
 
@@ -326,7 +326,7 @@ def _normalize_tape_sub_stat(sub_stat: str) -> str:
     normalized = TAPE_SUB_STAT_ALIASES.get(normalized, normalized)
     if normalized not in DEFAULT_TAPE_SUB_STAT_OPTIONS:
         available = "、".join(DEFAULT_TAPE_SUB_STAT_OPTIONS)
-        raise ValueError(f"알 수 없는 카트리지 서브 스탯: {sub_stat}. 사용 가능한 서브 스탯: {available}")
+        raise ValueError(f"未知卡带副词条: {sub_stat}。可用副词条: {available}")
     return normalized
 
 
@@ -335,7 +335,7 @@ def _normalize_drive_shape(drive_type: str) -> str:
     normalized = DRIVE_SHAPE_ALIASES.get(normalized, normalized)
     if normalized not in DEFAULT_DRIVE_SHAPE_OPTIONS:
         available = "、".join(DEFAULT_DRIVE_SHAPE_OPTIONS)
-        raise ValueError(f"알 수 없는 드라이브 모듈 형태: {drive_type}. 사용 가능한 형태: {available}")
+        raise ValueError(f"未知驱动块外形: {drive_type}。可用外形: {available}")
     return normalized
 
 

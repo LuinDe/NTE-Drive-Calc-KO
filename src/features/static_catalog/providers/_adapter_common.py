@@ -28,14 +28,14 @@ def validate_release_path(
     release: StaticCatalogRelease,
     database_path: str | Path,
 ) -> None:
-    """Reject requests whose frozen release is not this provider's database."""
+    """请求路径须等于该 Provider 的数据库且为只读；不重新选择最新发行库。"""
 
     expected = Path(database_path).expanduser().resolve()
     actual = release.database_path.expanduser().resolve()
     if actual != expected:
-        raise RuntimeError("자료실 요청의 배포 정적 데이터베이스가 변경되었습니다")
+        raise RuntimeError("资料库请求的发行静态数据库已变化")
     if not release.read_only:
-        raise RuntimeError("게임 자료실은 읽기 전용 배포 스냅샷만 받습니다")
+        raise RuntimeError("游戏资料库只接受只读发行快照")
 
 
 def validate_release_identity(
@@ -46,20 +46,20 @@ def validate_release_identity(
     importer_version: int,
     built_at_utc: str | None = None,
 ) -> None:
-    """Compare service evidence with the identity frozen by the controller."""
+    """核对 Service 证据与 Controller 冻结的 dataset/schema/importer，提供构建时间时也须一致。"""
 
     if release.dataset_id != dataset_id:
-        raise RuntimeError("자료실 요청 중 정적 dataset이 변경되었습니다")
+        raise RuntimeError("资料库请求期间静态 dataset 已变化")
     if release.schema_version != schema_version:
-        raise RuntimeError("자료실 요청 중 정적 schema가 변경되었습니다")
+        raise RuntimeError("资料库请求期间静态 schema 已变化")
     if release.importer_version != importer_version:
-        raise RuntimeError("자료실 요청 중 importer 버전이 변경되었습니다")
+        raise RuntimeError("资料库请求期间 importer 版本已变化")
     if built_at_utc is not None and release.built_at_utc != built_at_utc:
-        raise RuntimeError("자료실 요청 중 정적 빌드 식별자가 변경되었습니다")
+        raise RuntimeError("资料库请求期间静态构建标识已变化")
 
 
 def source_for(origin: str) -> CatalogValueSource:
-    """Map domain provenance without upgrading unavailable data to official."""
+    """沿用来源分类；不可用标为派生展示，未知来源回退项目说明，不提升为正式静态事实。"""
 
     return _SOURCE_BY_ORIGIN.get(
         str(origin),
@@ -74,6 +74,7 @@ def field(
     source: CatalogValueSource,
     copyable: bool = False,
 ) -> CatalogField:
+    # 仅 None/空串显示不可用，明确的数值零和布尔值不作缺失。
     return CatalogField(
         label=str(label),
         value="不可用" if value is None or value == "" else str(value),
@@ -89,5 +90,5 @@ def encode_typed_record_id(entity_kind: str, entity_key: object) -> str:
 def decode_typed_record_id(record_id: str) -> tuple[str, str]:
     kind, separator, encoded_key = str(record_id).partition("|")
     if not separator or not kind or not encoded_key:
-        raise ValueError("자료실 기록 키 형식이 잘못되었습니다")
+        raise ValueError("资料库记录键格式无效")
     return kind, unquote(encoded_key)

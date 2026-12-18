@@ -9,14 +9,16 @@ v5 Context adapter cannot drift into separate recommendation algorithms.
 
 from __future__ import annotations
 
+from concurrent.futures import CancelledError
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from collections.abc import Callable
 import re
 from typing import Mapping, Sequence
 
+from src.domain.localization.catalog import localized_text
 from src.models.equipment import Drive, Tape
-from src.domain.suit_identity import tape_matches_suit_target
+from src.domain.equipment.properties.suit_identity import tape_matches_suit_target
 from src.optimizer.dispatcher import DispatcherEngine
 from src.optimizer.scoring import ScoringEngine
 
@@ -96,6 +98,65 @@ def estimate_candidate_pool_limits(
     return drive_limit, tape_limit
 
 
+def _checkpoint(request):
+    if request.cancel_check is not None and request.cancel_check():
+        raise CancelledError("配装内核已取消")
+
+
+def relax_missing_core_filters(request: AllocationKernelRequest, plans: Mapping,
+                               blocked_roles: frozenset[str] = frozenset()) -> AllocationKernelRequest:
+    """仅放宽最早缺卡优先组的主词条；原请求和其他合法性约束不变。"""
+    _checkpoint(request)
+    missing = []
+    for role in request.role_order:
+        _checkpoint(request)
+        preference = request.stat_priority_configs.get(role) or {}
+        plan = plans.get(role) or {}
+        if (role not in blocked_roles and preference.get("soft_main_filter") and request.core_main_filters.get(role)
+                and plan.get("valid") is True and plan.get("assigned_tape") is None):
+            missing.append(role)
+    if not missing:
+        return request
+    earliest = missing[0]
+    group = next((set(group) for group in request.priority_groups if earliest in group), {earliest})
+    filters = dict(request.core_main_filters)
+    for role in missing:
+        if role in group:
+            filters.pop(role, None)
+    # 每轮至少移除一份硬过滤，最多原有角色数轮；不拼接跨轮方案以免UID冲突。
+    return replace(request, core_main_filters=filters)
+
+
+def execute_with_soft_main_fallback(request: AllocationKernelRequest, execute_once: Callable) -> dict:
+    """共用有界整轮回退；卡带偏好放宽不摧毁已经合法的驱动方案。"""
+    original = request
+    _checkpoint(request)
+    plans = execute_once(request)
+    blocked = frozenset()
+    while True:
+        relaxed = relax_missing_core_filters(request, plans, blocked)
+        if relaxed is request:
+            break
+        candidate = execute_once(relaxed)
+        _checkpoint(request)
+        changed = frozenset(set(request.core_main_filters) - set(relaxed.core_main_filters))
+        if any((plans.get(role) or {}).get("valid") is True
+               and (candidate.get(role) or {}).get("valid") is not True for role in request.role_order):
+            # 超暴击上限等回退候选可让原生搜索整轮无解；拒绝整轮而非拼接部分UID。
+            blocked |= changed
+            continue
+        request, plans = relaxed, candidate
+    _checkpoint(request)
+    for role in original.role_order:
+        if original.core_main_filters.get(role) and not request.core_main_filters.get(role):
+            plans[role]["main_filter_fallback"] = True
+            plans[role]["requested_core_main_filters"] = list(original.core_main_filters[role])
+        if role in blocked:
+            plans[role]["main_filter_fallback_rejected"] = True
+            plans[role]["requested_core_main_filters"] = list(original.core_main_filters[role])
+    return plans
+
+
 class AllocationKernel:
     """Invoke the existing scorer and dispatcher with an explicit contract."""
 
@@ -103,6 +164,9 @@ class AllocationKernel:
         self.scoring_engine = scoring_engine
 
     def execute(self, request: AllocationKernelRequest) -> dict:
+        return execute_with_soft_main_fallback(request, self._execute_pinned)
+
+    def _execute_pinned(self, request: AllocationKernelRequest) -> dict:
         """Return the historic AllocationResult while enforcing complete plans.
 
         Property limits are deliberately applied by rerunning the same kernel
@@ -110,9 +174,11 @@ class AllocationKernel:
         contract, not a second score or ranking formula.
         """
 
+        _checkpoint(request)
         has_limits = any(request.property_limits.get(role) for role in request.role_order)
         initial = self._execute_once(request, frozenset())
         initial_invalid = self._invalid_roles(request, initial)
+        _checkpoint(request)
         if not has_limits:
             if not initial_invalid:
                 return initial
@@ -127,6 +193,7 @@ class AllocationKernel:
         best: dict | None = None
         best_score = float("-inf")
         while pending and len(seen) < 256:
+            _checkpoint(request)
             excluded = pending.pop(0)
             if excluded in seen:
                 continue
@@ -136,6 +203,7 @@ class AllocationKernel:
                 use_full_drive_candidates=False,
             )
             invalid_roles = self._invalid_roles(request, result)
+            _checkpoint(request)
             if not invalid_roles:
                 # Preserve the historic first-result tie behaviour.
                 score = sum(float((result.get(role) or {}).get("score", 0.0)) for role in request.role_order)
@@ -145,8 +213,11 @@ class AllocationKernel:
                     return result
                 continue
             for role in invalid_roles:
+                _checkpoint(request)
                 for item in self._plan_items(result.get(role) or {}):
+                    _checkpoint(request)
                     pending.append(excluded | {item.uid})
+        _checkpoint(request)
         if best is not None:
             return best
 
@@ -158,6 +229,7 @@ class AllocationKernel:
             request, failed, self._invalid_roles(request, failed),
             full_global_candidates=False,
         )
+        _checkpoint(request)
         return failed
 
     def _execute_once(
@@ -167,7 +239,12 @@ class AllocationKernel:
         *,
         use_full_drive_candidates: bool = False,
     ) -> dict:
-        inventory = [item for item in request.inventory if item.uid not in excluded_uids]
+        _checkpoint(request)
+        inventory = []
+        for item in request.inventory:
+            _checkpoint(request)
+            if item.uid not in excluded_uids:
+                inventory.append(item)
         self.scoring_engine.roles_db = dict(request.roles_db)
         pools = self.scoring_engine.evaluate_global_inventory(
             inventory,
@@ -175,12 +252,14 @@ class AllocationKernel:
             tape_top_k_per_set_per_role=request.tape_screen_limit,
             tape_main_filters={key: list(value) for key, value in request.core_main_filters.items()},
             crit_priority_modes=dict(request.stat_priority_configs),
+            cancel_check=request.cancel_check,
         )
         if use_full_drive_candidates:
             # ``all_drives`` 包含同一固定背包中全部已评分驱动；常规
             # ``drives`` 则仍是每角色/形状 Top-K 的并集。
             pools = dict(pools)
             pools["drives"] = list(pools.get("all_drives") or pools.get("drives") or ())
+        _checkpoint(request)
         dispatcher = DispatcherEngine(
             dict(request.roles_db), dict(request.sets_db), dict(request.blueprints_db),
             core_set_targets=dict(request.core_set_targets),
@@ -197,7 +276,9 @@ class AllocationKernel:
             priority_groups=[list(group) for group in request.priority_groups] or None,
             crit_rate_caps=dict(request.crit_rate_caps or {}),
         )
+        _checkpoint(request)
         self._annotate_missing_core_reasons(request, pools, result)
+        _checkpoint(request)
         return result
 
     def _annotate_missing_core_reasons(
@@ -240,7 +321,7 @@ class AllocationKernel:
             ]
             if not set_cores:
                 plan["missing_core_reason"] = (
-                    f"고정 스냅샷에 세트가 {target_set or '任意套装'}인 카트리지가 없습니다"
+                    localized_text(None, 'auto.optimizer.allocation_kernel.annotate_missing_core_reasons.fb6b86625', '固定快照中没有套装为 {value} 的卡带', value=f"{target_set or '任意套装'}")
                 )
                 continue
             allowed_mains = tuple(request.core_main_filters.get(role) or ())
@@ -256,8 +337,7 @@ class AllocationKernel:
             ]
             if not main_cores:
                 plan["missing_core_reason"] = (
-                    f"고정 스냅샷에 {target_set or '任意套装'}과(와)"
-                    f"{'/'.join(allowed_mains)} 메인 스탯을 동시에 만족하는 카트리지가 없습니다"
+                    localized_text(None, 'auto.optimizer.allocation_kernel.annotate_missing_core_reasons.f16d0a94a', '固定快照中没有同时满足 {value}与 {value_2} 主词条的卡带', value=f"{target_set or '任意套装'}", value_2=f"{'/'.join(allowed_mains)}")
                 )
                 continue
             screened = [
@@ -267,7 +347,7 @@ class AllocationKernel:
             ]
             if not screened:
                 plan["missing_core_reason"] = (
-                    "세트와 메인 스탯을 만족하는 카트리지가 모두 서브 스탯 또는 점수 등급 강제 필터에 걸렸습니다"
+                    "满足套装和主词条的卡带均被副词条或评分等级硬过滤"
                 )
                 continue
             available = [
@@ -275,15 +355,15 @@ class AllocationKernel:
             ]
             if not available:
                 plan["missing_core_reason"] = (
-                    f"조건을 만족하는 유일 카트리지 {len(screened)}장이 이미 다른 캐릭터에게 분배되었습니다"
+                    localized_text(None, 'auto.optimizer.allocation_kernel.annotate_missing_core_reasons.fa7a4c244', '满足条件的 {count} 张唯一卡带已分配给其他角色', count=f'{len(screened)}')
                 )
             elif request.crit_rate_caps.get(role) is not None or request.property_limits.get(role):
                 plan["missing_core_reason"] = (
-                    "후보 카트리지가 치명타 또는 속성 상하한 제약을 통과하지 못했습니다"
+                    "候选卡带未通过暴击或属性上下限约束"
                 )
             else:
                 plan["missing_core_reason"] = (
-                    "후보 카트리지가 현재 캐릭터의 강제 필터 또는 유일 분배 제약을 통과하지 못했습니다"
+                    "候选卡带未通过当前角色的硬过滤或唯一分配约束"
                 )
 
     @staticmethod
@@ -314,18 +394,18 @@ class AllocationKernel:
         )
         drives = [item for item in plan_items if isinstance(item, Drive)]
         if blueprint and len(drives) != expected_modules:
-            return f"청사진에는 드라이브 {expected_modules}개가 필요하지만 현재 방안은 {len(drives)}개만 분배했습니다"
+            return localized_text(None, 'auto.optimizer.allocation_kernel.diagnostic_reason.f49c13440', '图纸需要 {expected_modules} 个驱动，当前方案仅分配 {count} 个', expected_modules=f'{expected_modules}', count=f'{len(drives)}')
         if len({item.uid for item in plan_items}) != len(plan_items):
-            return "방안에 중복 드라이브 UID가 있어 안전하게 분배할 수 없습니다"
+            return "方案包含重复驱动 UID，无法安全分配"
         if self._violates_limits(
             role, plan_items, request.roles_db.get(role, {}),
             request.property_limits.get(role, ()),
         ):
-            return "캐릭터 속성 상하한을 만족하지 못했습니다"
+            return "未满足角色属性上下限"
 
         blueprints = list(request.blueprints_db.get(role) or ())
         if not blueprints:
-            return "캐릭터에게 사용 가능한 청사진이 없습니다"
+            return "角色没有可用图纸"
         available_shapes = Counter(
             str(item.shape_id)
             for item in request.inventory
@@ -348,14 +428,13 @@ class AllocationKernel:
                 for candidate in blueprints
             )
             return (
-                f"{shape} 드라이브 부족: 청사진에 최소 {required}개가 필요하지만"
-                f"현재 사용 가능한 것은 {available_shapes.get(shape, 0)}개입니다 ({count}개 부족)"
+                localized_text(None, 'auto.optimizer.allocation_kernel.diagnostic_reason.f9a6efe71', '缺少 {shape} 驱动：图纸至少需要 {required} 个，当前可用 {value} 个（还缺 {count} 个）', shape=f'{shape}', required=f'{required}', value=f'{available_shapes.get(shape, 0)}', count=f'{count}')
             )
 
         for group in request.priority_groups or ():
             if role in group and len(group) > 1:
-                return "같은 등급 그룹 경쟁 후 남은 후보 없음: 필요한 형태의 드라이브를 같은 등급 캐릭터가 사용 중"
-        return "후보 드라이브가 청사진 형태 제약을 동시에 만족하지 못했습니다"
+                return "同级组竞争后无剩余候选：所需形状驱动已被同级角色占用"
+        return "候选驱动未能同时满足图纸形状约束"
 
     def _apply_invalid_diagnostics(
         self,

@@ -30,7 +30,7 @@ class OperationContext:
     ) -> "OperationContext":
         normalized_feature = str(feature).strip()
         if not normalized_feature:
-            raise ValueError("로그 feature는 비워 둘 수 없습니다")
+            raise ValueError("日志 feature 不能为空")
         return cls(
             feature=normalized_feature,
             operation_id=uuid4().hex,
@@ -46,7 +46,7 @@ class OperationContext:
         snapshot_id: int | None = None,
         job_id: int | str | None = None,
     ) -> "OperationContext":
-        """Return a derived context while preserving the correlation ID."""
+        """派生快照/任务关联，保留原操作和账号代次；None 表示沿用，不代表清空。"""
 
         return replace(
             self,

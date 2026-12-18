@@ -1,30 +1,29 @@
 # 按同步来源引导重连，区分组件部署、抓包准备、就绪与同步完成。
+from src.ui.common.text_catalog import TextActionButton, plain_label, plain_tooltip, resolve_text_catalog
 from PySide6.QtCore import QSize
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout
 
 from src.app.window_geometry import fit_dialog_to_available_screen
 from src.features.home.page import inventory_sync_error_guidance
 
 
 class SyncRetryDialog(QDialog):
-    def __init__(self, parent, *, controller, native=False):
+    """窗口关闭/Esc 只收起；准备阶段仅“取消重启”按钮取消请求。"""
+    def __init__(self, parent, *, controller, native=False, text_catalog=None):
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self.controller = controller
         self.native = native
         self._begun = False
         self._ready = False
         self._invalid = False
-        self.setWindowTitle("게임 데이터 동기화 재시작" if native else "가방 동기화 재시작")
+        self.setWindowTitle(resolve_text_catalog(text_catalog).render('ui.home.init.self') if native else resolve_text_catalog(text_catalog).render('ui.home.init.self_2'))
         layout = QVBoxLayout(self)
-        self.detail = QLabel(
+        self.detail = plain_label(
             (
-                "동기화 이상이 있거나 데이터가 갱신되지 않을 때는 여기서 동기화 연결을 다시 설정할 수 있습니다.\n\n"
-                "컴포넌트를 배포하거나 업데이트해야 하면 먼저 게임을 완전히 종료하고, 배포가 완료된 후 게임을 시작하세요."
-                '로그인하여 게임 씬에 진입한 후 "동기화 재시작 시작"을 클릭하고, 동기화가 완료될 때까지 기다리세요.'
+                resolve_text_catalog(text_catalog).render('ui.home.init.detail')
             ) if native else (
-                "동기화 이상이 있거나 데이터가 갱신되지 않을 때는 여기서 동기화 연결을 다시 설정할 수 있습니다.\n\n"
-                '먼저 게임 로그인 화면으로 돌아간 후 "동기화 재시작 시작"을 클릭하세요;'
-                "준비가 완료되기를 기다린 후, 게임에 다시 로그인하세요."
+                resolve_text_catalog(text_catalog).render('ui.home.init.detail_2')
             ),
             self,
         )
@@ -32,9 +31,9 @@ class SyncRetryDialog(QDialog):
         self._instructions = self.detail.text()
         layout.addWidget(self.detail)
         self.buttons = QHBoxLayout()
-        self.begin = QPushButton("동기화 재시작 시작", self)
+        self.begin = TextActionButton(resolve_text_catalog(text_catalog).render('ui.home.init.begin'), self)
         self.begin.clicked.connect(self._start)
-        self.dismiss = QPushButton("닫기", self)
+        self.dismiss = TextActionButton(resolve_text_catalog(text_catalog).render('common.close'), self)
         self.dismiss.clicked.connect(self._dismiss)
         self.buttons.addWidget(self.begin)
         self.buttons.addWidget(self.dismiss)
@@ -48,11 +47,11 @@ class SyncRetryDialog(QDialog):
         if self._invalid or self._begun:
             return
         if self.controller.window.battle_report_controller.is_running():
-            self.detail.setText("먼저 전투 리포트를 종료한 후 동기화를 다시 시작하세요.")
+            self.detail.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.start.detail'))
             return
         self._begun = True
         self.begin.setEnabled(False)
-        self.dismiss.setText("재시작 취소")
+        self.dismiss.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.start.dismiss'))
         self.controller.restart()
         self.update_preparation(self.controller.preparation_state)
 
@@ -62,26 +61,26 @@ class SyncRetryDialog(QDialog):
         if not self._begun:
             self._ready = False
             self.detail.setText(self._instructions)
-            self.begin.setText("동기화 재시작 시작")
+            self.begin.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.init.begin'))
             return
         messages = {
             'checking_game': (
-                "게임 상태와 컴포넌트 배포 상황을 확인하는 중입니다." if self.native
-                else "게임 상태를 확인하는 중입니다. 로그인 화면에 머물러 주세요."
+                "正在检查游戏状态与组件部署情况。" if self.native
+                else "正在检查游戏状态，请保持在登录界面。"
             ),
-            'waiting_game_exit': "컴포넌트의 배포 또는 업데이트가 아직 완료되지 않았습니다. 게임을 완전히 종료하고, 배포가 완료된 후 다시 시작하여 게임 장면에 진입하세요.",
-            'waiting_deployment': "컴포넌트의 배포 또는 업데이트가 아직 완료되지 않았으니, 당분간 게임을 시작하지 마세요. 검사 상세 정보를 확인하고, 배포를 완료한 후 게임을 시작하여 게임 장면에 진입하세요.",
+            'waiting_game_exit': "组件尚未完成部署或更新。请完全退出游戏，部署完成后再启动，并进入游戏场景。",
+            'waiting_deployment': "组件尚未完成部署或更新，请暂勿启动游戏。请查看检测详情，完成部署后再启动，并进入游戏场景。",
             'waiting_game': (
-                "게임 시작을 기다리고 있습니다. 로그인하여 게임 장면에 진입하면, 프로그램이 가방과 캐릭터 데이터를 자동으로 동기화합니다." if self.native
-                else "게임 시작을 기다리고 있습니다. 시작 후에는 먼저 로그인 화면에 머무르고, 준비가 완료된 후에 로그인하세요."
+                "等待启动游戏。请登录并进入游戏场景，程序将自动同步背包与角色数据。" if self.native
+                else "等待启动游戏。启动后请先停留在登录界面，准备完成后再登录。"
             ),
-            'waiting_component': "게임이 감지되어 동기화 컴포넌트 준비를 기다리는 중입니다. 게임 씬에 진입해 주세요; 오랫동안 준비되지 않으면 검사 상세 정보를 확인해 주세요.",
-            'stopping': "기존 동기화 연결을 종료하는 중이며, 이후 자동으로 다시 연결됩니다.",
+            'waiting_component': "已检测到游戏，正在等待同步组件就绪。请进入游戏场景；若长时间未就绪，请查看检测详情。",
+            'stopping': "正在结束原同步连接，随后会自动重新建立。",
         }
         if preparation in messages:
             self._ready = False
             if self._begun:
-                self.dismiss.setText("재시작 취소")
+                self.dismiss.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.start.dismiss'))
             self.detail.setText(messages[preparation])
             return
         if self._begun:
@@ -89,7 +88,7 @@ class SyncRetryDialog(QDialog):
             if service is not None:
                 self.update_state(service.state)
             else:
-                self.detail.setText("가방과 캐릭터 데이터 읽기를 준비하는 중입니다. 게임 화면으로 들어가 동기화가 완료될 때까지 기다려 주세요." if self.native else "모니터링을 준비하는 중입니다. 잠시 로그인 화면에 머물러 주세요.")
+                self.detail.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_preparation.detail') if self.native else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_preparation.detail_2'))
 
     def update_state(self, state):
         if not self._begun or self._invalid:
@@ -102,31 +101,32 @@ class SyncRetryDialog(QDialog):
             guidance = inventory_sync_error_guidance(
                 state.error_code, state.error,
                 capture_source="native" if self.native else "packet",
-            ).replace("처리:", "다음 단계:").replace("해결:", "다음 단계:")
-            self.detail.setText("상태: 재시작 동기화가 완료되지 않았지만 저장된 가방은 계속 사용할 수 있습니다.\n" + guidance)
+                text_catalog=getattr(self, 'text_catalog', None),
+            ).replace("处理：", "下一步：")
+            self.detail.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_state.detail_5') + guidance)
             self.detail.setToolTip(
-                f"오류 코드: {state.error_code or '未分类'}; 자세한 원인은 검사 상세 정보 또는 계정 로그를 확인하세요."
+                plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_state.detail', value=f"{state.error_code or '未分类'}"))
             )
             self._begun = False
             self.begin.setEnabled(True)
-            self.begin.setText("다시 시도")
-            self.dismiss.setText("닫기")
+            self.begin.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_state.begin'))
+            self.dismiss.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('common.close'))
         elif state.source_snapshot_ready and state.phase == "listening":
             self._ready = True
-            self.detail.setText("데이터 동기화 완료, 백그라운드 수신 대기가 재개되었습니다.")
-            self.dismiss.setText("완료")
+            self.detail.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_state.detail_2'))
+            self.dismiss.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_state.dismiss'))
         elif state.phase in {"collecting", "saving"}:
             self._ready = True
-            self.detail.setText("데이터를 읽고 저장하는 중입니다. 완료 후 백그라운드 모니터링을 계속합니다.")
-            self.dismiss.setText("닫기")
+            self.detail.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_state.detail_3'))
+            self.dismiss.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('common.close'))
         elif state.capturing and not self.native:
             self._ready = True
-            self.detail.setText("동기화 연결 준비가 완료되었습니다. 이제 게임에 다시 로그인해 주세요.\n\n데이터 읽기와 저장이 완료되면 백그라운드 모니터링을 계속합니다.")
-            self.dismiss.setText("닫기")
+            self.detail.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_state.detail_4'))
+            self.dismiss.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('common.close'))
         else:
             self.detail.setText(
-                state.message + "\n\n게임 장면에 진입해 동기화가 끝날 때까지 기다리세요." if self.native
-                else state.message + "\n\n로그인 화면에 머무르며 준비가 끝날 때까지 기다리세요."
+                state.message + resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_state.detail_6') if self.native
+                else state.message + resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.update_state.detail_7')
             )
 
     def context_changed(self):

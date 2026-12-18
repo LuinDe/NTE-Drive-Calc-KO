@@ -1,0 +1,241 @@
+{
+ "meta": {
+  "format": "nte-ko-alignment-fixes/1",
+  "decision": "D-pack (coordinator, 2026-12-01): the UI pack shows the same names as the KO overlay's game-data layer - official nanoka 1.5.4 names where nanoka has them (the pack changes); names nanoka lacks keep the pack's Global 2.3.7 wording (the game-data layer falls back to it)",
+  "by": "work/align/make_alignment_fixes.py",
+  "applied_by": "tools/apply_alignment_fixes.py",
+  "rebuild_order": [
+   "tools/assemble_ko.py",
+   "tools/apply_review_fixes.py",
+   "tools/apply_alignment_fixes.py",
+   "tools/apply_awakening_fixes.py"
+  ],
+  "later_step": "tools/apply_awakening_fixes.py (data/ko_awakening_fixes.json) runs after this file and also changes auto.services.battle_report.characters.awakening.module.tf71c9071 (its 'was' there is this file's 'ko'); on the final pack tools/apply_alignment_fixes.py reports such a key as stale, so rebuild from step 1 (work/align/rebuild_check.py runs the 4 steps)",
+  "glossary": "data/glossary_240.json via work/assemble/update_glossary.py (ALIGN_* tables, origin 'alignment'); names checked by work/align/verify_align.py",
+  "note": "per-key final text; 'was' must equal the current pack text, otherwise apply_alignment_fixes refuses the key. 'kept' = lines reviewed for the same names and deliberately unchanged (documentation, not applied)"
+ },
+ "fixes": {
+  "warehouse.management.conflict.quality_blue": {
+   "zh": "蓝品质",
+   "was": "파란색 품질",
+   "ko": "블루 품질",
+   "reason": "drive/arc quality: official 蓝色品质 = 블루 품질 (nanoka 1.5.4 ko/item.json equipmentbox_baser.context); the overlay's game-data layer shows 蓝色 = 블루 (TERMS, decision)"
+  },
+  "warehouse.management.conflict.quality_purple": {
+   "zh": "紫品质",
+   "was": "보라색 품질",
+   "ko": "퍼플 품질",
+   "reason": "drive/arc quality: official 紫色品质 = 퍼플 품질 (nanoka 1.5.4 ko/item.json equipmentbox_basesr.context); the overlay's game-data layer shows 紫色 = 퍼플 (TERMS, decision)"
+  },
+  "ui.scope.gold_purple": {
+   "zh": "仅金紫品质",
+   "was": "금색·보라색 품질만",
+   "ko": "금색·퍼플 품질만",
+   "reason": "drive/arc quality: official 紫色品质 = 퍼플 품질 (nanoka 1.5.4 ko/item.json equipmentbox_basesr.context); the overlay's game-data layer shows 紫色 = 퍼플 (TERMS, decision); 金 (the app's own top-quality name, no official Korean) stays 금색"
+  },
+  "equipment_management.rule.option.gold_purple": {
+   "zh": "仅金紫品质",
+   "was": "금색·보라색 품질만",
+   "ko": "금색·퍼플 품질만",
+   "reason": "drive/arc quality: official 紫色品质 = 퍼플 품질 (nanoka 1.5.4 ko/item.json equipmentbox_basesr.context); the overlay's game-data layer shows 紫色 = 퍼플 (TERMS, decision); 金 (the app's own top-quality name, no official Korean) stays 금색"
+  },
+  "ui.identification.page.options_label_2": {
+   "zh": "紫色",
+   "was": "보라색",
+   "ko": "퍼플",
+   "reason": "drive/arc quality: official 紫色品质 = 퍼플 품질 (nanoka 1.5.4 ko/item.json equipmentbox_basesr.context); the overlay's game-data layer shows 紫色 = 퍼플 (TERMS, decision); identification quality option (src/features/identification/page.py:94); the same whole text 紫色 is the quality label of warehouse_filter._QUALITY_LABELS, filter_settings_dialog and the warehouse cards, which the catalog projection shows with this entry"
+  },
+  "ui.identification.page.options_label_3": {
+   "zh": "蓝色",
+   "was": "파란색",
+   "ko": "블루",
+   "reason": "drive/arc quality: official 蓝色品质 = 블루 품질 (nanoka 1.5.4 ko/item.json equipmentbox_baser.context); the overlay's game-data layer shows 蓝色 = 블루 (TERMS, decision); identification quality option (src/features/identification/page.py:94); the same whole text 蓝色 is the quality label of warehouse_filter._QUALITY_LABELS, filter_settings_dialog and the warehouse cards, which the catalog projection shows with this entry"
+  },
+  "auto.features.toolbox.rewind.execution_dialog.init.b86dae65": {
+   "zh": "蓝色品质",
+   "was": "파란색 품질",
+   "ko": "블루 품질",
+   "reason": "drive/arc quality: official 蓝色品质 = 블루 품질 (nanoka 1.5.4 ko/item.json equipmentbox_baser.context); the overlay's game-data layer shows 蓝色 = 블루 (TERMS, decision); rewind draw quality (src/features/toolbox/rewind/execution_dialog.py:74)"
+  },
+  "auto.features.toolbox.rewind.execution_dialog.init.t6924980c": {
+   "zh": "紫色品质",
+   "was": "보라색 품질",
+   "ko": "퍼플 품질",
+   "reason": "drive/arc quality: official 紫色品质 = 퍼플 품질 (nanoka 1.5.4 ko/item.json equipmentbox_basesr.context); the overlay's game-data layer shows 紫色 = 퍼플 (TERMS, decision); rewind draw quality (src/features/toolbox/rewind/execution_dialog.py:75)"
+  },
+  "ui.toolbox.show_customization_help.qmessagebox_2": {
+   "zh": "· 否：使用随机驱动，十连固定消耗 600。\n· 是且不做更改：沿用游戏内当前自定义候选。\n· 是且应用方案：先把已保存的八槽推荐写入游戏，再按识别价格十连。\n\n初级难度没有驱动定制，蓝色品质单选时只能选择“否”。",
+   "was": "· 아니요: 무작위 드라이브를 사용하며 10연은 고정 600 소모.\n· 예, 변경 없음: 게임 내 현재 맞춤 후보를 그대로 사용.\n· 예, 방안 적용: 저장된 8슬롯 추천을 먼저 게임에 기록한 뒤 인식한 가격으로 10연.\n\n초급 난이도에는 드라이브 맞춤이 없어 파란색 품질만 선택하면 “아니요”만 선택할 수 있습니다.",
+   "ko": "· 아니요: 무작위 드라이브를 사용하며 10연은 고정 600 소모.\n· 예, 변경 없음: 게임 내 현재 맞춤 후보를 그대로 사용.\n· 예, 방안 적용: 저장된 8슬롯 추천을 먼저 게임에 기록한 뒤 인식한 가격으로 10연.\n\n초급 난이도에는 드라이브 맞춤이 없어 블루 품질만 선택하면 “아니요”만 선택할 수 있습니다.",
+   "reason": "drive/arc quality: official 蓝色品质 = 블루 품질 (nanoka 1.5.4 ko/item.json equipmentbox_baser.context); the overlay's game-data layer shows 蓝色 = 블루 (TERMS, decision); rewind customisation help (蓝色品质单选); no particle follows the colour"
+  },
+  "auto.features.toolbox.rewind.execution_ui.on_rewind_complete.t01caea58": {
+   "zh": "紫",
+   "was": "보라",
+   "ko": "퍼플",
+   "reason": "single-character quality label of the rewind result ({'gold': '金', 'purple': '紫', 'blue': '蓝'}, src/features/toolbox/rewind/execution_ui.py:349): same official colour as 紫色品质 = 퍼플 품질 (nanoka 1.5.4 ko/item.json equipmentbox_basesr.context)"
+  },
+  "auto.features.toolbox.rewind.execution_ui.on_rewind_complete.a44c5936": {
+   "zh": "蓝",
+   "was": "파랑",
+   "ko": "블루",
+   "reason": "single-character quality label of the rewind result ({'gold': '金', 'purple': '紫', 'blue': '蓝'}, src/features/toolbox/rewind/execution_ui.py:349): same official colour as 蓝色品质 = 블루 품질 (nanoka 1.5.4 ko/item.json equipmentbox_baser.context)"
+  },
+  "auto.ui.equipment.equipment_result_rendering.representative_drive_pixmap.a01503b7": {
+   "zh": "橙",
+   "was": "주황",
+   "ko": "오렌지",
+   "reason": "drive quality token (equipment_result_rendering._representative_drive_pixmap maps 金/橙 to the top quality): official 橙色品质 = 오렌지 품질 (nanoka 1.5.4 ko/item.json equipmentbox_basessr.context); the overlay's game-data layer shows 橙色 = 오렌지"
+  },
+  "ui.static_catalog.build_gallery.subtitle": {
+   "zh": "限定特刊优先，点击卡片查看等级面板、混频技能、特效关系和完整养成路线。",
+   "was": "한정 특집을 우선 표시합니다. 카드를 클릭하면 레벨 패널, 믹싱 스킬, 특수 효과 관계, 전체 육성 경로를 확인할 수 있습니다.",
+   "ko": "한정 특간을 우선 표시합니다. 카드를 클릭하면 레벨 패널, 믹싱 스킬, 특수 효과 관계, 전체 육성 경로를 확인할 수 있습니다.",
+   "reason": "限定特刊 = the limited arc banners, each named 「X特刊」 = 「X 특간」 in nanoka 1.5.4 (ko/item.json fork_choosebox*.name, weapon_gacha_*.context) and in the overlay's game-data layer (万籁特刊 = 만물의 소리 특간 ...); particle 을 unchanged (특집/특간 both end in a consonant)"
+  },
+  "ui.static_catalog.render_gallery.self": {
+   "zh": "限定特刊 · 新到旧",
+   "was": "한정 특집 · 최신순",
+   "ko": "한정 특간 · 최신순",
+   "reason": "限定特刊 = the limited arc banners, each named 「X特刊」 = 「X 특간」 in nanoka 1.5.4 (ko/item.json fork_choosebox*.name, weapon_gacha_*.context) and in the overlay's game-data layer (万籁特刊 = 만물의 소리 특간 ...); particle 을 unchanged (특집/특간 both end in a consonant)"
+  },
+  "auto.services.battle_report.characters.awakening.module.tf71c9071": {
+   "zh": "华彩乐章（觉醒五）",
+   "was": "화려한 악장 (돌파 효과 ⑤)",
+   "ko": "카덴차 악장 (돌파 효과 ⑤)",
+   "reason": "华彩乐章 is the app's label for 海月 (1070)'s Effect5 buff (src/services/battle_report/characters/awakening.py:258, MITSUKI_ULTRA_REQUIREMENT); her state 「华彩」 is officially 「카덴차」 (nanoka 1.5.4 ko/character/1070.json nouns.mitsuki_skill.title; the overlay's TERMS 华彩 = 카덴차), and 华彩 in music is the cadenza. The label is no official awakening name (that is 一支平凡的歌 = 평범한 선율), so only 华彩 changes; no particle; SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 觉醒五 = Lv.5 각성): the (돌파 효과 ⑤) of 'was' and 'ko' is an intermediate state in the withdrawn notation (Global 2.3.7 wording); step 4 takes this 'ko' as its 'was' (meta.later_step)"
+  },
+  "ui.identification.confirm_identify_tape_main_stats.hint": {
+   "zh": "请为每个识别到的卡带分别确认主词条；可直接输入中文或拼音搜索。",
+   "was": "인식된 카트리지마다 메인 스탯을 확인하세요. 중국어 또는 병음으로 직접 입력해 검색할 수 있습니다.",
+   "ko": "인식된 카트리지마다 메인 스탯을 확인하세요. 한글, 중국어 또는 병음으로 직접 입력해 검색할 수 있습니다.",
+   "reason": "the overlay's search accepts Hangul here (match_pinyin -> i18n_search, overlay-240 reports/search_report.json and search_placeholders.json, filter src/ui/common/widgets.py SearchableComboBox); the hint said only Chinese or pinyin"
+  },
+  "ui.toolbox.build.search_2": {
+   "zh": "搜索角色 / 弧盘（支持拼音）",
+   "was": "캐릭터·아크 검색",
+   "ko": "캐릭터·아크 검색 (한글·병음 지원)",
+   "reason": "the overlay's search accepts Hangul here (match_pinyin -> i18n_search, overlay-240 reports/search_report.json and search_placeholders.json, filter src/storage/sqlite/progression/cultivation_history_dao.py); the hint said only Chinese or pinyin; zh promises pinyin (（支持拼音）) but the Korean had dropped it - now worded like the sibling ui.toolbox.build.search '검색 (한글·병음 지원)'"
+  },
+  "identification.page.build_identify_page.ident_manual_text.placeholder": {
+   "zh": "手动输入副词条名称；数值可省略。支持逗号、空格、换行混合分隔，例如：攻击力% 暴击，爆伤",
+   "was": "서브 스탯 이름을 직접 입력하세요. 수치는 생략할 수 있습니다. 쉼표, 공백, 줄바꿈을 섞어 구분할 수 있습니다. 예: 攻击力% 暴击，爆伤",
+   "ko": "서브 스탯 이름을 한글 또는 중국어로 직접 입력하세요. 수치는 생략할 수 있습니다. 쉼표, 공백, 줄바꿈을 섞어 구분할 수 있습니다. 예: 攻击力% 暴击，爆伤",
+   "reason": "the overlay converts Korean stat and set names typed in the manual identification box back to Chinese before upstream's parser runs (overlay-240 src/i18n_display.py _install_identification_manual, tests/test_display_targets.py IdentificationManualTest); the Chinese example input stays (data/ko_keep_chinese.json partial entry, still valid input)"
+  },
+  "analysis_core.template.t205a96082d": {
+   "zh": "{v1}；冻结角色存在，但战报没有该角色的正式上下半场归属证据，保留区间且不跨半场投影收益。",
+   "was": "{v1}; 고정 캐릭터는 있지만 전투 리포트에 해당 캐릭터의 정식 상/하 하프 소속 근거가 없어, 구간은 유지하되 하프를 넘어 이득을 투영하지 않습니다.",
+   "ko": "{v1}; 고정 캐릭터는 있지만 전투 리포트에 해당 캐릭터의 정식 전반/후반 소속 근거가 없어, 구간은 유지하되 하프를 넘어 이득을 투영하지 않습니다.",
+   "reason": "上下半场 = the first and second half: TERMS 上半场 = 전반 and 下半场 = 후반 (overlay-240 src/i18n_data_ko.py, rule glossary-baseline; glossary_240 the same, check true); the pack's other lines read 전반/후반 (teams.report.scope.first/second, battle_report.settlement.warning.cross_half_conflict, the monster detail's 上/下半场 = 전반/후반). 半场 alone stays 하프 (glossary_240 半场 = 하프), so 跨半场 keeps '하프를 넘어'"
+  },
+  "inventory.equipment.badge.game_imported": {
+   "zh": "当前游戏配装已导入",
+   "was": "현재 게임 세팅을 가져옴",
+   "ko": "현재 게임 장비 세팅을 가져옴",
+   "reason": "游戏配装 = 게임 장비 세팅 (glossary_240, the standalone wording of Global 2.3.7 and KO 2.3.1; the maintainer rule 配装 = 장비 세팅 of TERMS); every other 游戏配装 line of the pack reads 게임 장비 세팅 (selector.game_source, loadouts.page.build_equipment_mode_switch.equip_game_mode_btn, batch.import_action ...); layout (2.4.0 src/features/inventory/equipment/display/master_detail_view.py:210-265, _role_badges and _apply_role_button_status): the badge is a fixed 20x18 px label that shows only a glyph ('✓', master_detail_view.py:216); this text is the badge's tooltip and part of the role button's tooltip (ui.inventory.apply_role_button_status.button '{role_name}\\n상태: {status_text}', badge texts joined with '、'), so its length is not limited"
+  },
+  "inventory.equipment.badge.game_incomplete": {
+   "zh": "游戏配装不完整",
+   "was": "게임 세팅이 불완전함",
+   "ko": "게임 장비 세팅이 불완전함",
+   "reason": "游戏配装 = 게임 장비 세팅 (glossary_240, the standalone wording of Global 2.3.7 and KO 2.3.1; the maintainer rule 配装 = 장비 세팅 of TERMS); every other 游戏配装 line of the pack reads 게임 장비 세팅 (selector.game_source, loadouts.page.build_equipment_mode_switch.equip_game_mode_btn, batch.import_action ...); layout (2.4.0 src/features/inventory/equipment/display/master_detail_view.py:210-265, _role_badges and _apply_role_button_status): the badge is a fixed 20x18 px label that shows only a glyph ('!', master_detail_view.py:218; a reason from the game layer replaces this default text); this text is the badge's tooltip and part of the role button's tooltip (ui.inventory.apply_role_button_status.button '{role_name}\\n상태: {status_text}', badge texts joined with '、'), so its length is not limited"
+  },
+  "home.guide.line.loadout_2": {
+   "zh": "在「配装」选择角色、槽位，查看「计算配装」与「游戏配装」。",
+   "was": "「장비 세팅」에서 캐릭터와 슬롯을 선택하고 「계산 세팅」과 「게임 세팅」을 확인하세요.",
+   "ko": "「장비 세팅」에서 캐릭터와 슬롯을 선택하고 「계산 세팅」과 「게임 장비 세팅」을 확인하세요.",
+   "reason": "游戏配装 = 게임 장비 세팅 (glossary_240, the standalone wording of Global 2.3.7 and KO 2.3.1; the maintainer rule 配装 = 장비 세팅 of TERMS); every other 游戏配装 line of the pack reads 게임 장비 세팅 (selector.game_source, loadouts.page.build_equipment_mode_switch.equip_game_mode_btn, batch.import_action ...); the feature guide (src/features/home/feature_guide.py:53) quotes the two mode buttons of the loadout page (src/features/inventory/equipment/display/display_view.py:88-89): 「计算配装」 = equip_saved_mode_btn 계산 세팅, 「游戏配装」 = equip_game_mode_btn 게임 장비 세팅; particle 을 unchanged (세팅 ends in a consonant)"
+  },
+  "auto.services.official_role.detail.detail_model.assemble_official_role_detail.f023af3d2": {
+   "zh": "已保存配装 · {selected_slot_name}",
+   "was": "저장된 세팅 · {selected_slot_name}",
+   "ko": "저장된 장비 세팅 · {selected_slot_name}",
+   "reason": "已保存配装 = 저장된 장비 세팅: the maintainer rule 配装 = 장비 세팅 (TERMS; glossary_240 check true, no 已保存配装 row); the 9 other 已保存配装 lines of the pack read 저장된 장비 세팅 (selector.saved_plan, auto.features.allocation.results.results_bonus_view.bonus_comparison_widget.t34185bb0 ...); title of the role detail's saved-loadout context (src/services/official_role/detail/detail_model.py:97)"
+  },
+  "auto.services.official_role.detail.inventory_contexts.load_role_inventory_contexts.fae58b891": {
+   "zh": "已保存配装 · {slot_display_name}",
+   "was": "저장된 세팅 · {slot_display_name}",
+   "ko": "저장된 장비 세팅 · {slot_display_name}",
+   "reason": "已保存配装 = 저장된 장비 세팅: the maintainer rule 配装 = 장비 세팅 (TERMS; glossary_240 check true, no 已保存配装 row); the 9 other 已保存配装 lines of the pack read 저장된 장비 세팅 (selector.saved_plan, auto.features.allocation.results.results_bonus_view.bonus_comparison_widget.t34185bb0 ...); title of the role detail's saved-loadout context (src/services/official_role/detail/inventory_contexts.py:171)"
+  },
+  "auto.services.equipment.sharing.loadout_share_service.build_loadout_share_panel.t0534a585": {
+   "zh": "配装总评分格式异常",
+   "was": "장비 세팅 총 점수 형식 오류",
+   "ko": "장비 세팅 총점 형식 오류",
+   "reason": "总评分 = 총점, like the rewind slot picker's 总评分资料不足 = 총점 데이터 부족 (reviewed and kept below: Global 2.3.7 and KO 2.3.1 write 총점 there, and no game text has 总评分); this is the error of the loadout share panel when the loadout's total score is not a finite number (2.4.0 src/services/equipment/sharing/loadout_share_service.py:124, ValueError). Review round 3 (V3-M04): the pack rendered 总评分 two ways (총점 / 총 점수); glossary_240 now records 总评分 = 총점 (work/assemble/update_glossary.py ALIGN_NEW). 配装 = 장비 세팅 unchanged"
+  }
+ },
+ "kept": {
+  "teams.target.attack_accessible": {
+   "zh": "目标妖刀家具攻击加成",
+   "ko": "목표 요도 가구 공격력 보너스",
+   "reason": "妖刀 = the anomaly furniture 「无名刃」's attack bonus: furniture/blade sense 요도 (nanoka ko/item.json visions_furniture_11_up_material.sources 异象「妖刀」掉落 = 이상 「요도」 드롭); the monster name 악마의 칼 is the bestiary sense"
+  },
+  "teams.target.attack": {
+   "zh": "妖刀家具攻击（平值）",
+   "ko": "요도 가구 공격력 (고정값)",
+   "reason": "妖刀家具 (furniture attack bonus): 요도, as above"
+  },
+  "teams.target_view.world": {
+   "zh": "家具：妖刀攻击 +{attack} · 拳套暴伤 +{crit}%",
+   "ko": "가구: 요도 공격력 +{attack} · 글러브 치명 피해 +{crit}%",
+   "reason": "家具：妖刀攻击 (furniture attack bonus): 요도, as above"
+  },
+  "teams.graduation.field.yaodao_attack_add": {
+   "zh": "妖刀家具攻击",
+   "ko": "요도 가구 공격력",
+   "reason": "妖刀家具攻击 (furniture attack bonus): 요도, as above"
+  },
+  "auto.domain.official_role.models.validate.t63b6285b": {
+   "zh": "妖刀攻击力加成必须在 0 到 20 之间。",
+   "ko": "요도 공격력 보너스는 0에서 20 사이여야 합니다.",
+   "reason": "妖刀攻击力加成 = the furniture attack bonus (src/domain/official_role/models.py:75): 요도, as above"
+  },
+  "auto.services.battle_report.buffs.damage_stacks.demon_blade_damage_stack_rules.tc0f670cc": {
+   "zh": "妖刀：咒伤暴击伤害",
+   "ko": "요도: 주속성 치명 피해",
+   "reason": "妖刀 = the arc 「妖刀·缚命」 (Buff_Fork_DemonBlade_CritDmgUp, src/services/battle_report/buffs/damage_stacks.py:68): official 「요도·박명」 (nanoka ko/weapon/fork_DemonBlade.json effect.name) -> 요도"
+  },
+  "ui.settings.init.status_hint": {
+   "zh": "红色为需处理项；黄色为等待登录或警告；蓝色为正常等待或待核对，具体请看各项说明。",
+   "ko": "빨간색은 처리가 필요한 항목, 노란색은 로그인 대기 또는 경고, 파란색은 정상 대기 또는 점검 대기입니다. 자세한 내용은 각 항목의 설명을 확인하세요.",
+   "reason": "蓝色 = the blue status light of the settings report (red/yellow/blue), a UI colour, not an item quality: 파란색 stays next to 빨간색/노란색"
+  },
+  "ui.official_role.build_fork_group.base_label": {
+   "zh": "基础加成（橙色为精炼无条件常驻）：",
+   "ko": "기본 보너스 (주황색은 재련 무조건 상시):",
+   "reason": "橙色 = the orange text highlight of refinement bonuses in the arc panel (src/features/official_role/editing/fork_fields.py), a UI colour: 주황색 stays"
+  },
+  "auto.features.inventory.warehouse.display.result_card.init.t296199df": {
+   "zh": "\n冻结词条权重（灰、绿、蓝、金、橙递增）：\n",
+   "ko": "\n고정 스탯 가중치 (회색·초록·파랑·금색·주황 순으로 증가):\n",
+   "reason": "灰、绿、蓝、金、橙 = the colour scale of stat weights on the result card, not item qualities: 회색·초록·파랑·금색·주황 stay"
+  },
+  "ui.inventory.show_candidates.caption_2": {
+   "zh": "候选按本次勾选保留，属性全面不差者优先。词条色表示权重，红绿底表示增减。",
+   "ko": "후보는 이번 체크에 따라 보존되며, 속성이 전반적으로 뒤지지 않는 것이 우선합니다. 스탯 색은 가중치를, 빨강·초록 배경은 증감을 나타냅니다.",
+   "reason": "红绿底 = red/green background colours: 빨강·초록 stay"
+  },
+  "warehouse.management.conflict.quality_gold": {
+   "zh": "金品质",
+   "ko": "금색 품질",
+   "reason": "金 = the app's own top-quality name (the game says 橙色 = 오렌지); nanoka 1.5.4 has no Korean for 金色/金品质, so 금색 stays (glossary 金色 note)"
+  },
+  "auto.ui.equipment.equipment_result_rendering.representative_drive_pixmap.b59df8c4": {
+   "zh": "金",
+   "ko": "금",
+   "reason": "金 token of the same quality matcher: 금 stays (no official Korean for the app's 金)"
+  },
+  "ui.settings.page.theme_labels_3": {
+   "zh": "白色主题",
+   "ko": "화이트 테마",
+   "reason": "白色主题 = the white UI theme: 화이트 테마 stays (白色 is no game name here)"
+  },
+  "auto.features.toolbox.rewind.slot_picker.init.t4b4035eb": {
+   "zh": "总评分资料不足",
+   "ko": "총점 데이터 부족",
+   "reason": "总评分 = the rewind slot picker's total score (2.4.0 src/features/toolbox/rewind/slot_picker.py:27, the radio-button text shown instead of '{score}分 · {value}'): 총점 stays. Round-2 rule of the coordinator: keep 총점 unless the game data shows 总评分 with another wording. It does not: 总评分 is in no text cell of the 2.4.0 game_static.sqlite3, role_catalog/game_static.sqlite3 or app_shared.sqlite3, in no nanoka 1.5.4 copy (l10n-240 data/nanoka, overlay-240 data/nanoka-cache) and in no TERMS or DESC key. 评分 alone occurs in nanoka 1.5.4 only as Exe (1074)'s 「评分」 (the ko files keep it Chinese, so the overlay shows those texts Chinese, D-desc) and once in a 1052 voice line (ko/character/1052.json voices.daily[1]: 低评分 = 평점이 낮아서, a review-site rating, another sense). Global 2.3.7 and KO 2.3.1 translate this exact message 총점 데이터 부족 (data/tm.json: global-S, ko231-literal, kit). 총점 is the usual Korean noun for a total score; the maintainer rule 评分 = 점수 (TERMS) would read 총 점수. Review round 3 (V3-M04): the share-panel error 配装总评分格式异常 reads 총점 too now ('fixes'), and glossary_240 records 总评分 = 총점"
+  }
+ }
+}

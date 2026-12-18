@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from src.ui.common.text_catalog import plain_label, resolve_text_catalog
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,7 +13,6 @@ from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
     QHBoxLayout,
-    QLabel,
     QScrollArea,
     QVBoxLayout,
     QWidget,
@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 
 from src.app.theme import themed_style
 from src.features.static_catalog.contracts import CatalogDomain
-from src.services.game_ui_asset_catalog import GameUiAssetCatalog
+from src.integrations.game_assets.catalog import GameUiAssetCatalog
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,36 +37,36 @@ class CatalogMenuEntry:
 
 
 MENU_GROUPS = (
-    ("collection", "캐릭터와 육성", "조작 가능한 대상에서 시작해 성장, 스킬, 연관 메커니즘을 단계별로 살펴봅니다."),
-    ("combat", "장비와 적", "게임 도감 기준으로 콘솔, 드라이브, 몬스터, 플레이 환경을 정리합니다."),
-    ("mechanics", "전투 메커니즘", "공통 전투 규칙과 피해 공식을 확인합니다."),
+    ("collection", "角色与养成", "从可操作对象进入，逐层查看成长、技能与关联机制。"),
+    ("combat", "装备与敌人", "按游戏图鉴组织空幕、驱动、怪物和玩法环境。"),
+    ("mechanics", "战斗机制", "查看公共战斗规则和伤害公式。"),
 )
 
 
 MENU_ENTRIES = (
     CatalogMenuEntry(
-        "character", "collection", "캐릭터 도감", "CHARACTER ARCHIVE",
-        "일러스트, 아바타, 식별 정보, 육성, AEQR 및 캐릭터 전용 동작.", "#58a6ff", "캐",
+        "character", "collection", "角色图鉴", "CHARACTER ARCHIVE",
+        "立绘、头像、身份、养成、AEQR 与角色专属动作。", "#58a6ff", "角",
         "character", ("1036",),
     ),
     CatalogMenuEntry(
-        "fork", "collection", "아크 도감", "FORK ARCHIVE",
-        "레벨 돌파, 패널, 믹싱 스킬, Buff 및 적합 캐릭터.", "#a371f7", "아",
+        "fork", "collection", "弧盘图鉴", "FORK ARCHIVE",
+        "等级突破、面板、混频技能、Buff 与适配角色。", "#a371f7", "弧",
         "fork", ("fork_DemonBlade",),
     ),
     CatalogMenuEntry(
-        "equipment", "combat", "콘솔 및 드라이브", "EQUIPMENT CODEX",
-        "세트, 형태, 메인·서브 스탯, 강화 곡선, 졸업 조합.", "#f0883e", "장",
+        "equipment", "combat", "空幕与驱动", "EQUIPMENT CODEX",
+        "套装、形状、主副属性、强化曲线和毕业搭配。", "#f0883e", "装",
         "equipment", ("Attack_orange",),
     ),
     CatalogMenuEntry(
-        "monsters", "combat", "몬스터 및 콘텐츠", "ENCOUNTER ARCHIVE",
-        "오픈 월드, 쟁봉, 궤외, 던전, Boss 및 적 속성.", "#f85149", "적",
+        "monsters", "combat", "怪物与玩法", "ENCOUNTER ARCHIVE",
+        "大世界、争锋、轨外、副本、Boss 与敌方属性。", "#f85149", "敌",
         "monster", ("monster_static_big_world", "mon_016_BP_Clone"),
     ),
     CatalogMenuEntry(
-        "combat_mechanics", "mechanics", "전투 메커니즘 도감", "COMBAT MECHANICS",
-        "사이클, 지속 피해, 붕괴, 소환 및 피해 공식.", "#bc8cff", "메커니즘",
+        "combat_mechanics", "mechanics", "战斗机制图鉴", "COMBAT MECHANICS",
+        "环合、持续伤害、倾陷、召唤与伤害公式。", "#bc8cff", "机制",
         "attribute", ("def_ignore",),
     ),
 )
@@ -82,8 +82,10 @@ class CatalogMenuCard(QFrame):
         art: QPixmap | None,
         available: bool,
         parent: QWidget | None = None,
+        text_catalog=None,
     ) -> None:
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self._entry = entry
         self._available = available
         self.setObjectName(f"staticCatalogMenuCard_{entry.domain_key}")
@@ -112,16 +114,16 @@ class CatalogMenuCard(QFrame):
         root.setSpacing(10)
         copy = QVBoxLayout()
         copy.setSpacing(4)
-        kicker = QLabel(self._entry.kicker, self)
+        kicker = plain_label(self._entry.kicker, self)
         kicker.setStyleSheet(themed_style(
             f"color:{self._entry.accent};font-size:9px;font-weight:800;letter-spacing:1px"
         ))
-        title = QLabel(self._entry.title, self)
+        title = plain_label(self._entry.title, self)
         title.setStyleSheet(themed_style("color:#f0f6fc;font-size:17px;font-weight:900"))
-        description = QLabel(self._entry.description, self)
+        description = plain_label(self._entry.description, self)
         description.setWordWrap(True)
         description.setStyleSheet(themed_style("color:#8b949e;font-size:11px;line-height:1.35"))
-        state = QLabel("들어가기  ›" if self._available else "현재 배포에서 사용할 수 없음", self)
+        state = plain_label(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.build.state') if self._available else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.build.state_2'), self)
         state.setStyleSheet(themed_style(
             f"color:{self._entry.accent if self._available else '#6e7681'};"
             "font-size:11px;font-weight:800;margin-top:4px"
@@ -132,7 +134,7 @@ class CatalogMenuCard(QFrame):
         copy.addWidget(state)
         root.addLayout(copy, 1)
 
-        art_label = QLabel(self)
+        art_label = plain_label(self)
         art_label.setFixedSize(68, 76)
         art_label.setAlignment(Qt.AlignCenter)
         if art is not None and not art.isNull():
@@ -173,8 +175,10 @@ class StaticCatalogMenu(QWidget):
         *,
         game_ui_asset_root: str | Path | None,
         parent: QWidget | None = None,
+        text_catalog=None,
     ) -> None:
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self.setObjectName("staticCatalogMenu")
         self._asset_catalog = (
             GameUiAssetCatalog(game_ui_asset_root)
@@ -208,7 +212,7 @@ class StaticCatalogMenu(QWidget):
         available = {domain.key for domain in domains if domain.key != "coverage"}
         self._content.addWidget(self._hero())
         for group_key, title, subtitle in MENU_GROUPS:
-            heading = QLabel(f"{title}  ·  {subtitle}", self)
+            heading = plain_label(f"{title}  ·  {subtitle}", self)
             heading.setWordWrap(True)
             heading.setStyleSheet(themed_style(
                 "color:#c9d1d9;font-size:12px;font-weight:800;margin-top:1px"
@@ -225,6 +229,7 @@ class StaticCatalogMenu(QWidget):
                     art=self._art(entry),
                     available=entry.domain_key in available,
                     parent=self,
+                    text_catalog=getattr(self, 'text_catalog', None),
                 )
                 card.activated.connect(self.domain_selected)
                 cards.append(card)
@@ -264,13 +269,13 @@ class StaticCatalogMenu(QWidget):
         layout = QHBoxLayout(hero)
         layout.setContentsMargins(14, 7, 10, 7)
         copy = QVBoxLayout()
-        eyebrow = QLabel("NTE · GAME DATA ARCHIVE", hero)
+        eyebrow = plain_label("NTE · GAME DATA ARCHIVE", hero)
         eyebrow.setStyleSheet(themed_style(
             "color:#58a6ff;font-size:10px;font-weight:900;letter-spacing:2px"
         ))
-        title = QLabel("게임 자료실", hero)
+        title = plain_label(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('navigation.page.static_catalog'), hero)
         title.setStyleSheet(themed_style("color:#f0f6fc;font-size:21px;font-weight:900"))
-        subtitle = QLabel("자료 영역을 선택하세요. 각 항목은 해당 영역과 관련된 정식 데이터와 관계만 표시합니다.", hero)
+        subtitle = plain_label(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.hero.subtitle'), hero)
         subtitle.setWordWrap(True)
         subtitle.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
         copy.addWidget(eyebrow)
@@ -280,7 +285,7 @@ class StaticCatalogMenu(QWidget):
         layout.addLayout(copy, 1)
         art = self._resolve_art("character", ("1036",))
         if art is not None and not art.isNull():
-            label = QLabel(hero)
+            label = plain_label(hero)
             label.setFixedSize(76, 66)
             label.setAlignment(Qt.AlignBottom | Qt.AlignHCenter)
             label.setPixmap(art.scaled(76, 76, Qt.KeepAspectRatio, Qt.SmoothTransformation))

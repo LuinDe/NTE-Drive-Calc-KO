@@ -13,12 +13,12 @@ from src.features.static_catalog.contracts import (
 
 
 def ensure_release_path(release: StaticCatalogRelease, expected_path: Path) -> None:
-    """Reject requests frozen for another release before touching a provider DAO."""
+    """访问领域 DAO 前核对只读属性和冻结路径，不混入另一发行库。"""
 
     if not release.read_only:
-        raise RuntimeError("게임 자료실은 읽기 전용 배포 스냅샷만 받습니다")
+        raise RuntimeError("游戏资料库只接受只读发行快照")
     if release.database_path.resolve() != expected_path:
-        raise RuntimeError("게임 자료실 요청의 배포 데이터베이스가 영역 Provider와 일치하지 않습니다")
+        raise RuntimeError("游戏资料库请求的发行数据库已与领域 Provider 不一致")
 
 
 def ensure_release_metadata(
@@ -29,7 +29,7 @@ def ensure_release_metadata(
     importer_version: int,
     built_at_utc: str,
 ) -> None:
-    """Verify DB metadata still matches the release identity frozen by the caller."""
+    """数据库四项元信息须同时匹配调用方冻结身份，变化时中止本次请求。"""
 
     actual = (dataset_id, schema_version, importer_version, built_at_utc)
     frozen = (
@@ -39,14 +39,15 @@ def ensure_release_metadata(
         release.built_at_utc,
     )
     if actual != frozen:
-        raise RuntimeError("자료 요청 중 배포 정적 라이브러리 메타 정보가 변경되었습니다")
+        raise RuntimeError("发行静态库元信息在资料请求期间发生变化")
 
 
 def display(value: object) -> str:
+    # None/空串与明确零/否分开；来源标签由下方 official/derived/annotation 显式给出。
     if value is None or value == "":
-        return "보존되지 않음"
+        return "未保留"
     if isinstance(value, bool):
-        return "예" if value else "아니요"
+        return "是" if value else "否"
     if isinstance(value, float):
         return f"{value:g}"
     return str(value)
@@ -80,4 +81,4 @@ def annotation(label: str, value: object, *, copyable: bool = False) -> CatalogF
 
 
 def lines(values: list[str] | tuple[str, ...]) -> str:
-    return "\n".join(values) if values else "없음"
+    return "\n".join(values) if values else "无"

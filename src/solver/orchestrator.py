@@ -1,5 +1,6 @@
 # 统筹库存、评分和求解器生成最终配装。
 """End-to-end pipeline for blueprints, scoring, dispatch, and output."""
+from src.observability.stage_timings import timed, timed_call
 
 import copy
 import json
@@ -8,10 +9,10 @@ from concurrent.futures import CancelledError
 from pathlib import Path
 from typing import Callable, List, Dict
 
-from src.domain.allocation_rating import loadout_total_grade
-from src.integrations.bundled_resources import bundled_config_dir
+from src.domain.equipment.properties.stat_catalog import StatCatalog
+from src.integrations.runtime.bundled_resources import bundled_config_dir
 from src.optimizer.contracts import PLAN_CUSTOM_WEAPON
-from src.domain.equipment_normalizer import normalize_equipment_item
+from src.domain.equipment.properties.equipment_normalizer import normalize_equipment_item
 from src.models.equipment import DriveShape, Drive, Tape
 from src.solver.combinatorics import PuzzleCombinatorics
 from src.solver.dfs_puzzle import DFSPuzzleSolver
@@ -19,12 +20,10 @@ from src.solver.blueprint_utils import dedupe_blueprints_by_piece_signature
 from src.solver.set_effects import normalize_set_effect_mode, set_piece_options_for_mode
 from src.optimizer.scoring import ScoringEngine
 from src.optimizer.allocation_kernel import AllocationKernelRequest, estimate_candidate_pool_limits
-from src.utils.visualizer import BoardVisualizer
 from src.utils.logger import logger
 from src.utils.name_resolver import resolve_name
 from src.utils.set_name import normalize_set_display_name
-from src.services.legacy_allocation_static_catalog import build_legacy_allocation_static_catalog
-from src.services.allocation_failure_text import allocation_failure_text
+from src.services.allocation.execution.legacy_allocation_static_catalog import build_legacy_allocation_static_catalog
 
 
 class NTEPipelineOrchestrator:
@@ -34,10 +33,17 @@ class NTEPipelineOrchestrator:
     def __init__(
         self, config_dir: str | Path | None = None, *, user_database_path=None,
         static_database_path: str | Path | None = None,
+        expected_dataset: tuple[str, int, str] | None = None, stat_catalog: StatCatalog | None = None,
+        static_read_unit=None, blueprint_executor=None, timings=None,
     ):
         self.config_dir = str(Path(config_dir) if config_dir is not None else bundled_config_dir())
         self.user_database_path = user_database_path
         self.static_database_path = static_database_path
+        self._expected_dataset = expected_dataset
+        self._stat_catalog = stat_catalog
+        self._static_read_unit = static_read_unit
+        self._blueprint_executor = blueprint_executor
+        self._timings = timings
         self.roles_db = {}
         self.sets_db = {}
         self.shapes_db = {}
@@ -54,6 +60,7 @@ class NTEPipelineOrchestrator:
         shapes_db: dict[str, DriveShape],
         config_dir: str | Path | None = None,
         fork_ids_by_name: dict[str, str] | None = None,
+        board_matrices=None, static_database_path=None, blueprint_executor=None, timings=None,
     ) -> "NTEPipelineOrchestrator":
         """Create a puzzle-only orchestrator without rereading mutable config.
 
@@ -67,16 +74,19 @@ class NTEPipelineOrchestrator:
             Path(config_dir) if config_dir is not None else bundled_config_dir()
         )
         instance.user_database_path = None
-        instance.static_database_path = None
+        instance.static_database_path = static_database_path
+        instance._blueprint_executor = blueprint_executor
+        instance._timings = timings
         instance.roles_db = roles_db
         instance.sets_db = sets_db
         instance.shapes_db = shapes_db
         instance._fork_ids_by_name = dict(fork_ids_by_name or {})
-        instance._board_matrices = {
+        instance._board_matrices = board_matrices if board_matrices is not None else {
             role_name: role_data["board_matrix"]
             for role_name, role_data in roles_db.items()
         }
-        instance._blueprint_cache = {}
+        # 纯几何原生缓存仍沿用现有完整事实 key；账号权重和评分从不进入此共享缓存。
+        instance._blueprint_cache = cls._blueprint_cache if blueprint_executor is not None else {}
         return instance
 
     def _load_configs(self):
@@ -84,6 +94,8 @@ class NTEPipelineOrchestrator:
             config_dir=self.config_dir,
             user_database_path=self.user_database_path,
             static_database_path=self.static_database_path,
+            expected_dataset=self._expected_dataset, stat_catalog=self._stat_catalog,
+            static_read_unit=self._static_read_unit,
         )
         self.roles_db = catalog.roles_db
         self.sets_db = catalog.sets_db
@@ -96,7 +108,7 @@ class NTEPipelineOrchestrator:
         resolved = resolve_name(normalized_name, self.sets_db.keys(), cutoff=0.78)
         if not resolved:
             available = "、".join(self.sets_db.keys())
-            raise ValueError(f"오류: 지정한 세트 {set_name}이(가) 공식 SQLite 데이터에 없습니다! 사용 가능한 세트: {available}")
+            raise ValueError(f"错误：指定的套装 {set_name} 不存在于官方 SQLite 数据中！可用套装：{available}")  # ui-text: internal
         return resolved
 
     def _canonicalize_role_sets(self):
@@ -106,7 +118,7 @@ class NTEPipelineOrchestrator:
             raw_set = role_data["default_set"]
             resolved = self._resolve_set_name(raw_set)
             if resolved != raw_set:
-                logger.warning(f"캐릭터 [{role_name}]의 기본 세트 이름을 자동 수정했습니다: {raw_set} -> {resolved}")
+                logger.warning(f"角色 [{role_name}] 默认套装名已自动修正: {raw_set} -> {resolved}")
                 role_data["default_set"] = resolved
 
     def _canonicalize_custom_sets(self, custom_sets: Dict[str, str] | None) -> Dict[str, str]:
@@ -122,14 +134,17 @@ class NTEPipelineOrchestrator:
                          cancel_check: Callable[[], bool] | None = None) -> Dict[str, List[Dict]]:
         custom_sets = self._canonicalize_custom_sets(custom_sets)
         set_effect_modes = set_effect_modes or {}
-        logger.info(f"\n[2단계] {target_roles}의 유효 보드 청사진을 푸는 중...")
+        if self._blueprint_executor is not None:
+            return self._solve_native_blueprints(target_roles, custom_sets, set_effect_modes,
+                                                 include_layout_variants, cancel_check)
+        logger.info(f"\n[阶段 2] 求解 {target_roles} 的合法底盘图纸...")
         combinatorics = PuzzleCombinatorics(self.shapes_db)
         dfs_solver = DFSPuzzleSolver(self.shapes_db)
         real_blueprints_db = {}
 
         for role_name in target_roles:
             if cancel_check is not None and cancel_check():
-                raise CancelledError("분배 청사진 생성이 취소되었습니다")
+                raise CancelledError("分配图纸生成已取消")
             role_data = self.roles_db[role_name]
             set_name = self._resolve_set_name(custom_sets.get(role_name, role_data["default_set"]))
 
@@ -148,11 +163,14 @@ class NTEPipelineOrchestrator:
                 include_layout_variants,
             )
 
-            logger.info(f"  -> [{role_name}] 세트: {set_name} | 세트 효과: {set_effect_mode} | 풀이 중...")
+            logger.info(f"  -> [{role_name}] 套装: {set_name} | 套装效果: {set_effect_mode} | 求解中...")
             _t0 = time.perf_counter()
+            if self._timings is not None:
+                self._timings.note("blueprints.python_cache", cache_hit_count=int(cache_key in self._blueprint_cache),
+                                   cache_miss_count=int(cache_key not in self._blueprint_cache))
             if cache_key in self._blueprint_cache:
                 real_blueprints_db[role_name] = copy.deepcopy(self._blueprint_cache[cache_key])
-                logger.info(f"  [{role_name}] 청사진 캐시 적중, 유효 방안 총 {len(real_blueprints_db[role_name])}개.")
+                logger.info(f"  [{role_name}] 图纸缓存命中，共 {len(real_blueprints_db[role_name])} 套合法方案。")
                 continue
             role_blueprints = []
             layout_cache: dict[tuple[str, ...], list] = {}
@@ -160,7 +178,7 @@ class NTEPipelineOrchestrator:
 
             for set_pieces in set_piece_options:
                 if cancel_check is not None and cancel_check():
-                    raise CancelledError("분배 청사진 생성이 취소되었습니다")
+                    raise CancelledError("分配图纸生成已取消")
                 set_area = sum(self.shapes_db[shape].area for shape in set_pieces)
                 if set_area not in fill_cache:
                     fill_cache[set_area] = combinatorics.generate_piece_combinations(
@@ -169,11 +187,11 @@ class NTEPipelineOrchestrator:
                         cancel_check=cancel_check,
                     )
                 combos = fill_cache[set_area]
-                logger.info(f"     세트 형태: {len(set_pieces)} | 조합 수: {len(combos)} | 소요 시간: {time.perf_counter()-_t0:.2f}s")
+                logger.info(f"     套装形状: {len(set_pieces)} | 组合数: {len(combos)} | 耗时: {time.perf_counter()-_t0:.2f}s")
 
                 for combo in combos:
                     if cancel_check is not None and cancel_check():
-                        raise CancelledError("분배 청사진 생성이 취소되었습니다")
+                        raise CancelledError("分配图纸生成已取消")
                     pieces_to_place = set_pieces + combo
                     geometry = tuple(sorted(pieces_to_place))
                     if geometry not in layout_cache:
@@ -190,7 +208,7 @@ class NTEPipelineOrchestrator:
 
                     for result_board in layout_cache[geometry]:
                         if cancel_check is not None and cancel_check():
-                            raise CancelledError("분배 청사진 생성이 취소되었습니다")
+                            raise CancelledError("分配图纸生成已取消")
                         role_blueprints.append({
                             "set_pieces": list(set_pieces),
                             "extra_pieces": list(combo),
@@ -201,12 +219,54 @@ class NTEPipelineOrchestrator:
             if not include_layout_variants:
                 role_blueprints = dedupe_blueprints_by_piece_signature(role_blueprints)
             if cancel_check is not None and cancel_check():
-                raise CancelledError("분배 청사진 생성이 취소되었습니다")
+                raise CancelledError("分配图纸生成已取消")
             real_blueprints_db[role_name] = role_blueprints
             self._remember_blueprint_cache(cache_key, role_blueprints)
-            logger.success(f"  [{role_name}] 청사진 풀이 완료, 유효 방안 총 {len(role_blueprints)}개. (총 소요 시간 {time.perf_counter()-_t0:.2f}s)")
+            logger.success(f"  [{role_name}] 图纸求解完成，共 {len(role_blueprints)} 套合法方案。(总耗时 {time.perf_counter()-_t0:.2f}s)")
 
         return real_blueprints_db
+
+    def blueprint_request(self, roles, custom_sets, modes, include_layout_variants=False):
+        """只投影冻结盘面和正式形状；搜索、排序和合法摆盘由注入的计算核拥有。"""
+        return {
+            "version": 1, "include_layout_variants": include_layout_variants,
+            "roles": [{"role": name, "board": copy.deepcopy(self._board_matrices[name]),
+                       "set_shapes": list(self.sets_db[self._resolve_set_name(
+                           custom_sets.get(name, self.roles_db[name]["default_set"]))]["shapes"]),
+                       "extra_label": self.roles_db[name]["extra_shape_label"],
+                       "set_effect_mode": normalize_set_effect_mode(modes.get(name))} for name in roles],
+            "shapes": [shape.model_dump() for shape in self.shapes_db.values() if shape.shape_id != "TAPE_15"],
+        }
+
+    def _solve_native_blueprints(self, roles, custom_sets, modes, variants, cancelled, *, executor=None):
+        if cancelled is not None and cancelled():
+            raise CancelledError("分配图纸生成已取消")
+        request = self.blueprint_request(roles, custom_sets, modes, variants)
+        result, missing, keys = {}, [], {}
+        for row in request["roles"]:
+            if cancelled is not None and cancelled():
+                raise CancelledError("分配图纸生成已取消")
+            # key 含形状顺序、盘面和模式；与 Python 缓存隔离，不接受截断或失败的响应。
+            name = row["role"]
+            keys[name] = "native:" + json.dumps({"role": row, "shapes": request["shapes"],
+                                               "variants": variants}, ensure_ascii=False)
+            if self._timings is not None:
+                self._timings.note("blueprints.native_cache", cache_hit_count=int(keys[name] in self._blueprint_cache),
+                                   cache_miss_count=int(keys[name] not in self._blueprint_cache))
+            if keys[name] in self._blueprint_cache:
+                result[name] = timed_call(self._timings, "blueprints.cache_copy", copy.deepcopy, self._blueprint_cache[keys[name]])
+            else:
+                missing.append(row)
+        if missing:
+            generated = timed_call(self._timings, "blueprints.native_generate", executor or self._blueprint_executor,
+                                   {**request, "roles": missing})
+            if cancelled is not None and cancelled():
+                raise CancelledError("分配图纸生成已取消")
+            for row in missing:
+                name = row["role"]
+                result[name] = copy.deepcopy(generated[name])
+                self._remember_blueprint_cache(keys[name], result[name])
+        return {name: result[name] for name in roles}
 
     def _blueprint_cache_key(
         self,
@@ -247,6 +307,7 @@ class NTEPipelineOrchestrator:
             max_size = max(max_size, size)
         return max_size
 
+    @timed("allocation.pipeline")
     def run_full_allocation(self, inventory: List[Dict], priority_list: List[str],
                             custom_sets: Dict[str, str] = None, mode: str = "role_priority",
                             locked_uids: set = None, tape_main_filters: Dict[str, List[str]] = None,
@@ -255,7 +316,7 @@ class NTEPipelineOrchestrator:
                             crit_rate_baselines: Dict[str, float] = None,
                             custom_weapons: Dict[str, str] = None,
                             blueprint_combo_limit: int = 2000,
-                            cancel_check=None, *, allocation_executor):
+                            cancel_check=None, *, allocation_executor, blueprint_executor=None, timings=None):
         locked_uids = locked_uids or set()
         tape_main_filters = tape_main_filters or {}
         crit_priority_modes = crit_priority_modes or {}
@@ -277,8 +338,8 @@ class NTEPipelineOrchestrator:
                 fork_id = self._fork_ids_by_name.get(selected_fork_name)
                 if not fork_id:
                     raise ValueError(
-                        f"캐릭터 [{role_name}]에서 선택한 아크 이름을 정식 아크 ID 하나로 특정할 수 없습니다"
-                    )
+                        f"角色 [{role_name}] 选择的弧盘名称不能唯一对应正式弧盘 ID"
+                    )  # ui-text: internal
             else:
                 fork_id = str(role.get("default_fork_id") or "")
             role["effective_fork_id"] = fork_id
@@ -299,14 +360,32 @@ class NTEPipelineOrchestrator:
             self.roles_db[role_name] = role
         custom_sets = self._canonicalize_custom_sets(custom_sets)
         total_t0 = time.perf_counter()
-        logger.info(f"\n[1단계] 전체 분배 흐름 시작 | 인벤토리: {len(inventory)} | 캐릭터: {priority_list} | 모드: {mode}")
+        logger.info(f"\n[阶段 1] 开始完整分配流程 | 库存: {len(inventory)} | 角色: {priority_list} | 模式: {mode}")
         stage_t0 = time.perf_counter()
-        blueprints_db = self.solve_blueprints(
-            priority_list, custom_sets, set_effect_modes, cancel_check=cancel_check,
-        )
-        logger.info(f"[시간] 청사진 풀이 단계: {time.perf_counter() - stage_t0:.2f}s")
+        if cancel_check is not None and cancel_check():
+            raise CancelledError("分配图纸生成已取消")
+        if blueprint_executor is None:
+            # 非伤害策略与尚未迁移的独立调用继续使用原入口；伤害策略显式注入 Rust，无失败回退。
+            blueprints_db = timed_call(timings, "allocation.python_blueprints", self.solve_blueprints,
+                priority_list, custom_sets, set_effect_modes, cancel_check=cancel_check,
+            )
+        elif getattr(blueprint_executor, "deferred", False):
+            # 这里只冻结身份、盘面和形状事实；组合、排序、摆盘与预算由 Rust 执行。
+            blueprints_db = timed_call(timings, "allocation.deferred_blueprints", blueprint_executor,
+                self.blueprint_request(priority_list, custom_sets, set_effect_modes))
+        else:
+            # 普通模式复用现有有界原生图纸缓存；失败/预算截断的结果不入缓存，
+            # 不能让正式接线退化成每次重复启动一个完整图纸作业。
+            blueprints_db = timed_call(
+                timings, "allocation.native_blueprints", self._solve_native_blueprints,
+                priority_list, custom_sets, set_effect_modes, False, cancel_check,
+                executor=blueprint_executor,
+            )
+        if cancel_check is not None and cancel_check():
+            raise CancelledError("分配图纸生成已取消")
+        logger.info(f"[计时] 图纸求解阶段: {time.perf_counter() - stage_t0:.2f}s")
 
-        logger.info(f"\n[3단계] 자산 {len(inventory)}개를 받아 필터와 유형 변환 중...")
+        logger.info(f"\n[阶段 3] 接收到 {len(inventory)} 个资产，正在过滤与类型转换...")
         stage_t0 = time.perf_counter()
         parsed_inventory = []
         filtered_count = 0
@@ -324,20 +403,27 @@ class NTEPipelineOrchestrator:
 
         if locked_uids:
             logger.info(
-                f"[모드 4] 잠긴 장비 {filtered_count}개를 제외하고 남은 {len(parsed_inventory)}개로 분배합니다.")
-        logger.info(f"[시간] 인벤토리 변환 단계: {time.perf_counter() - stage_t0:.2f}s")
+                f"[模式四] 已屏蔽 {filtered_count} 件锁定装备，使用剩余 {len(parsed_inventory)} 件进行分配。")
+        if timings is not None:
+            timings.record("allocation.inventory_convert", (time.perf_counter() - stage_t0) * 1000,
+                           item_count=len(parsed_inventory))
+        logger.info(f"[计时] 库存转换阶段: {time.perf_counter() - stage_t0:.2f}s")
 
         stage_t0 = time.perf_counter()
-        scoring_engine = ScoringEngine(
+        scoring_engine = timed_call(timings, "allocation.scorer_prepare", ScoringEngine,
             config_dir=self.config_dir,
             user_database_path=self.user_database_path,
             roles_db=self.roles_db,
+            # 评分器必须绑定本次分配冻结的静态发行库；缺省路径可能落到随附主库，
+            # 在 reference/role_page 目录下会把同名 ID 解释成另一套数据。
+            static_database_path=self.static_database_path,
         )
-        drive_screen_limit, tape_screen_limit = estimate_candidate_pool_limits(
+        # 完整 Rust 作业还未生成图纸，临时值不参与求解；需求上限在原生生成后统一计算。
+        drive_screen_limit, tape_screen_limit = (15, 6) if getattr(blueprint_executor, "deferred", False) else estimate_candidate_pool_limits(
             blueprints_db, priority_list, priority_groups or (),
         )
         if drive_screen_limit > 15:
-            logger.info(f"  후보 드라이브 선별 상한을 현재 캐릭터 수요에 따라 Top {drive_screen_limit}/형태/캐릭터로 올렸습니다.")
+            logger.info(f"  候选驱动筛选上限已按当前角色需求提升到 Top {drive_screen_limit}/形状/角色。")
         kernel_request = AllocationKernelRequest(
             inventory=tuple(parsed_inventory), roles_db=self.roles_db, sets_db=self.sets_db,
             shapes_db=self.shapes_db, blueprints_db=blueprints_db, role_order=tuple(priority_list),
@@ -354,65 +440,22 @@ class NTEPipelineOrchestrator:
             cancel_check=cancel_check,
         )
         if tape_main_filters:
-            logger.info("  캐릭터 우선순위 설정에 따라 카트리지 메인 스탯을 미리 필터했습니다.")
+            logger.info("  已按角色优先级配置提前过滤卡带主词条。")
 
-        logger.success("  선별 입력 준비 완료.")
-        logger.info(f"     - 카트리지 분류: 캐릭터별 세트마다 Top {tape_screen_limit} 고정")
-        logger.info(f"[시간] 점수 선별 단계: {time.perf_counter() - stage_t0:.2f}s")
+        logger.success("  筛选输入已准备完成。")
+        logger.info(f"     - 卡带分桶: 各角色每套装 Top {tape_screen_limit} 已锁定")
+        logger.info(f"[计时] 评分筛选阶段: {time.perf_counter() - stage_t0:.2f}s")
 
-        logger.info(f"\n[4단계] 스케줄 모드 시작: [{mode}]...")
+        logger.info(f"\n[阶段 4] 启动调度模式: [{mode}]...")
         stage_t0 = time.perf_counter()
-        final_plan = allocation_executor(kernel_request, scoring_engine)
-        logger.info(f"[시간] 스케줄 단계: {time.perf_counter() - stage_t0:.2f}s")
+        final_plan = timed_call(timings, "allocation.dispatch", allocation_executor, kernel_request, scoring_engine)
+        logger.info(f"[计时] 调度阶段: {time.perf_counter() - stage_t0:.2f}s")
 
-        stage_t0 = time.perf_counter()
-        self._render_results(final_plan, scoring_engine, custom_sets)
-        logger.info(f"[시간] 로그 렌더링 단계: {time.perf_counter() - stage_t0:.2f}s")
+        # 日志只消费已生成摘要，逐件评级会额外启动评分进程，且不能成为求解完成的前置步骤。
+        logger.info("分配结果已生成：角色数={}", len(final_plan))
         for role_name, plan in final_plan.items():
             if isinstance(plan, dict) and custom_weapons.get(role_name):
                 plan[PLAN_CUSTOM_WEAPON] = custom_weapons[role_name]
-        logger.info(f"[시간] 전체 분배 흐름 총 소요 시간: {time.perf_counter() - total_t0:.2f}s")
+        logger.info(f"[计时] 完整分配流程总耗时: {time.perf_counter() - total_t0:.2f}s")
 
         return final_plan
-
-    def _render_results(self, final_plan: Dict, scoring_engine: ScoringEngine, custom_sets: Dict[str, str]):
-        custom_sets = custom_sets or {}
-        for role, plan in final_plan.items():
-            if not plan or not plan.get("valid", True):
-                logger.error("캐릭터 [{}] 분배 실패: {}\n", role, allocation_failure_text(plan))
-                continue
-
-            grade = loadout_total_grade(plan['score'])
-            used_set = custom_sets.get(role, self.roles_db[role]["default_set"])
-
-            BoardVisualizer.display_final_plan(role_name=role, plan=plan, default_set=used_set, grade=grade)
-
-            logger.opt(raw=True).info("  [카트리지 분배]\n")
-            assigned_tape: Tape = plan.get("assigned_tape")
-            if assigned_tape:
-                t_score = assigned_tape.role_scores.get(role, 0.0)
-                t_grade = scoring_engine.get_grade_tag(t_score, area=15)
-                logger.opt(raw=True).info(f"     - {assigned_tape.set_name.ljust(8)} | "
-                                          f"등급:[{t_grade.ljust(3)}] |"
-                                          f"총점:{str(t_score).ljust(6)} |"
-                                          f"품질:{assigned_tape.quality.ljust(5)} |\n"
-                                          f"       메인 스탯: {assigned_tape.main_stats}\n"
-                                          f"       서브 스탯: {assigned_tape.sub_stats}\n")
-            else:
-                logger.warning("     - 이 캐릭터에게 유효한 카트리지를 분배하지 못했습니다.")
-
-            for category, key in [("\n  [세트 효과 드라이브]\n", 'assigned_set_drives'),
-                                  ("  [추가 단품]\n", 'assigned_extra_drives')]:
-                logger.opt(raw=True).info(f"{category}")
-                for d in plan.get(key, []):
-                    score = d.role_scores.get(role, 0.0)
-                    d_grade = scoring_engine.get_grade_tag(score, d.area)
-
-                    mvp_tag = f" [선선택: {d.pick_order}순위]" if d.is_mvp else ""
-
-                    logger.opt(raw=True).info(f"     - {d.shape_id.ljust(10)} | "
-                                              f"등급:[{d_grade.ljust(3)}] |"
-                                              f"점수:{str(score).ljust(5)} |"
-                                              f"품질:{d.quality.ljust(5)} |"
-                                              f"수치:{d.sub_stats}{mvp_tag}\n")
-            logger.opt(raw=True).info("\n" + "=" * 60 + "\n")

@@ -1,16 +1,14 @@
-# 构建只读取官方静态库与账号 SQLite 指针的新角色页面。
-"""Rebuilt character page using the old UI skeleton and official data sources."""
+# 将角色编辑草稿投影为只读面板、直伤与权重展示，不承担保存或任务生命周期。
+"""消费已物化的正式输入，复用 Service 计算口径，展示层不读取数据库。"""
 
 from __future__ import annotations
 
-import math
 
+from src.ui.common.text_catalog import plain_label, resolve_text_catalog
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QComboBox,
     QGroupBox,
     QHBoxLayout,
-    QLabel,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -18,21 +16,13 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtWidgets import QHeaderView
 
-from src.services.advancement_stage_service import (
-    select_character_growth,
-    select_fork_breakthrough,
-)
-from src.services.official_role_graduation_service import (
-    graduation_rate,
-    graduation_tooltip as _graduation_tooltip,
-)
-from src.services.official_role_page_service import (
-    calculate_official_role_final_weights,
-    calculate_official_role_damage_breakdown,
-    calculate_official_role_margins,
-)
+from src.domain.official_role.advancement import select_character_growth, select_fork_breakthrough
+from src.domain.official_role.likeability import likeability_input_issue
+from src.services.official_role.equipment.graduation import graduation_rate, graduation_tooltip as _graduation_tooltip
+from src.services.official_role.equipment.marginal_scoring import calculate_official_role_final_weights, calculate_official_role_margins
+from src.services.official_role.panel.panel_explanation import calculate_official_role_damage_breakdown
+from src.services.official_role.native_damage import role_damage_calculator
 
-__all__ = ["_page_my_role", "_refresh_my_role", "confirm_pending_my_role_changes"]
 
 def _attribute_name(detail: dict, property_id: str) -> str:
     attribute = detail.get("attributes", {}).get(property_id, {})
@@ -45,10 +35,8 @@ def _clear_layout(layout) -> None:
         if item.widget() is not None:
             widget = item.widget()
             widget.hide()
-            # Keep deferred-deletion widgets owned by the visible role page.
-            # Detaching them turns them into transient top-level windows; on
-            # Windows the native handle can flash as a tiny popup before the
-            # deleteLater event is delivered during a role-tab switch.
+            # 延迟删除期间继续归原页面所有；解除 parent 会短暂成为原生顶层窗口，
+            # Windows 在换页后处理 deleteLater 前可能因此闪出小弹窗。
             widget.deleteLater()
         if item.layout() is not None:
             _clear_layout(item.layout())
@@ -56,12 +44,9 @@ def _clear_layout(layout) -> None:
 
 
 def _mark_dirty(window, character_id: int) -> None:
+    # 脏状态按正式角色 ID 隔离，中文名和别名不参与保存对象选择。
     window._official_role_dirty_ids.add(int(character_id))
     window._my_role_dirty = True
-
-
-def _selected_combo_data(combo: QComboBox):
-    return combo.currentData()
 
 
 def _selected_growth(editor: dict) -> tuple[int, int] | None:
@@ -125,6 +110,7 @@ def _selected_fork_stage(editor: dict) -> int | None:
 def _calculation_detail(detail: dict, editor: dict) -> dict:
     """Project the unsaved editor state into a temporary calculation-only detail."""
 
+    # 只复制当前草稿为本次展示输入，不原地改冻结 detail，也不发起保存。
     profile = dict(detail["profile"])
     growth = _selected_growth(editor)
     if growth is not None:
@@ -165,42 +151,75 @@ def _calculation_detail(detail: dict, editor: dict) -> dict:
     }
 
 
-def normalized_marginal_weights(
-    base_weights: dict[str, float],
-    margins: dict | None,
-) -> tuple[dict[str, float], frozenset[str]]:
-    """Return read-only role weights derived from the current direct-damage panel.
-
-    Formula-participating properties always use their measured marginal gain:
-    the largest positive one is 1.0 and an actual zero stays 0.  Only
-    properties absent from the direct-damage formula retain their public
-    official recommendation weight.
-    """
-
-    weights = {str(key): float(value) for key, value in (base_weights or {}).items()}
-    rows = list((margins or {}).get("rows") or ())
-    formula_ids = frozenset(str(row.get("property_id") or "") for row in rows) - {""}
-    positive_gains = [
-        float(row.get("gain_percent") or 0.0)
-        for row in rows
-        if math.isfinite(float(row.get("gain_percent") or 0.0)) and float(row.get("gain_percent") or 0.0) > 0.0
-    ]
-    maximum_gain = max(positive_gains, default=0.0)
-    for row in rows:
-        property_id = str(row.get("property_id") or "")
-        if not property_id:
-            continue
-        gain = float(row.get("gain_percent") or 0.0)
-        weights[property_id] = max(0.0, gain) / maximum_gain if maximum_gain > 0.0 and math.isfinite(gain) else 0.0
-    return weights, formula_ids
+def _calculation_signature(value):
+    # 页面只持有当前角色的冻结 detail；递归拍下容器内容，避免原地编辑令旧签名随之改变。
+    # 类型进入身份；非容器对象（冻结 StatCatalog 等）仍由本页面 detail 持有，不跨账号共享。
+    if isinstance(value, dict):
+        return type(value), tuple((key, _calculation_signature(item)) for key, item in value.items())
+    if isinstance(value, (list, tuple)):
+        return type(value), tuple(map(_calculation_signature, value))
+    return type(value), value
 
 
-def _register_calculation_refresh(editor: dict, callback) -> None:
-    editor.setdefault("calculation_refreshers", []).append(callback)
+def _role_refresh_signature(editor):
+    detail = editor["detail"]
+    projected = _calculation_detail(detail, editor)
+    # 静态成长/技能/弧盘大目录由本页已冻结 detail 和来源键拥有；不为每次信号遍历整目录。
+    # 可编辑养成、装备、权重及面板加成必须按内容拍照，支持原地修改与上下文切换。
+    mutable = {key: projected.get(key) for key in (
+        "profile", "equipment_contexts", "equipment_plan", "property_weights", "main_property_weights",
+        "calculation_context_key", "world_bonus", "shape_bonus", "likeability_bonus",
+        "graduation_template", "graduation_extra_shape_count",
+    )}
+    mutable["base_property_weights"] = detail.get("property_weights")
+    mutable["base_main_property_weights"] = detail.get("main_property_weights")
+    source = (id(detail), detail.get("_view_source_key"), tuple((key, id(detail.get(key))) for key in (
+        "growth_rows", "forks", "attributes", "stat_catalog", "character", "config_dir",
+        "item_names", "item_icon_paths", "static_release",
+    )))
+    return source, _calculation_signature(mutable)
+
+
+def _register_calculation_refresh(editor: dict, callback):
+    previous = None
+    def refresh_once():
+        nonlocal previous
+        inputs = _role_refresh_signature(editor)
+        if inputs == previous:
+            return
+        callback()
+        # 边际权重是本次计算的输出；成功后记录最终输入，避免输出反馈触发一轮重复求值。
+        # 异常不记签名；重试仍执行，不将半成品视为已完成。
+        previous = _role_refresh_signature(editor)
+    editor.setdefault("calculation_refreshers", []).append(refresh_once)
+    return refresh_once
+
+
+def _update_table_rows(table, rows):
+    # 行次序完全来自本次原结果，只复用控件与单元格，不缓存或近似数值。
+    updates = table.updatesEnabled()
+    table.setUpdatesEnabled(False)
+    try:
+        table.setRowCount(len(rows))
+        for row_index, row in enumerate(rows):
+            for column, text in enumerate(row):
+                item = table.item(row_index, column)
+                if item is None:
+                    table.setItem(row_index, column, QTableWidgetItem(text))
+                elif item.text() != text:
+                    item.setText(text)
+        table.setFixedHeight(table.horizontalHeader().height()
+            + table.verticalHeader().defaultSectionSize() * len(rows) + table.frameWidth() * 2)
+    finally:
+        table.setUpdatesEnabled(updates)
 
 
 def _refresh_role_calculations(editor: dict) -> None:
     if editor.get("refreshing_calculations"):
+        return
+    request = editor.get("request_calculation")
+    if request is not None and not editor.get("applying_calculation_values"):
+        request()
         return
     editor["refreshing_calculations"] = True
     try:
@@ -223,20 +242,20 @@ def _build_margin_group(
     detail: dict,
     editor: dict,
 ) -> QGroupBox:
-    group = QGroupBox("한계 이득 (단위당 이득순 정렬)")
+    group = QGroupBox(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_margin_group.group'))
     group.setObjectName("officialRoleMarginalGroup")
     layout = QVBoxLayout(group)
-    state = {"margins": None, "initialized": False}
+    state = {"margins": None, "initialized": False, "table": None, "note": None}
     header = QHBoxLayout()
-    graduation_label = QLabel("콘솔 직접 피해 졸업률 : --")
+    graduation_label = plain_label(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_margin_group.graduation_label'))
     graduation_label.setObjectName("officialRoleGraduationRate")
     graduation_label.setStyleSheet("font-weight:bold;color:#ffaa00;font-size:14px;")
-    graduation_label.setToolTip(_graduation_tooltip(detail))
+    graduation_label.setToolTip(_graduation_tooltip(detail, getattr(window, 'text_catalog', None)))
     header.addWidget(graduation_label)
-    damage_label = QLabel("직접 피해 점수 : --")
+    damage_label = plain_label(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_margin_group.damage_label'))
     damage_label.setObjectName("officialRoleDamageScore")
     damage_label.setStyleSheet("font-weight:bold;color:#ffaa00;font-size:14px;")
-    damage_label.setToolTip("현재 공식 캐릭터 포인터와 선택한 장비 컨텍스트로 계산합니다.")
+    damage_label.setToolTip('')
     header.addWidget(damage_label)
     header.addStretch()
     layout.addLayout(header)
@@ -247,98 +266,104 @@ def _build_margin_group(
     def refresh() -> None:
         calculation_detail = _calculation_detail(detail, editor)
         margin_context = str(editor.get("equipment_context_key") or "current")
-        margins = calculate_official_role_margins(
-            calculation_detail,
-            margin_context,
-        )
-        state["margins"] = margins
-        final_weights = calculate_official_role_final_weights(
-            calculation_detail,
-            margin_context,
-            margins=margins,
-            base_property_weights=detail.get("property_weights") or {},
-            base_main_property_weights=detail.get("main_property_weights") or {},
-        )
-        editor["marginal_property_weights"] = final_weights["property_weights"]
-        editor["marginal_main_property_weights"] = final_weights["main_property_weights"]
-        editor["formula_property_ids"] = final_weights["formula_property_ids"]
-        refresh_weights = editor.get("refresh_weights")
-        if refresh_weights:
-            refresh_weights()
-        _clear_layout(table_layout)
-        damage = float((margins or {}).get("damage") or 0.0)
-        graduation_detail = {
-            **calculation_detail,
-            "property_weights": detail.get("property_weights") or {},
-            "main_property_weights": detail.get("main_property_weights") or {},
-        }
-        rate = graduation_rate(graduation_detail, margin_context)
+        with role_damage_calculator(calculation_detail) as calculator:
+            margins = calculate_official_role_margins(
+                calculation_detail,
+                margin_context, calculator=calculator,
+            )
+            state["margins"] = margins
+            final_weights = calculate_official_role_final_weights(
+                calculation_detail,
+                margin_context,
+                margins=margins,
+                base_property_weights=detail.get("property_weights") or {},
+                base_main_property_weights=detail.get("main_property_weights") or {},
+                calculator=calculator,
+            )
+            editor["marginal_property_weights"] = final_weights["property_weights"]
+            editor["marginal_main_property_weights"] = final_weights["main_property_weights"]
+            editor["formula_property_ids"] = final_weights["formula_property_ids"]
+            refresh_weights = editor.get("refresh_weights")
+            if refresh_weights:
+                refresh_weights()
+            damage = float((margins or {}).get("damage") or 0.0)
+            graduation_detail = {
+                **calculation_detail,
+                "property_weights": detail.get("property_weights") or {},
+                "main_property_weights": detail.get("main_property_weights") or {},
+            }
+            rate = graduation_rate(graduation_detail, margin_context, calculator=calculator)
         graduation_label.setText(
-            f"콘솔 직접 피해 졸업률 : {rate:.1f}%" if rate is not None else "콘솔 직접 피해 졸업률 : --"
+            resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.refresh.graduation_label', rate=f'{rate:.1f}') if rate is not None else resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_margin_group.graduation_label')
         )
-        damage_label.setText(f"직접 피해 점수 : {damage:.2f}" if margins else "직접 피해 점수 : --")
+        damage_label.setText(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.refresh.damage_label', damage=f'{damage:.2f}') if margins else resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_margin_group.damage_label'))
         if not margins:
-            note = QLabel("현재 캐릭터 상태에는 계산할 수 있는 공식 직접 피해 스킬이나 장비 컨텍스트가 없습니다.")
-            note.setWordWrap(True)
-            table_layout.addWidget(note)
+            if state["table"] is not None:
+                state["table"].hide()
+            if state["note"] is None:
+                state["note"] = plain_label("")
+                state["note"].setWordWrap(True)
+                table_layout.addWidget(state["note"])
+            state["note"].setText(likeability_input_issue(calculation_detail) or resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.refresh.note'))
+            state["note"].show()
             state["initialized"] = True
             return
-        table = QTableWidget(len(margins["rows"]), 4)
-        table.setObjectName("officialRoleMarginalTable")
-        table.setHorizontalHeaderLabels(["매개변수", "현재 값", "1단위", "단위당 상승"])
-        table.setEditTriggers(QTableWidget.NoEditTriggers)
-        table.setSelectionBehavior(QTableWidget.SelectRows)
-        table.verticalHeader().setVisible(False)
-        table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        if state["note"] is not None:
+            state["note"].hide()
+        table = state["table"]
+        if table is None:
+            table = QTableWidget(0, 4)
+            state["table"] = table
+            table.setObjectName("officialRoleMarginalTable")
+            table.setHorizontalHeaderLabels([resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.refresh.table'), resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.refresh.table_2'), resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.refresh.table_3'), resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.refresh.table_4')])
+            table.setEditTriggers(QTableWidget.NoEditTriggers)
+            table.setSelectionBehavior(QTableWidget.SelectRows)
+            table.verticalHeader().setVisible(False)
+            table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            for column in range(4):
+                table.horizontalHeader().setSectionResizeMode(column, QHeaderView.Stretch)
+            table_layout.addWidget(table)
+        rows = []
         for row_index, row in enumerate(margins["rows"]):
             is_percent = bool(row.get("is_percent"))
             current_value = float(row.get("current_value") or 0.0)
             unit_value = float(row.get("unit") or 0.0)
             current_text = f"{current_value * 100:.2f}%" if is_percent else f"{current_value:.2f}"
             unit_text = f"{unit_value * 100:g}%" if is_percent else f"{unit_value:g}"
-            table.setItem(row_index, 0, QTableWidgetItem(row["label"]))
-            table.setItem(row_index, 1, QTableWidgetItem(current_text))
-            table.setItem(row_index, 2, QTableWidgetItem(unit_text))
-            table.setItem(row_index, 3, QTableWidgetItem(f"{row['gain_percent']:.4f}%"))
-        for column in range(4):
-            table.horizontalHeader().setSectionResizeMode(column, QHeaderView.Stretch)
-        table.setFixedHeight(
-            table.horizontalHeader().height()
-            + table.verticalHeader().defaultSectionSize() * len(margins["rows"])
-            + table.frameWidth() * 2
-        )
-        table_layout.addWidget(table)
+            rows.append((row["label"], current_text, unit_text, f"{row['gain_percent']:.4f}%"))
+        _update_table_rows(table, rows)
+        table.show()
         state["initialized"] = True
 
-    _register_calculation_refresh(editor, refresh)
+    refresh = _register_calculation_refresh(editor, refresh)
     refresh()
     layout.addStretch()
     return group
 
 
-def _populate_damage_formula_layout(layout, detail: dict) -> None:
+def _populate_damage_formula_layout(layout, detail: dict, *, text_catalog=None) -> None:
     context_key = str(detail.get("calculation_context_key") or "current")
     context_title = detail["equipment_contexts"][context_key]["title"]
     breakdown = calculate_official_role_damage_breakdown(detail, context_key)
     if not breakdown:
-        note = QLabel(f"계산 컨텍스트: {context_title}. 현재 해석할 수 있는 직접 피해 입력이 없습니다.")
+        note = plain_label(likeability_input_issue(detail) or resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.note', context_title=f'{context_title}'))
         note.setWordWrap(True)
         layout.addWidget(note)
         return
 
-    context_label = QLabel(f"계산 컨텍스트: {context_title} ｜ 스킬 배율은 일괄 100% ｜ 백분율은 내부적으로 소수로 계산")
+    context_label = plain_label(resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.context_label', context_title=f'{context_title}'))
     context_label.setStyleSheet("color:#8b949e;")
     context_label.setWordWrap(True)
     layout.addWidget(context_label)
 
-    bonus_title = QLabel("기존 보너스 항목")
+    bonus_title = plain_label(resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.bonus_title'))
     bonus_title.setStyleSheet("font-weight:bold;color:#58a6ff;")
     layout.addWidget(bonus_title)
     bonuses = list(breakdown["bonuses"])
     bonus_table = QTableWidget(len(bonuses), 3)
     bonus_table.setObjectName("officialRoleDamageBonusTable")
-    bonus_table.setHorizontalHeaderLabels(["출처", "항목", "수치"])
+    bonus_table.setHorizontalHeaderLabels([resolve_text_catalog(text_catalog).render('ui.battle_report.init.table'), resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.bonus_table'), resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.bonus_table_2')])
     bonus_table.setEditTriggers(QTableWidget.NoEditTriggers)
     bonus_table.setSelectionBehavior(QTableWidget.SelectRows)
     bonus_table.verticalHeader().setVisible(False)
@@ -359,13 +384,13 @@ def _populate_damage_formula_layout(layout, detail: dict) -> None:
     )
     layout.addWidget(bonus_table)
 
-    factor_title = QLabel("직접 피해 곱연산 구간 상세")
+    factor_title = plain_label(resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.factor_title'))
     factor_title.setStyleSheet("font-weight:bold;color:#58a6ff;")
     layout.addWidget(factor_title)
     factors = list(breakdown["factors"])
     factor_table = QTableWidget(len(factors), 3)
     factor_table.setObjectName("officialRoleDamageFactorTable")
-    factor_table.setHorizontalHeaderLabels(["곱연산 구간", "결과", "구성"])
+    factor_table.setHorizontalHeaderLabels([resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.factor_table'), resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.factor_table_2'), resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.factor_table_3')])
     factor_table.setEditTriggers(QTableWidget.NoEditTriggers)
     factor_table.setSelectionBehavior(QTableWidget.SelectRows)
     factor_table.verticalHeader().setVisible(False)
@@ -389,7 +414,7 @@ def _populate_damage_formula_layout(layout, detail: dict) -> None:
 
     values = [float(value) for value in breakdown["formula_values"]]
     expression = " × ".join(["100%", f"{values[1]:.2f}", *(f"{value:.6f}" for value in values[2:])])
-    final_label = QLabel(f"최종 직접 피해 = {expression} = {float(breakdown['damage']):.2f}")
+    final_label = plain_label(resolve_text_catalog(text_catalog).render('ui.official_role.populate_damage_formula_layout.final_label', expression=f'{expression}', value=f"{float(breakdown['damage']):.2f}"))
     final_label.setObjectName("officialRoleDamageFormulaResult")
     final_label.setStyleSheet("font-weight:bold;color:#ffaa00;font-size:14px;")
     final_label.setWordWrap(True)
@@ -397,16 +422,111 @@ def _populate_damage_formula_layout(layout, detail: dict) -> None:
     layout.addWidget(final_label)
 
 
-def _build_damage_formula_group(detail: dict, editor: dict) -> QGroupBox:
-    group = QGroupBox("직접 피해 공식 상세")
+def _build_damage_formula_group(detail: dict, editor: dict, *, text_catalog=None) -> QGroupBox:
+    group = QGroupBox(resolve_text_catalog(text_catalog).render('ui.official_role.build_damage_formula_group.group'))
     group.setObjectName("officialRoleDamageFormulaGroup")
     layout = QVBoxLayout(group)
     layout.setSpacing(8)
 
     def refresh() -> None:
         _clear_layout(layout)
-        _populate_damage_formula_layout(layout, _calculation_detail(detail, editor))
+        _populate_damage_formula_layout(layout, _calculation_detail(detail, editor), text_catalog=text_catalog)
 
-    _register_calculation_refresh(editor, refresh)
+    refresh = _register_calculation_refresh(editor, refresh)
     refresh()
+    return group
+
+
+# 权重表与直伤边际展示共用同一投影，不再维护独立只读转发模块。
+_WEIGHT_PROPERTY_CHOICES = (
+    ("暴击率%", "CritBase"),
+    ("暴击伤害%", "CritDamageBase"),
+    ("伤害增加%", "DamageUpGeneralBase"),
+    ("攻击力%", "AtkUp"),
+    ("攻击力", "AtkAdd"),
+    ("防御力", "DefAdd"),
+    ("防御力%", "DefUp"),
+    ("生命值%", "HPMaxUp"),
+    ("生命值", "HPMaxAdd"),
+    ("环合强度", "MagBase"),
+    ("倾陷强度", "UnbalIntensityBase"),
+)
+
+_WEIGHT_LABEL_BY_PROPERTY = {
+    property_id: label for label, property_id in _WEIGHT_PROPERTY_CHOICES
+}
+
+
+def _build_weight_group(
+    window, character_id: int, detail: dict, editor: dict,
+) -> QGroupBox:
+    group = QGroupBox(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_weight_group.group'))
+    group.setObjectName("officialRoleWeightGroup")
+    layout = QVBoxLayout(group)
+    layout.setSpacing(8)
+    top = QHBoxLayout()
+    top.addWidget(plain_label(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_weight_group.caption')))
+    source_label = plain_label(
+        resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_weight_group.source_label')
+    )
+    source_label.setStyleSheet("color:#8b949e;font-size:11px;")
+    top.addWidget(source_label)
+    top.addStretch()
+    layout.addLayout(top)
+
+    table_host = QWidget()
+    table_layout = QVBoxLayout(table_host)
+    table_layout.setContentsMargins(0, 0, 0, 0)
+    layout.addWidget(table_host, 1)
+
+    def _format_weight(value: float) -> str:
+        return f"{float(value):.4f}".rstrip("0").rstrip(".")
+
+    table = None
+    def rebuild() -> None:
+        nonlocal table
+        base_weights = {
+            str(property_id): float(value)
+            for property_id, value in (detail.get("property_weights") or {}).items()
+        }
+        final_weights = dict(
+            editor.get("marginal_property_weights")
+            or base_weights
+            or {}
+        )
+        # 只有正式直伤公式参与项显示直伤权重；其它项保留基础口径，中文词条名只作标签。
+        formula_ids = set(editor.get("formula_property_ids") or ())
+        property_ids = set(base_weights) | set(final_weights) | formula_ids
+        ordered_ids = sorted(
+            property_ids,
+            key=lambda property_id: (
+                -float(final_weights.get(property_id, 0.0)),
+                _WEIGHT_LABEL_BY_PROPERTY.get(
+                    property_id, _attribute_name(detail, property_id)
+                ),
+                property_id,
+            ),
+        )
+        if table is None:
+            table = QTableWidget(0, 4)
+            table.setObjectName("officialRoleWeightTable")
+            table.setHorizontalHeaderLabels([resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.rebuild.table'), resolve_text_catalog(getattr(window, 'text_catalog', None)).render('navigation.page.config'), resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.rebuild.table_2'), resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.rebuild.table_3')])
+            table.setEditTriggers(QTableWidget.NoEditTriggers)
+            table.setSelectionBehavior(QTableWidget.SelectRows)
+            table.verticalHeader().setVisible(False)
+            table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            for column in range(4):
+                table.horizontalHeader().setSectionResizeMode(column, QHeaderView.Stretch)
+            table_layout.addWidget(table)
+        rows = []
+        for row_index, property_id in enumerate(ordered_ids):
+            base_weight = float(base_weights.get(property_id, 0.0))
+            final_weight = float(final_weights.get(property_id, base_weight))
+            direct_weight = final_weight if property_id in formula_ids else 0.0
+            rows.append((_WEIGHT_LABEL_BY_PROPERTY.get(property_id, _attribute_name(detail, property_id)),
+                _format_weight(base_weight), _format_weight(direct_weight), _format_weight(final_weight)))
+        _update_table_rows(table, rows)
+    editor["refresh_weights"] = rebuild
+    rebuild()
     return group

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from src.domain.localization.catalog import localized_text
 from src.features.static_catalog.contracts import (
     CatalogDetail,
     CatalogDomain,
@@ -19,7 +20,7 @@ from src.features.static_catalog.providers._adapter_common import (
     validate_release_identity,
     validate_release_path,
 )
-from src.services.static_catalog_formula_service import (
+from src.services.static_catalog.formulas.service import (
     CounterfactualSupportEntry,
     FormulaEntry,
     StaticCatalogFormulaDomain,
@@ -28,8 +29,8 @@ from src.services.static_catalog_formula_service import (
 
 
 _NATIVE_CORE_NOTE = (
-    "독립 C++ sidecar는 Python 골드 스탠더드와의 차분 검증에만 사용되며 프로덕션 실행 진입점이 아닙니다."
-    "이 페이지의 프로덕션 기능 상태는 여전히 현재 소비자 근거에 따라 보고되며, 이를 근거로 실행기를 선택하거나 활성화할 수 없습니다."
+    "独立 C++ sidecar 仅用于与 Python 金标准做差分验证，不是生产执行入口；"
+    "本页的生产能力状态仍按当前消费者证据报告，不能据此选择或启用执行器。"
 )
 
 
@@ -44,7 +45,7 @@ class _FormulaProviderBase:
 
     def _load(self, release: StaticCatalogRelease) -> StaticCatalogFormulaDomain:
         if self._closed:
-            raise RuntimeError("공식 자료 어댑터가 닫혔습니다")
+            raise RuntimeError("公式资料适配器已关闭")
         validate_release_path(release, self._database_path)
         domain = self._service.load()
         snapshot = domain.evidence_snapshot
@@ -76,8 +77,8 @@ class _FormulaProviderBase:
 class StaticCatalogFormulaProvider(_FormulaProviderBase):
     domain = CatalogDomain(
         key="formulas",
-        label="피해 공식",
-        description="프로젝트 공식, 정식 정적 입력 경계, 변수, 제한과 감사 근거",
+        label="伤害公式",
+        description="项目公式、正式静态输入边界、变量、限制与审计证据",
         order=90,
     )
 
@@ -126,30 +127,30 @@ class StaticCatalogFormulaProvider(_FormulaProviderBase):
                 "公式",
                 (
                     CatalogField(
-                        "표현식",
+                        "表达式",
                         formula.expression,
                         CatalogValueSource.PROJECT_ANNOTATION,
                         True,
                     ),
                     CatalogField(
-                        "데이터 경계",
+                        "数据边界",
                         formula.boundary,
                         CatalogValueSource.PROJECT_ANNOTATION,
                     ),
                     CatalogField(
-                        "적용 조건",
+                        "适用条件",
                         "；".join(formula.applicable_when) or "不可用",
                         CatalogValueSource.PROJECT_ANNOTATION,
                     ),
                     CatalogField(
-                        "제한",
-                        "；".join(formula.limitations) or "없음",
+                        "限制",
+                        "；".join(formula.limitations) or "无",
                         CatalogValueSource.PROJECT_ANNOTATION,
                     ),
                 ),
             ),
             CatalogSection(
-                "변수",
+                "变量",
                 tuple(
                     CatalogField(
                         variable.symbol,
@@ -165,7 +166,7 @@ class StaticCatalogFormulaProvider(_FormulaProviderBase):
         return CatalogDetail(
             item=self._item(formula),
             sections=tuple(sections),
-            notes=("공식은 프로젝트 규칙 또는 감사 투영입니다. 정식 SQLite 필드는 명시적으로 표기된 입력으로만 사용됩니다.",),
+            notes=("公式是项目规则或审计投影；正式 SQLite 字段仅作为明确标注的输入。",),
         )
 
     @classmethod
@@ -181,7 +182,7 @@ class StaticCatalogFormulaProvider(_FormulaProviderBase):
     @staticmethod
     def _evidence_section(formula: FormulaEntry) -> CatalogSection:
         return CatalogSection(
-            "감사 근거",
+            "审计证据",
             tuple(
                 CatalogField(
                     f"{evidence.kind} · {evidence.symbol}",
@@ -197,8 +198,8 @@ class StaticCatalogFormulaProvider(_FormulaProviderBase):
 class StaticCatalogCounterfactualProvider(_FormulaProviderBase):
     domain = CatalogDomain(
         key="counterfactual_models",
-        label="반사실 모델",
-        description="캐릭터 패시브, 각성, 아크, 콘솔 등 메커니즘의 근거 커버리지와 갭",
+        label="反事实模型",
+        description="角色被动、觉醒、弧盘、空幕等机制的证据覆盖与缺口",
         order=100,
     )
 
@@ -228,7 +229,7 @@ class StaticCatalogCounterfactualProvider(_FormulaProviderBase):
             ).casefold()
         )
         return self._page(
-            tuple(self._item(entry) for entry in matched),
+            tuple(self._item(entry, text_catalog=getattr(self, 'text_catalog', None)) for entry in matched),
             offset=offset,
             limit=limit,
         )
@@ -253,49 +254,49 @@ class StaticCatalogCounterfactualProvider(_FormulaProviderBase):
             notes.insert(0, _NATIVE_CORE_NOTE)
         sections = (
             CatalogSection(
-                "지원 상태",
+                "支持状态",
                 (
                     CatalogField(
-                        "프로덕션 기능 상태",
+                        "生产能力状态",
                         entry.status,
                         CatalogValueSource.PROJECT_ANNOTATION,
                     ),
                     CatalogField(
-                        "범위",
+                        "范围",
                         entry.scope,
                         CatalogValueSource.PROJECT_ANNOTATION,
                     ),
                     CatalogField(
-                        "모델링 방안",
+                        "建模方案",
                         entry.modeling_scheme,
                         CatalogValueSource.PROJECT_ANNOTATION,
                     ),
                     CatalogField(
-                        "커버리지 dataset",
+                        "覆盖 dataset",
                         entry.covered_dataset,
                         CatalogValueSource.OFFICIAL_STATIC,
                         True,
                     ),
                     CatalogField(
-                        "커버리지 대상",
-                        "；".join(entry.covered_entities) or "없음",
+                        "覆盖对象",
+                        "；".join(entry.covered_entities) or "无",
                         CatalogValueSource.PROJECT_ANNOTATION,
                     ),
                     CatalogField(
-                        "갭 코드",
-                        "；".join(entry.gap_codes) or "없음",
+                        "缺口代码",
+                        "；".join(entry.gap_codes) or "无",
                         CatalogValueSource.PROJECT_ANNOTATION,
                         bool(entry.gap_codes),
                     ),
                     CatalogField(
-                        "프로덕션 소비자",
-                        "；".join(entry.consumer_entries) or "프로덕션 진입점 없음",
+                        "生产消费者",
+                        "；".join(entry.consumer_entries) or "无生产入口",
                         CatalogValueSource.PROJECT_ANNOTATION,
                     ),
                 ),
             ),
             CatalogSection(
-                "감사 근거",
+                "审计证据",
                 tuple(
                     CatalogField(
                         f"{evidence.kind} · {evidence.symbol}",
@@ -308,16 +309,17 @@ class StaticCatalogCounterfactualProvider(_FormulaProviderBase):
             ),
         )
         return CatalogDetail(
-            item=self._item(entry),
+            item=self._item(entry, text_catalog=getattr(self, 'text_catalog', None)),
             sections=sections,
             notes=tuple(notes),
         )
 
     @classmethod
-    def _item(cls, entry: CounterfactualSupportEntry) -> CatalogItem:
-        subtitle = f"{entry.category} · 프로덕션 상태 {entry.status}"
+    def _item(cls, entry: CounterfactualSupportEntry, *, text_catalog=None) -> CatalogItem:
+        subtitle = localized_text(text_catalog, "static_catalog.counterfactual.item.subtitle", "{category} · 生产状态 {status}",
+                                  category=f"{entry.category}", status=f"{entry.status}")
         if entry.key == "native_counterfactual_core":
-            subtitle += " · C++ 독립 차분 검증, 프로덕션 진입점 아님"
+            subtitle += " · C++ 独立差分验证，非生产入口"
         return CatalogItem(
             domain_key=cls.domain.key,
             record_id=entry.key,

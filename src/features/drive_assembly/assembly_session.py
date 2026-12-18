@@ -14,6 +14,7 @@ import cv2
 import mss
 import numpy as np
 
+from src.domain.localization.catalog import localized_text
 from src.features.drive_assembly.executor import (
     AssemblyExecutionReport,
     AssemblyExecutionStopped,
@@ -37,8 +38,13 @@ from src.features.drive_assembly.role_flow import (
     required_roles_from_payloads,
 )
 from src.features.drive_assembly.tape_plan import tape_install_sequence
-from src.scanner.ocr_engine import OCREngine
-from src.scanner.window_capture import capture_foreground_window, game_content_rect
+from src.features.drive_assembly.assembly_plan_review import (
+    _is_duplicate_drive_block,
+    verify_blueprint_against_screenshot,
+)
+from concurrent.futures import CancelledError
+from src.integrations.vision.recognition.ocr.task_session import use_ocr_session
+from src.integrations.vision.window_capture import capture_foreground_window, game_content_rect
 from src.storage.sqlite.static_game_data_dao import StaticGameDataDao, StaticGameDataError
 from src.utils.logger import logger
 
@@ -78,7 +84,7 @@ def _log_mouse_delivery_diagnostics(backend: MouseBackend) -> None:
             f"{record.get('stage')}:{state_text}:send={sent_text}:"
             f"requested={requested}:dispatched={dispatched}:cursor={cursor}"
         )
-    logger.info("드라이브 장착 마우스 전달 진단 |" + " | ".join(states))
+    logger.info("驱动装配鼠标送达诊断 | " + " | ".join(states))
 _RECORDED_ASSEMBLY_ACTIONS = {
     "open_role_list",
     "confirm_role_list_selection",
@@ -101,7 +107,7 @@ class AssemblyRunRecorder:
         try:
             self.directory.mkdir(parents=True, exist_ok=True)
         except Exception as exc:
-            logger.warning(f"장착 과정 스크린샷 디렉터리를 만들 수 없음 | 경로={self.directory} | 원인={exc}")
+            logger.warning(f"无法创建装配过程截图目录 | 路径={self.directory} | 原因={exc}")
             self.directory = None
         self._sequence = 0
 
@@ -116,17 +122,17 @@ class AssemblyRunRecorder:
             if not ok:
                 raise ValueError("PNG encoding failed")
             encoded.tofile(str(path))
-            logger.info(f"장착 과정 스크린샷 저장됨 | {path}")
+            logger.info(f"装配过程截图已保存 | {path}")
             return path
         except Exception as exc:
-            logger.warning(f"장착 과정 스크린샷 저장 실패 | 태그={safe_label} | 원인={exc}")
+            logger.warning(f"保存装配过程截图失败 | 标签={safe_label} | 原因={exc}")
             return None
 
     def capture_foreground(self, label: str) -> Path | None:
         try:
             image, _rect = _capture_foreground_client_image()
         except Exception as exc:
-            logger.warning(f"장착 과정 페이지 캡처 실패 | 태그={label} | 원인={exc}")
+            logger.warning(f"截取装配过程页面失败 | 标签={label} | 原因={exc}")
             return None
         return self.save_image(image, label)
 
@@ -156,6 +162,8 @@ def build_single_role_assembly_plan(
     role_name: str,
     screen_size: tuple[int, int] | None = None,
     content_rect: tuple[int, int, int, int] | None = None,
+    *,
+    text_catalog=None,
 ) -> dict[str, Any]:
     """Return the planned tape and drive actions for one role."""
 
@@ -165,7 +173,11 @@ def build_single_role_assembly_plan(
         return {
             "role_name": role_name,
             "available": False,
-            "reason": "해당 캐릭터의 저장된 장착 데이터를 찾을 수 없습니다.",
+            "reason": localized_text(
+                text_catalog,
+                "drive_assembly.session.missing_saved_payload",
+                "未找到该角色的已保存装配数据。",
+            ),
             "actions": [],
         }
     actions: list[dict[str, Any]] = []
@@ -200,7 +212,11 @@ def build_single_role_assembly_plan(
     return {
         "role_name": role_name,
         "available": bool(actions),
-        "reason": "" if actions else "해당 캐릭터에는 장착할 카트리지나 드라이브 모듈이 없습니다.",
+        "reason": "" if actions else localized_text(
+            text_catalog,
+            "drive_assembly.session.no_assemblable_blocks",
+            "该角色没有可装配的卡带或驱动块。",
+        ),
         "tape_count": 1 if tape_filter else 0,
         "drive_count": len(drive_blocks),
         "drive_blocks": drive_blocks,
@@ -212,12 +228,19 @@ def build_all_role_assembly_plan(
     equipped_state: dict[str, Any] | None,
     screen_size: tuple[int, int] | None = None,
     content_rect: tuple[int, int, int, int] | None = None,
+    *,
+    text_catalog=None,
 ) -> dict[str, Any]:
     """Return per-role assembly plans for all roles with saved payloads."""
 
     payloads = build_role_assembly_payloads(equipped_state, screen_size, content_rect)
     roles = required_roles_from_payloads(payloads)
-    role_plans = [build_single_role_assembly_plan(equipped_state, role, screen_size, content_rect) for role in roles]
+    role_plans = [
+        build_single_role_assembly_plan(
+            equipped_state, role, screen_size, content_rect, text_catalog=text_catalog,
+        )
+        for role in roles
+    ]
     ready = [plan for plan in role_plans if plan["available"]]
     return {
         "role_count": len(roles),
@@ -239,6 +262,7 @@ def execute_all_roles_from_current_game_page(
     role_name_aliases: dict[str, str] | None = None,
     record_root: str | Path | None = None,
     should_stop: Callable[[], bool] | None = None,
+    on_role_progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> AssemblyExecutionReport:
     """Recognize the current game role list, traverse roles, and execute assembly."""
 
@@ -254,6 +278,7 @@ def execute_all_roles_from_current_game_page(
         role_name_aliases=role_name_aliases,
         record_root=record_root,
         should_stop=should_stop,
+        on_role_progress=on_role_progress,
     )
 
 
@@ -269,6 +294,7 @@ def execute_selected_role_from_current_game_page(
     role_name_aliases: dict[str, str] | None = None,
     record_root: str | Path | None = None,
     should_stop: Callable[[], bool] | None = None,
+    on_role_progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> AssemblyExecutionReport:
     """Find one selected role in the game sidebar and assemble only its blueprint."""
 
@@ -284,6 +310,7 @@ def execute_selected_role_from_current_game_page(
         role_name_aliases=role_name_aliases,
         record_root=record_root,
         should_stop=should_stop,
+        on_role_progress=on_role_progress,
     )
 
 
@@ -299,6 +326,7 @@ def _execute_roles_from_current_game_page(
     role_name_aliases: dict[str, str] | None = None,
     record_root: str | Path | None = None,
     should_stop: Callable[[], bool] | None = None,
+    on_role_progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> AssemblyExecutionReport:
     """Shared game-page flow: find target roles first, then assemble their blueprints."""
 
@@ -330,167 +358,169 @@ def _execute_roles_from_current_game_page(
     required_roles = assembly_plan.get("roles", [])
     _log_assembly_plan_diagnostics(assembly_plan, screen_size, action_rect)
     if not required_roles:
-        logger.warning("드라이브 장착 미시작 | 원인=장착할 대상 캐릭터 없음")
+        logger.warning("驱动装配未启动 | 原因=没有可装配的目标角色")
         return execute_role_traversal_assembly_plan({"plans": []}, assembly_plan, backend=backend)
     recognition_roles = role_recognition_candidates(required_roles, template_root, equipped_state, role_name_aliases)
-    ocr_engine = OCREngine()
-    startup_recognition = recognize_current_role_from_image(
-        first_image,
-        recognition_roles,
-        ocr_engine,
-        screen_size=screen_size,
-        content_rect=image_content_rect,
-        role_aliases=role_name_aliases,
-    )
-    logger.info(
-        "Assembly startup page recognition | "
-        f"role={startup_recognition.role_name or 'unrecognized'} | "
-        f"method={startup_recognition.method} | OCR={startup_recognition.raw_text!r} | "
-        f"record_dir={recorder.directory}"
-    )
-    if not is_role_detail_startup_recognition(startup_recognition):
-        logger.warning(
-            "Current page was not recognized as role detail; continuing automatic assembly as requested | "
-            f"OCR={startup_recognition.raw_text!r} | record_dir={recorder.directory}"
-        )
-    logger.info(
-        "드라이브 장착 캐릭터 스캔 시작 |"
-        f"대상 캐릭터={required_roles} | 인식 후보 수={len(recognition_roles)} |"
-        f"창 크기={screen_size} | 조작 영역={action_rect} | 위로 복귀 횟수=5"
-    )
-    logger.info(
-        "캐릭터 목록 스캔 경로 | 일반 마우스 | 오른쪽 아래로 스크롤×2 | 첫 아바타 | 정보 탭 | 우하단 캐릭터 목록 버튼 | "
-        "첫 화면 12칸을 한 번에 인식한 뒤 휠로 한 행씩 내리며 4행만 검사, 처음 중복되면 끝으로 판단"
-    )
     action_backend = backend or PyAutoGuiMouseBackend()
-    randomization_enabled = enable_assembly_randomization(action_backend)
-    logger.info(
-        "드라이브 장착 랜덤화 |"
-        f"마우스 랜덤화={'已启用' if randomization_enabled else '后端不支持'} |"
-        "클릭/휠 ±3픽셀, 이산 입력 지연 0~0.1초, 드래그 끝점·리듬 랜덤"
-    )
-
-    def open_role_list() -> None:
-        sequence = map_role_list_mouse_entry(screen_size, action_rect)["entry_sequence"]
-        execute_action_sequence(
-            sequence,
-            backend=action_backend,
-            should_stop=checker,
-        )
-        _log_mouse_delivery_diagnostics(action_backend)
-        logger.info("캐릭터 목록 마우스 진입 실행됨 | 오른쪽 아래로 스크롤×1 | 첫 아바타 | 정보 탭 | 우하단 캐릭터 목록 버튼")
-        recorder.capture_foreground("role_list_opened")
-
-    row_scan = map_role_list_mouse_row_scan(screen_size, action_rect)
-    captured_role_images: dict[int, np.ndarray] = {}
-
-    def select_role_list_slot(slot_index: int) -> None:
-        action = row_scan["slot_selection_actions"][slot_index]
-        logger.info(
-            "캐릭터 목록 칸 클릭 요청 |"
-            f"slot={slot_index} | position={action['position']}"
-        )
-        execute_action_sequence(
-            [action],
-            backend=action_backend,
-            should_stop=checker,
-        )
-        _log_mouse_delivery_diagnostics(action_backend)
-
-    def scroll_role_list_next_row() -> None:
-        execute_action_sequence(
-            row_scan["row_scroll_sequence"],
-            backend=action_backend,
-            should_stop=checker,
-        )
-
-    def observe_current(_index: int) -> Any:
-        if checker():
-            raise AssemblyExecutionStopped("assembly execution stopped")
-        image, _rect = _capture_foreground_client_image()
-        captured_role_images[_index] = image
-        recognition = recognize_current_role_from_image(
-            image,
-            recognition_roles,
-            ocr_engine,
-            screen_size=screen_size,
-            content_rect=image_content_rect,
-            role_aliases=role_name_aliases,
-        )
-        logger.info(
-            f"드라이브 장착 캐릭터 스캔 #{_index + 1}:"
-            f"일치={recognition.role_name or '未识别'},"
-            f"방식={recognition.method},"
-            f"신뢰도={recognition.confidence:.3f},"
-            f"OCR={recognition.raw_text!r}"
-        )
-        return recognition
-
-    def record_unique_role_observation(index: int) -> None:
-        image = captured_role_images.pop(index, None)
-        if image is not None:
-            recorder.save_image(image, f"role_list_scan_{index + 1:02d}")
-
     try:
-        role_roster = collect_role_roster_from_mouse_rows(
-            required_roles,
-            current_observer=observe_current,
-            select_grid_slot=select_role_list_slot,
-            scroll_next_row=scroll_role_list_next_row,
-            enter_role_list=open_role_list,
-            on_unique_observation=record_unique_role_observation,
-            max_roles=max_pages or max(20, len(recognition_roles) + 6),
-        )
-        captured_role_images.clear()
+        with use_ocr_session(should_stop=checker) as ocr_engine:
+            startup_recognition = recognize_current_role_from_image(
+                first_image,
+                recognition_roles,
+                ocr_engine,
+                screen_size=screen_size,
+                content_rect=image_content_rect,
+                role_aliases=role_name_aliases,
+            )
+            logger.info(
+                "Assembly startup page recognition | "
+                f"role={startup_recognition.role_name or 'unrecognized'} | "
+                f"method={startup_recognition.method} | "
+                f"record_dir={recorder.directory}"
+            )
+            if not is_role_detail_startup_recognition(startup_recognition):
+                logger.warning(
+                    "Current page was not recognized as role detail; continuing automatic assembly as requested | "
+                    f"record_dir={recorder.directory}"
+                )
+            logger.info(
+                "驱动装配角色扫描开始 | "
+                f"目标角色={required_roles} | 识别候选数={len(recognition_roles)} | "
+                f"窗口尺寸={screen_size} | 操作区域={action_rect} | 向上复位次数=5"
+            )
+            logger.info(
+                "角色列表扫描路径 | 普通鼠标 | 右侧下滑×2 | 首个头像 | 信息页签 | 右下角色列表按钮 | "
+                "首屏12格一次识别，随后滚轮逐行并只检查第4行；首次重复即到底"
+            )
+            randomization_enabled = enable_assembly_randomization(action_backend)
+            logger.info(
+                "驱动装配随机化 | "
+                f"鼠标随机化={'已启用' if randomization_enabled else '后端不支持'} | "
+                "点击/滚轮±3像素、离散输入延迟0~0.1秒、拖拽端点与节奏随机"
+            )
 
-    except BaseException:
-        close_assembly_backend(action_backend)
-        raise
-    logger.info(
-        "드라이브 장착 캐릭터 스캔 완료:"
-        f"인식됨={role_roster.get('roles', [])},"
-        f"미인식={role_roster.get('unrecognized', [])},"
-        f"중복={role_roster.get('duplicates', [])}"
-    )
-    logger.info(
-        "캐릭터 목록 스캔 결과 |"
-        f"중지 원인={role_roster.get('stop_reason', '')} |"
-        f"누락={role_roster.get('missing_expected_roles', [])} |"
-        f"현재 목록 인덱스={role_roster.get('current_index', 0)} | 첫 장착 캐릭터 선택 후 목록을 닫음"
-    )
-    recorder.capture_foreground("role_list_scan_complete")
-    traversal_plan = plan_role_assembly_from_role_list_roster(
-        required_roles,
-        role_roster,
-        screen_size=screen_size,
-        content_rect=action_rect,
-        current_index=role_roster.get("current_index", max(0, len(role_roster.get("roles", []) or []) - 1)),
-    )
-    _log_traversal_plan_diagnostics(traversal_plan)
-    def verifier(role_name: str, role_plan: dict[str, Any]) -> dict[str, Any] | None:
-        if not verification_enabled:
-            return None
-        image, rect = _capture_foreground_client_image()
-        return verify_blueprint_against_screenshot(image, rect, role_plan)
+            def open_role_list() -> None:
+                sequence = map_role_list_mouse_entry(screen_size, action_rect)["entry_sequence"]
+                execute_action_sequence(
+                    sequence,
+                    backend=action_backend,
+                    should_stop=checker,
+                    ocr_session=ocr_engine,
+                )
+                _log_mouse_delivery_diagnostics(action_backend)
+                logger.info("角色列表鼠标入口已执行 | 右侧下滑×1 | 首个头像 | 信息页签 | 右下角色列表按钮")
+                recorder.capture_foreground("role_list_opened")
 
-    try:
-        report = execute_role_traversal_assembly_plan(
-            traversal_plan,
-            assembly_plan,
-            backend=action_backend,
-            should_stop=checker,
-            role_verifier=verifier,
-            on_action_executed=recorder.record_action,
-        )
+            row_scan = map_role_list_mouse_row_scan(screen_size, action_rect)
+            captured_role_images: dict[int, np.ndarray] = {}
+
+            def select_role_list_slot(slot_index: int) -> None:
+                action = row_scan["slot_selection_actions"][slot_index]
+                logger.info(
+                    "角色列表格点击请求 | "
+                    f"slot={slot_index} | position={action['position']}"
+                )
+                execute_action_sequence(
+                    [action],
+                    backend=action_backend,
+                    should_stop=checker,
+                    ocr_session=ocr_engine,
+                )
+                _log_mouse_delivery_diagnostics(action_backend)
+
+            def scroll_role_list_next_row() -> None:
+                execute_action_sequence(
+                    row_scan["row_scroll_sequence"],
+                    backend=action_backend,
+                    should_stop=checker,
+                    ocr_session=ocr_engine,
+                )
+
+            def observe_current(_index: int) -> Any:
+                if checker():
+                    raise AssemblyExecutionStopped("assembly execution stopped")
+                image, _rect = _capture_foreground_client_image()
+                captured_role_images[_index] = image
+                recognition = recognize_current_role_from_image(
+                    image,
+                    recognition_roles,
+                    ocr_engine,
+                    screen_size=screen_size,
+                    content_rect=image_content_rect,
+                    role_aliases=role_name_aliases,
+                )
+                logger.info(
+                    f"驱动装配角色扫描 #{_index + 1}："
+                    f"匹配={recognition.role_name or '未识别'}，"
+                    f"方式={recognition.method}，"
+                    f"置信度={recognition.confidence:.3f}"
+                )
+                return recognition
+
+            def record_unique_role_observation(index: int) -> None:
+                image = captured_role_images.pop(index, None)
+                if image is not None:
+                    recorder.save_image(image, f"role_list_scan_{index + 1:02d}")
+
+            role_roster = collect_role_roster_from_mouse_rows(
+                required_roles,
+                current_observer=observe_current,
+                select_grid_slot=select_role_list_slot,
+                scroll_next_row=scroll_role_list_next_row,
+                enter_role_list=open_role_list,
+                on_unique_observation=record_unique_role_observation,
+                max_roles=max_pages or max(20, len(recognition_roles) + 6),
+            )
+            captured_role_images.clear()
+
+            logger.info(
+                "驱动装配角色扫描完成："
+                f"已识别={role_roster.get('roles', [])}，"
+                f"未识别={role_roster.get('unrecognized', [])}，"
+                f"重复={role_roster.get('duplicates', [])}"
+            )
+            logger.info(
+                "角色列表扫描结果 | "
+                f"停止原因={role_roster.get('stop_reason', '')} | "
+                f"缺少={role_roster.get('missing_expected_roles', [])} | "
+                f"当前列表索引={role_roster.get('current_index', 0)} | 将在选中首个装配角色后关闭列表"
+            )
+            recorder.capture_foreground("role_list_scan_complete")
+            traversal_plan = plan_role_assembly_from_role_list_roster(
+                required_roles,
+                role_roster,
+                screen_size=screen_size,
+                content_rect=action_rect,
+                current_index=role_roster.get("current_index", max(0, len(role_roster.get("roles", []) or []) - 1)),
+            )
+            _log_traversal_plan_diagnostics(traversal_plan)
+            def verifier(role_name: str, role_plan: dict[str, Any]) -> dict[str, Any] | None:
+                if not verification_enabled:
+                    return None
+                image, rect = _capture_foreground_client_image()
+                return verify_blueprint_against_screenshot(image, rect, role_plan)
+
+            report = execute_role_traversal_assembly_plan(
+                traversal_plan,
+                assembly_plan,
+                backend=action_backend,
+                should_stop=checker,
+                ocr_session=ocr_engine,
+                role_verifier=verifier,
+                on_action_executed=recorder.record_action,
+                on_role_progress=on_role_progress,
+            )
+            logger.info(
+                "驱动装配总结果 | "
+                f"已执行={report.executed_actions} | 导航={report.navigation_actions} | "
+                f"角色={[(item.role_name, item.executed_actions, len(item.skipped_actions)) for item in report.role_reports]} | "
+                f"跳过角色={report.skipped_roles} | 校验失败={report.verification_failures}"
+            )
+            return report
+    except CancelledError as exc:
+        raise AssemblyExecutionStopped('assembly execution stopped') from exc
     finally:
         close_assembly_backend(action_backend)
-    logger.info(
-        "드라이브 장착 총 결과 |"
-        f"실행됨={report.executed_actions} | 내비게이션={report.navigation_actions} |"
-        f"캐릭터={[(item.role_name, item.executed_actions, len(item.skipped_actions)) for item in report.role_reports]} |"
-        f"건너뛴 캐릭터={report.skipped_roles} | 검증 실패={report.verification_failures}"
-    )
-    return report
 
 
 def enable_assembly_randomization(backend: MouseBackend) -> bool:
@@ -512,9 +542,9 @@ def close_assembly_backend(backend: MouseBackend) -> bool:
     try:
         close()
     except Exception as exc:
-        logger.warning(f"가상 게임패드 종료 실패 | {exc}")
+        logger.warning(f"虚拟手柄关闭失败 | {exc}")
         return False
-    logger.info("가상 게임패드를 초기화하고 종료했습니다")
+    logger.info("虚拟手柄已重置并关闭")
     return True
 
 
@@ -526,31 +556,31 @@ def _log_assembly_plan_diagnostics(
     """Log the planned equipment and target geometry before any UI input."""
 
     logger.info(
-        "드라이브 장착 계획 생성 |"
-        f"캐릭터={assembly_plan.get('roles', [])} | 실행 가능={assembly_plan.get('ready_count', 0)}/{assembly_plan.get('role_count', 0)} |"
-        f"창 크기={screen_size} | 조작 영역={content_rect}"
+        "驱动装配计划生成 | "
+        f"角色={assembly_plan.get('roles', [])} | 可执行={assembly_plan.get('ready_count', 0)}/{assembly_plan.get('role_count', 0)} | "
+        f"窗口尺寸={screen_size} | 操作区域={content_rect}"
     )
     for role_plan in assembly_plan.get("role_plans", []):
-        role_name = role_plan.get("role_name", "이름 없음")
+        role_name = role_plan.get("role_name", "未命名")
         if not role_plan.get("available"):
-            logger.warning(f"캐릭터 장착 계획 사용 불가 | 캐릭터={role_name} | 원인={role_plan.get('reason', '未知')}")
+            logger.warning(f"角色装配计划不可用 | 角色={role_name} | 原因={role_plan.get('reason', '未知')}")
             continue
         logger.info(
-            "캐릭터 장착 계획 |"
-            f"캐릭터={role_name} | 카트리지={role_plan.get('tape_count', 0)} | 드라이브={role_plan.get('drive_count', 0)} |"
-            f"중복 드라이브={sum(1 for block in role_plan.get('drive_blocks', []) if _is_duplicate_drive_block(block))} |"
-            f"최상위 동작={[action.get('name') for action in role_plan.get('actions', [])]}"
+            "角色装配计划 | "
+            f"角色={role_name} | 卡带={role_plan.get('tape_count', 0)} | 驱动={role_plan.get('drive_count', 0)} | "
+            f"重复驱动={sum(1 for block in role_plan.get('drive_blocks', []) if _is_duplicate_drive_block(block))} | "
+            f"顶层动作={[action.get('name') for action in role_plan.get('actions', [])]}"
         )
         for block in role_plan.get("drive_blocks", []) or []:
             drive = block.get("drive") if isinstance(block.get("drive"), dict) else {}
             logger.info(
-                "드라이브 장착 대상 |"
-                f"캐릭터={role_name} | 블록={block.get('block_id')} | uid={drive.get('uid', '未知')} |"
-                f"형태={block.get('drive_type') or drive.get('shape_id', '未知')} | 품질={drive.get('quality', '未知')} |"
-                f"세트={block.get('set_name') or drive.get('set_name', '未筛选')} | 서브 스탯={drive.get('sub_stats', {})} |"
-                f"칸={block.get('cells', [])} | 중심={block.get('grid_centroid') or block.get('shape_centroid')} |"
-                f"대상={block.get('pixel_position')} | 중복={_is_duplicate_drive_block(block)} |"
-                f"상태 필터={'锁定/弃置/其他' if _is_duplicate_drive_block(block) else '无'}"
+                "驱动装配目标 | "
+                f"角色={role_name} | 块={block.get('block_id')} | uid={drive.get('uid', '未知')} | "
+                f"形状={block.get('drive_type') or drive.get('shape_id', '未知')} | 品质={drive.get('quality', '未知')} | "
+                f"套装={block.get('set_name') or drive.get('set_name', '未筛选')} | 副词条={drive.get('sub_stats', {})} | "
+                f"格子={block.get('cells', [])} | 质心={block.get('grid_centroid') or block.get('shape_centroid')} | "
+                f"目标={block.get('pixel_position')} | 重复={_is_duplicate_drive_block(block)} | "
+                f"状态筛选={'锁定/弃置/其他' if _is_duplicate_drive_block(block) else '无'}"
             )
 
 
@@ -558,10 +588,10 @@ def _log_traversal_plan_diagnostics(traversal_plan: dict[str, Any]) -> None:
     """Log the role-recognition result and the exact D-pad route per role."""
 
     logger.info(
-        "캐릭터 경로 계획 완료 |"
-        f"내비게이션={traversal_plan.get('navigation', '未知')} | 계획={traversal_plan.get('planned_roles', [])} |"
-        f"누락={traversal_plan.get('missing_roles', [])} | 미인식={traversal_plan.get('unrecognized', [])} |"
-        f"중복={traversal_plan.get('duplicates', [])}"
+        "角色路径规划完成 | "
+        f"导航={traversal_plan.get('navigation', '未知')} | 计划={traversal_plan.get('planned_roles', [])} | "
+        f"缺失={traversal_plan.get('missing_roles', [])} | 未识别={traversal_plan.get('unrecognized', [])} | "
+        f"重复={traversal_plan.get('duplicates', [])}"
     )
     for step in traversal_plan.get("plans", []):
         moves = [
@@ -570,10 +600,10 @@ def _log_traversal_plan_diagnostics(traversal_plan: dict[str, Any]) -> None:
             if action.get("gamepad_button") or action.get("gamepad_stick")
         ]
         logger.info(
-            "캐릭터 경로 |"
-            f"캐릭터={step.get('role_name')} | 시작 인덱스={step.get('start_roster_index')} |"
-            f"대상 인덱스={step.get('roster_index')} | 게임패드 경로={moves} |"
-            f"진입 동작={[action.get('name') for action in step.get('action_sequence', [])]}"
+            "角色路径 | "
+            f"角色={step.get('role_name')} | 起始索引={step.get('start_roster_index')} | "
+            f"目标索引={step.get('roster_index')} | 手柄路径={moves} | "
+            f"进入动作={[action.get('name') for action in step.get('action_sequence', [])]}"
         )
 
 
@@ -641,7 +671,7 @@ def _static_role_name_candidates() -> list[str]:
                 if str(character.get("name_zh") or "").strip()
             ]
     except StaticGameDataError as exc:
-        logger.warning(f"캐릭터 인식용 정적 캐릭터 라이브러리를 사용할 수 없어 방안·템플릿 후보만 사용합니다 | {exc}")
+        logger.warning(f"角色识别静态角色库不可用，将仅使用方案与模板候选 | {exc}")
         return []
 
 
@@ -649,60 +679,6 @@ def _append_unique_role_name(names: list[str], role_name: Any) -> None:
     value = str(role_name).strip()
     if value and value not in names:
         names.append(value)
-
-
-def verify_blueprint_against_screenshot(
-    image: np.ndarray,
-    rect: Any,
-    role_plan: dict[str, Any],
-    sample_radius: int = 4,
-    brightness_threshold: float = 22.0,
-) -> dict[str, Any]:
-    """Check that expected drive block target positions look occupied in a screenshot."""
-
-    if image is None or image.size == 0:
-        return {"ok": False, "reason": "empty_screenshot", "missing_blocks": []}
-    missing: list[dict[str, Any]] = []
-    for block in role_plan.get("drive_blocks", []) or []:
-        position = block.get("pixel_position")
-        if not position:
-            continue
-        x = int(position[0]) - int(getattr(rect, "left", 0))
-        y = int(position[1]) - int(getattr(rect, "top", 0))
-        if not _sample_position_looks_occupied(image, x, y, sample_radius, brightness_threshold):
-            drive = block.get("drive") if isinstance(block.get("drive"), dict) else {}
-            missing_block = {
-                "block_id": block.get("block_id"),
-                "position": tuple(position),
-            }
-            if _is_duplicate_drive_block(block):
-                missing_block.update(
-                    {
-                        "is_duplicate_drive": True,
-                        "duplicate_count": block.get("duplicate_count") or drive.get("duplicate_count"),
-                        "shape_id": block.get("drive_type") or drive.get("shape_id"),
-                    }
-                )
-            missing.append(missing_block)
-    return {"ok": not missing, "missing_blocks": missing}
-
-
-def summarize_assembly_plan(plan: dict[str, Any]) -> str:
-    """Return a concise human-readable plan summary."""
-
-    if "role_plans" in plan:
-        lines = [f"장착 가능 캐릭터: {plan.get('ready_count', 0)}/{plan.get('role_count', 0)}"]
-        for role_plan in plan.get("role_plans", []):
-            if role_plan.get("available"):
-                lines.append(
-                    f"- {role_plan['role_name']}: 카트리지 {role_plan.get('tape_count', 0)}, 드라이브 {role_plan.get('drive_count', 0)}"
-                )
-            else:
-                lines.append(f"- {role_plan['role_name']}: {role_plan.get('reason', '不可装配')}")
-        return "\n".join(lines)
-    if not plan.get("available"):
-        return f"{plan.get('role_name', '角色')}: {plan.get('reason', '不可装配')}"
-    return f"{plan['role_name']}: 카트리지 {plan.get('tape_count', 0)}, 드라이브 {plan.get('drive_count', 0)}"
 
 
 def _capture_foreground_client_image():
@@ -714,38 +690,7 @@ def _capture_foreground_client_image():
     return image, rect
 
 
-def _sample_position_looks_occupied(
-    image: np.ndarray,
-    x: int,
-    y: int,
-    radius: int,
-    brightness_threshold: float,
-) -> bool:
-    height, width = image.shape[:2]
-    x1 = max(0, min(width, x - radius))
-    x2 = max(0, min(width, x + radius + 1))
-    y1 = max(0, min(height, y - radius))
-    y2 = max(0, min(height, y + radius + 1))
-    if x1 >= x2 or y1 >= y2:
-        return False
-    patch = image[y1:y2, x1:x2]
-    return float(np.mean(patch)) >= brightness_threshold
-
-
 def _fit_content_rect(
     width: int, height: int, reference_size: tuple[int, int] = (2560, 1440)
 ) -> tuple[int, int, int, int]:
     return game_content_rect(width, height, reference_size)
-
-
-def _is_duplicate_drive_block(block: dict[str, Any]) -> bool:
-    raw_drive = block.get("drive")
-    drive: dict[str, Any] = raw_drive if isinstance(raw_drive, dict) else {}
-    return bool(
-        block.get("is_duplicate_drive")
-        or block.get("is_duplicate_equipment")
-        or drive.get("is_duplicate_drive")
-        or drive.get("is_duplicate_equipment")
-        or int(block.get("duplicate_count") or 0) > 1
-        or int(drive.get("duplicate_count") or 0) > 1
-    )

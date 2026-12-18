@@ -13,6 +13,6 @@ def validate_event_name(event: str) -> str:
     normalized = str(event).strip()
     if not _EVENT_NAME.fullmatch(normalized):
         raise ValueError(
-            "로그 event는 두 단계 이상의 소문자 점 구분 이름이어야 하며, 각 단계는 문자·숫자·밑줄만 포함할 수 있습니다"
+            "日志 event 必须是至少两段的小写点分名称，且每段只能包含字母、数字和下划线"
         )
     return normalized

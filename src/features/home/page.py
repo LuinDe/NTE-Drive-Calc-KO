@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from src.ui.common.enum_text import ui_enum_text
+from src.ui.common.text_catalog import plain_label, plain_tooltip, resolve_text_catalog
 from datetime import datetime, timezone
 from typing import Any
 
@@ -13,7 +15,6 @@ from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
     QHBoxLayout,
-    QLabel,
     QPushButton,
     QScrollArea,
     QVBoxLayout,
@@ -23,133 +24,194 @@ from PySide6.QtWidgets import (
 from src.app.constants import APP_VERSION
 from src.app.theme import themed_style
 from src.app.window_geometry import fit_dialog_to_available_screen
-from src.services.game_ui_asset_catalog import GameUiAssetCatalog
+from src.domain.localization.catalog import localized_text
+from src.integrations.game_assets.catalog import GameUiAssetCatalog
 from src.features.home.feature_guide import add_feature_guides
-from src.ui.dashboard_widgets import metric_card, set_status_badge
-from src.ui.image_scaling import asset_pixmap
+from src.ui.common.dashboard_widgets import metric_card, set_status_badge
+from src.ui.common.image_scaling import asset_pixmap
 
 
-_SYNC_ERROR_GUIDANCE = {
+# 每条指引登记稳定 key 与发行中文兜底；兜底与原文逐字一致，换行位置和标点不重排。
+_SYNC_ERROR_GUIDANCE: dict[str, tuple[str, str]] = {
     "NPCAP_NOT_FOUND": (
-        "원인: Npcap이 설치되지 않았거나 시스템이 Npcap 드라이버를 로드할 수 없습니다.\n"
-        "처리: “환경 설정”을 클릭해 Npcap 영역에서 Npcap 1.88을 다운로드·설치한 뒤 가방 동기화를 다시 시작하세요."
+        "home.page.sync_guidance.npcap_not_found",
+        "原因：未安装 Npcap，或系统无法加载 Npcap 驱动。\n"
+        "处理：点击“环境配置”，在 Npcap 区下载并安装 Npcap 1.88；安装完成后重新启动背包同步。",
     ),
     "GAME_PROCESS_NOT_FOUND": (
-        "원인: 실행 중인 게임 프로세스를 감지하지 못했습니다.\n해결: 검사 상세를 확인하고, 컴포넌트와 게임 상태를 확인한 뒤 다시 동기화하세요."
+        "home.page.sync_guidance.game_process_not_found",
+        "原因：未检测到正在运行的游戏进程。\n处理：请查看检测详情，确认组件与游戏状态后重新同步。",
     ),
     "CAPTURE_DEVICE_NOT_FOUND": (
-        "원인: 설정한 패킷 캡처 네트워크 어댑터가 없거나, 현재 게임 연결에 사용할 수 있는 어댑터가 없습니다.\n"
-        "처리: 설정의 “가방 동기화”에서 캡처 어댑터를 비워 자동 선택으로 복원하거나, 현재 유효한 어댑터를 입력한 뒤 다시 시도하세요."
+        "home.page.sync_guidance.capture_device_not_found",
+        "原因：设置的抓包网卡不存在，或当前没有可用于游戏连接的网卡。\n"
+        "处理：在设置的“背包同步”中清空抓取网卡以恢复自动选择，或填写当前有效网卡后重试。",
     ),
     "SYSTEM_PROBE_FAILED": (
-        "원인: Windows 네트워크 연결 또는 프로세스 탐지에 실패했습니다.\n"
-        "처리: 게임과 이 프로그램을 닫았다가 다시 여세요. 계속 실패하면 보안 소프트웨어 차단 여부를 확인하고 관리자 권한으로 실행해 보세요."
+        "home.page.sync_guidance.system_probe_failed",
+        "原因：Windows 网络连接或进程探测失败。\n"
+        "处理：关闭游戏和本程序后重新打开；仍失败时检查安全软件拦截，并尝试以管理员身份运行。",
     ),
     "CAPTURE_ALREADY_RUNNING": (
-        "원인: nte-core에 이미 패킷 캡처 작업이 존재합니다.\n해결: 「다시 동기화」를 클릭해 이전 세션이 마무리되길 기다리세요. 그래도 복구되지 않으면 본 프로그램을 종료했다가 다시 여세요."
+        "home.page.sync_guidance.capture_already_running",
+        "原因：nte-core 中已经存在一个抓包任务。\n处理：点击“重新同步”等待旧会话收尾；若仍未恢复，请退出并重新打开本程序。",
     ),
-    "CAPTURE_NOT_RUNNING": ("원인: nte-core의 패킷 캡처 세션이 이미 중지되었습니다.\n해결: 「다시 동기화」를 클릭해 세션을 다시 만드세요."),
+    "CAPTURE_NOT_RUNNING": (
+        "home.page.sync_guidance.capture_not_running",
+        "原因：nte-core 的抓包会话已经停止。\n处理：点击“重新同步”重新建立会话。",
+    ),
     "PROTOCOL_VERSION_MISMATCH": (
-        "원인: 이 프로그램과 nte-core의 프로토콜 버전이 일치하지 않습니다.\n처리: 같은 배포 패키지의 전체 프로그램을 다시 설치하고, 이전 버전 nte-core.exe를 섞어 쓰지 마세요."
+        "home.page.sync_guidance.protocol_version_mismatch",
+        "原因：本程序与 nte-core 的协议版本不一致。\n处理：重新安装同一发布包中的完整程序，不要混用旧版 nte-core.exe。",
     ),
     "HANDSHAKE_REQUIRED": (
-        "원인: 이 프로그램과 nte-core의 초기화 핸드셰이크가 완료되지 않았습니다.\n처리: 프로그램을 재시작하고, 계속 실패하면 전체 배포 패키지를 다시 설치하세요."
+        "home.page.sync_guidance.handshake_required",
+        "原因：本程序与 nte-core 的初始化握手未完成。\n处理：重启本程序；仍失败时重新安装完整发布包。",
     ),
     "INVENTORY_NOT_READY": (
-        "원인: 아직 완전한 가방 데이터를 받지 못했습니다.\n해결: 검사 상세를 확인하고, 현재 동기화 소스의 안내에 따라 준비를 마치세요."
+        "home.page.sync_guidance.inventory_not_ready",
+        "原因：尚未收到完整背包数据。\n处理：请查看检测详情，按当前同步来源的提示完成准备。",
     ),
-    "NteCoreNotFoundError": ("원인: 프로그램 디렉터리에 nte-core.exe가 없습니다.\n처리: 전체 배포 패키지를 다시 설치하고, 메인 프로그램만 따로 복사해 실행하지 마세요."),
+    "NteCoreNotFoundError": (
+        "home.page.sync_guidance.nte_core_not_found",
+        "原因：程序目录中缺少 nte-core.exe。\n处理：重新安装完整发布包，不要单独复制主程序运行。",
+    ),
     "NteCoreTimeoutError": (
-        "원인: nte-core가 제한 시간 내에 응답하지 않았습니다.\n처리: 프로그램을 재시작하고, 계속 실패하면 보안 소프트웨어가 nte-core.exe를 차단하는지 확인하세요."
+        "home.page.sync_guidance.nte_core_timeout",
+        "原因：nte-core 在限定时间内没有响应。\n处理：重启本程序；仍失败时检查安全软件是否拦截 nte-core.exe。",
     ),
     "NteCoreProcessError": (
-        "원인: nte-core.exe를 시작할 수 없거나 시작 후 비정상 종료되었습니다.\n"
-        "처리: 보안 소프트웨어 격리 기록과 프로그램 디렉터리 권한을 확인한 뒤 전체 배포 패키지를 다시 설치하세요."
+        "home.page.sync_guidance.nte_core_process_error",
+        "原因：nte-core.exe 无法启动或启动后异常退出。\n"
+        "处理：检查安全软件隔离记录与程序目录权限，然后重新安装完整发布包。",
     ),
     "SNAPSHOT_SAVE_FAILED": (
-        "원인: 안정 가방을 받았지만 현재 계정 데이터베이스에 저장하지 못했으며, 구체적인 원인은 아직 확인되지 않았습니다.\n"
-        "처리: 백그라운드에서 자동으로 재시도합니다; 계속 실패하면 오류 코드와 계정 로그를 제보해 주세요."
+        "home.page.sync_guidance.snapshot_save_failed",
+        "原因：稳定背包已收到，但保存到当前账号数据库失败，暂未识别具体原因。\n"
+        "处理：后台会自动重试；持续失败时请反馈错误码及账号日志。",
     ),
     "SNAPSHOT_SAVE_BUSY": (
-        "원인: 현재 계정 데이터베이스에 잠금 충돌이 있어 대기 후에도 저장을 완료하지 못했습니다.\n"
-        "처리: 다른 계산기 창과 해당 데이터베이스를 조작 중인 도구를 종료한 후 다시 시도하세요; 계속 실패하면 오류 코드를 제보해 주세요."
+        "home.page.sync_guidance.snapshot_save_busy",
+        "原因：当前账号数据库存在锁冲突，等待后仍无法完成保存。\n"
+        "处理：退出其他计算器窗口和正在操作该库的工具后重试；持续失败时反馈错误码。",
     ),
     "SNAPSHOT_SAVE_READONLY": (
-        "원인: SQLite가 현재 계정 데이터베이스에 기록할 수 없다고 보고했습니다 (읽기 전용).\n"
-        "처리: 계정 데이터베이스와 해당 디렉터리의 쓰기 권한·읽기 전용 상태·보안 소프트웨어 차단 기록을 확인하세요."
+        "home.page.sync_guidance.snapshot_save_readonly",
+        "原因：SQLite 报告当前账号数据库无法写入（只读）。\n"
+        "处理：检查账号数据库及所在目录的写入权限、只读状态和安全软件拦截记录。",
     ),
     "SNAPSHOT_SAVE_PERMISSION": (
-        "원인: SQLite가 이번 데이터베이스 접근 작업을 거부했습니다.\n"
-        "처리: 계정 데이터 디렉터리 권한과 보안 소프트웨어 차단 기록을 확인하세요; 계속 실패하면 오류 코드를 제보해 주세요."
+        "home.page.sync_guidance.snapshot_save_permission",
+        "原因：SQLite 拒绝了本次数据库访问操作。\n"
+        "处理：检查账号数据目录权限与安全软件拦截记录；持续失败时反馈错误码。",
     ),
     "SNAPSHOT_SAVE_FULL": (
-        "원인: SQLite가 데이터베이스 또는 디스크가 가득 찼다고 보고했습니다. 데이터베이스 용량 한도에 도달했을 수도 있습니다.\n"
-        "처리: 계정 데이터 드라이브와 시스템 임시 디렉터리가 있는 드라이브의 남은 공간을 확인하세요; 공간이 충분하다면 오류 코드를 제보해 주세요."
+        "home.page.sync_guidance.snapshot_save_full",
+        "原因：SQLite 报告数据库或磁盘已满，也可能触及数据库容量限制。\n"
+        "处理：检查账号数据盘和系统临时目录所在盘的剩余空间；空间充足时反馈错误码。",
     ),
     "SNAPSHOT_SAVE_CORRUPT": (
-        "원인: SQLite가 데이터베이스 손상을 감지했거나, 파일이 유효한 SQLite 데이터베이스가 아닙니다.\n"
-        "처리: 동기화를 중지하고 프로그램을 종료해 원래 계정 데이터를 보존하세요; 백업한 뒤 점검하고 오류 코드를 제보해 주세요."
+        "home.page.sync_guidance.snapshot_save_corrupt",
+        "原因：SQLite 检测到数据库损坏，或文件不是有效的 SQLite 数据库。\n"
+        "处理：停止同步并退出程序，保留原账号数据；备份后再检查，并反馈错误码。",
     ),
     "SNAPSHOT_SAVE_IO": (
-        "원인: 계정 데이터를 저장할 때 하위 수준 읽기/쓰기 오류가 발생했습니다. 이 오류만으로 공간 부족이라고 판단할 수는 없습니다.\n"
-        "처리: 저장 장치와 보안 소프트웨어의 차단 기록을 확인하세요; 원래 계정 데이터를 보존하고 오류 코드를 제보해 주세요."
+        "home.page.sync_guidance.snapshot_save_io",
+        "原因：保存账号数据时发生底层读写错误，不能仅凭此错误判断为空间不足。\n"
+        "处理：检查存储设备和安全软件拦截记录；保留原账号数据并反馈错误码。",
     ),
     "SNAPSHOT_SAVE_OPEN": (
-        "원인: SQLite가 저장에 필요한 데이터베이스 또는 보조 파일을 열 수 없습니다.\n"
-        "처리: 계정 데이터 디렉터리가 쓰기 가능한지, 저장 장치가 온라인 상태인지 확인하세요; 계속 실패하면 오류 코드를 제보해 주세요."
+        "home.page.sync_guidance.snapshot_save_open",
+        "原因：SQLite 无法打开保存所需的数据库或辅助文件。\n"
+        "处理：检查账号数据目录是否可写、存储设备是否在线；持续失败时反馈错误码。",
     ),
     "SNAPSHOT_SAVE_SCHEMA": (
-        "원인: 데이터베이스 구조가 바뀌었거나, 저장에 필요한 테이블·필드가 프로그램과 일치하지 않습니다.\n"
-        "처리: 원래 계정 데이터를 보존하고, 데이터베이스 업그레이드를 점검할 수 있도록 프로그램 버전과 오류 코드를 제보해 주세요."
+        "home.page.sync_guidance.snapshot_save_schema",
+        "原因：数据库结构发生变化，或保存所需的表、字段与程序不匹配。\n"
+        "处理：保留原账号数据并反馈程序版本与错误码，以便检查数据库升级。",
     ),
     "SNAPSHOT_SAVE_CONSTRAINT": (
-        "원인: 쓰기 작업이 데이터베이스 제약 조건 충돌을 일으켰습니다. 예를 들어 외래 키·고유성·NOT NULL 또는 필드 규칙입니다.\n"
-        "처리: 원래 계정 데이터를 보존하고 오류 코드를 제보해 주세요; 데이터베이스를 반복해서 덮어쓰지 마세요."
+        "home.page.sync_guidance.snapshot_save_constraint",
+        "原因：写入触发数据库约束冲突，例如外键、唯一性、非空或字段规则。\n"
+        "处理：保留原账号数据并反馈错误码；不要反复覆盖数据库。",
     ),
     "SNAPSHOT_SAVE_TRANSACTION": (
-        "원인: 계정 데이터베이스의 트랜잭션 상태가 비정상입니다.\n"
-        "처리: 프로그램을 종료했다가 다시 연 후 재시도하세요; 계속 실패하면 오류 코드와 계정 로그를 제보해 주세요."
+        "home.page.sync_guidance.snapshot_save_transaction",
+        "原因：账号数据库的事务状态异常。\n"
+        "处理：退出并重新打开程序后重试；持续失败时反馈错误码和账号日志。",
     ),
 }
 
-_WORKBENCH_VERSION = ".".join(APP_VERSION.split(".")[:2])
+_WORKBENCH_VERSION = ".".join(APP_VERSION.split(".")[:3])
 
 
-def inventory_sync_error_guidance(error_code: str | None, error: str | None, *, capture_source: str) -> str:
-    """Translate sync failures into concrete user actions while retaining diagnostics."""
+def inventory_sync_error_guidance(
+    error_code: str | None,
+    error: str | None,
+    *,
+    capture_source: str,
+    text_catalog=None,
+) -> str:
+    """按错误码和同步来源给出下一步；未分类错误不伪装成功。"""
     code = str(error_code or "").strip()
     if code == "GAME_PROCESS_NOT_FOUND":
         if capture_source == "native":
-            return (
-                "원인: 실행 중인 게임 프로세스를 감지하지 못했습니다.\n"
-                "처리: 컴포넌트를 배포하거나 업데이트해야 하면 게임을 완전히 종료한 상태에서 배포를 마친 뒤 게임을 시작하세요;"
-                "컴포넌트 배포가 끝난 후에는 로그인하여 게임 장면에 진입하고, 동기화가 완료될 때까지 기다려 주세요."
+            return localized_text(
+                text_catalog,
+                "home.page.sync_guidance.game_process_not_found.native",
+                "原因：未检测到正在运行的游戏进程。\n"
+                "处理：如需部署或更新组件，请完全退出游戏并完成部署，再启动游戏；"
+                "组件已部署后，请登录并进入游戏场景，等待同步完成。",
             )
         if capture_source == "packet":
-            return "원인: 실행 중인 게임 프로세스를 감지하지 못했습니다.\n해결: 먼저 게임을 시작해 로그인 화면에 머무르고, 패킷 캡처 리스너가 준비된 후 로그인하세요."
+            return localized_text(
+                text_catalog,
+                "home.page.sync_guidance.game_process_not_found.packet",
+                "原因：未检测到正在运行的游戏进程。\n处理：先启动游戏并停留在登录页，待抓包监听就绪后再登录。",
+            )
     if code == "INVENTORY_NOT_READY":
         if capture_source == "native":
-            return (
-                "원인: 아직 완전한 가방 데이터를 읽지 못했습니다.\n"
-                "처리: 로그인해 게임 씬에 진입한 뒤 전체 데이터 동기화를 기다리세요; 이미 진입했다면 잠시 기다리고, 오랫동안 복구되지 않으면 검사 상세 정보를 확인하거나 동기화를 다시 시작하세요."
+            return localized_text(
+                text_catalog,
+                "home.page.sync_guidance.inventory_not_ready.native",
+                "原因：尚未读取到完整背包数据。\n"
+                "处理：请登录并进入游戏场景，等待完整数据同步；已进入时请稍候，长时间未恢复请查看检测详情或重启同步。",
             )
         if capture_source == "packet":
-            return "원인: 아직 완전한 가방 데이터를 캡처하지 못했습니다.\n해결: 로그인 화면으로 돌아가 패킷 캡처 리스너가 준비된 후 다시 로그인하고, 가방 수량이 안정될 때까지 기다리세요."
-    if code in _SYNC_ERROR_GUIDANCE:
-        return _SYNC_ERROR_GUIDANCE[code]
+            return localized_text(
+                text_catalog,
+                "home.page.sync_guidance.inventory_not_ready.packet",
+                "原因：尚未捕获到完整背包数据。\n处理：请返回登录页，待抓包监听就绪后重新登录，并等待背包数量稳定。",
+            )
+    guidance = _SYNC_ERROR_GUIDANCE.get(code)
+    if guidance is not None:
+        key, fallback = guidance
+        return localized_text(text_catalog, key, fallback)
     detail = str(error or "").lower()
     if "permission denied" in detail or "access is denied" in detail:
-        return "원인: 프로그램에 구성 요소를 시작하거나 계정 데이터를 기록할 권한이 없습니다.\n처리: 프로그램과 계정 데이터 디렉터리 권한을 확인하고 관리자 권한으로 실행해 보세요."
+        return localized_text(
+            text_catalog,
+            "home.page.sync_guidance.permission_denied",
+            "原因：程序没有权限启动组件或写入账号数据。\n处理：检查程序和账号数据目录权限，并尝试以管理员身份运行。",
+        )
     if "database is locked" in detail:
-        return (
-            "원인: 현재 계정 데이터베이스를 다른 프로그램 또는 이 프로그램의 잔여 프로세스가 사용 중입니다.\n"
-            "처리: 다른 NTE Drive Calc 창을 닫고 프로그램을 재시작한 뒤 다시 동기화하세요."
+        return localized_text(
+            text_catalog,
+            "home.page.sync_guidance.database_locked",
+            "原因：当前账号数据库正被另一个程序或本程序的残留进程占用。\n"
+            "处理：关闭其他 NTE Drive Calc 窗口，重启本程序后再同步。",
         )
     if "no space" in detail or "disk full" in detail:
-        return "원인: 디스크 공간이 부족합니다.\n처리: 프로그램 또는 계정 데이터가 있는 드라이브를 정리한 뒤 다시 동기화하세요."
-    return (
-        "원인: 가방 동기화 구성 요소에서 분류되지 않은 오류가 발생했습니다.\n"
-        "처리: 먼저 동기화를 중지했다가 다시 시작하세요; 그래도 실패하면 검사 상세 정보와 계정 로그를 확인하고 오류 코드를 제보해 주세요."
+        return localized_text(
+            text_catalog,
+            "home.page.sync_guidance.disk_full",
+            "原因：磁盘空间不足。\n处理：清理程序所在盘或账号数据所在盘后重新同步。",
+        )
+    return localized_text(
+        text_catalog,
+        "home.page.sync_guidance.unclassified",
+        "原因：背包同步组件发生未分类错误。\n"
+        "处理：先停止并重新启动同步；仍失败时查看检测详情和账号日志，并反馈错误码。",
     )
 
 
@@ -159,49 +221,57 @@ def _section(title: str, description: str = "") -> tuple[QFrame, QVBoxLayout]:
     layout = QVBoxLayout(card)
     layout.setContentsMargins(20, 16, 20, 16)
     layout.setSpacing(10)
-    title_label = QLabel(title)
+    title_label = plain_label(title)
     title_label.setObjectName("cardTitle")
     layout.addWidget(title_label)
     if description:
-        subtitle = QLabel(description)
+        subtitle = plain_label(description)
         subtitle.setWordWrap(True)
         subtitle.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
         layout.addWidget(subtitle)
     return card, layout
 
 
-def _home_sync_help_text(mode: str) -> str:
-    """Keep the next action clear for the current synchronization source."""
+def _home_sync_help_text(mode: str, *, text_catalog=None) -> str:
+    """帮助只解释当前已确认模式的准备顺序，不开启自动同步。"""
 
     if mode == "offline":
-        return (
-            "현재 오프라인 모드입니다. 저장된 데이터만 사용합니다.\n"
-            '동기화하려면: 먼저 "작업 모드 설정"에서 동기화 가능한 모드를 선택해 확인하고,'
-            "그런 다음 워크스페이스로 돌아가 「자동 동기화」를 켜세요."
+        return localized_text(
+            text_catalog,
+            "home.page.home_sync_help.offline",
+            "当前是离线模式，只使用已保存数据。\n"
+            "要同步：先到“工作模式设置”选择并确认可同步的模式，"
+            "再返回工作台开启“自动同步”。",
         )
     if mode in {"medium", "developer"}:
-        return (
-            "1. “자동 동기화”를 켜고 안내에 따라 구성 요소를 준비하세요; 배포가 필요하면 먼저 게임을 종료하세요 (Loader는 런처도 종료해야 함).\n"
-            "2. 로그인해 게임 장면에 진입하고 가방과 캐릭터 데이터가 저장될 때까지 기다리세요.\n"
-            "3. 데이터가 갱신되지 않나요? “동기화 재시작”을 클릭하세요; 문제가 계속되면 “검사 상세”를 확인하세요."
+        return localized_text(
+            text_catalog,
+            "home.page.home_sync_help.native",
+            "1. 开启“自动同步”，按提示准备组件；若需部署，先退出游戏（Loader 还需退出启动器）。\n"
+            "2. 登录并进入游戏场景，等待背包和角色数据保存。\n"
+            "3. 数据未更新？点“重启同步”；仍有问题时看“检测详情”。",
         )
-    return (
-        "1. “자동 동기화”를 켜고 안내에 따라 패킷 캡처 환경을 확인하세요.\n"
-        "2. 게임을 시작하고 패킷 캡처 감시가 준비된 뒤 로그인하세요; 전체 가방은 자동으로 저장됩니다.\n"
-        "3. 데이터가 갱신되지 않나요? “동기화 재시작”을 클릭하고 안내에 따라 다시 로그인하세요; 문제가 계속되면 “검사 상세”를 확인하세요."
+    return localized_text(
+        text_catalog,
+        "home.page.home_sync_help.packet",
+        "1. 开启“自动同步”，按提示确认抓包环境。\n"
+        "2. 启动游戏，等待抓包监听就绪后再登录；完整背包会自动保存。\n"
+        "3. 数据未更新？点“重启同步”，按提示重新登录；仍有问题时看“检测详情”。",
     )
 
 
 def _show_home_sync_help(window) -> None:
+    text_catalog = getattr(window, 'text_catalog', None)
+    _ui_text = resolve_text_catalog(text_catalog).render
     mode = getattr(window.work_mode_service.settings.mode, "value", "offline")
     dialog = QDialog(window)
     dialog.setObjectName("homeSyncHelpDialog")
-    dialog.setWindowTitle("자동 동기화 · 사용 방법")
+    dialog.setWindowTitle(_ui_text('home.page.show_home_sync_help.dialog.title'))
     dialog.setWindowModality(Qt.WindowModal)
     layout = QVBoxLayout(dialog)
     layout.setContentsMargins(20, 20, 20, 16)
     layout.setSpacing(18)
-    instructions = QLabel(_home_sync_help_text(str(mode)), dialog)
+    instructions = plain_label(_home_sync_help_text(str(mode), text_catalog=text_catalog), dialog)
     instructions.setObjectName("homeSyncHelpInstructions")
     instructions.setWordWrap(True)
     instructions.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
@@ -214,15 +284,15 @@ def _show_home_sync_help(window) -> None:
         selected["target"] = target
         dialog.accept()
 
-    mode_button = QPushButton("작업 모드 설정", dialog)
+    mode_button = QPushButton(_ui_text('home.page.show_home_sync_help.mode_button'), dialog)
     mode_button.setObjectName("homeSyncHelpModeSettings")
     mode_button.clicked.connect(lambda: choose("mode"))
     actions.addWidget(mode_button)
-    environment_button = QPushButton("환경 설정", dialog)
+    environment_button = QPushButton(_ui_text('home.page.show_home_sync_help.environment_button'), dialog)
     environment_button.setObjectName("homeSyncHelpEnvironmentSettings")
     environment_button.clicked.connect(lambda: choose("game_path"))
     actions.addWidget(environment_button)
-    close_button = QPushButton("닫기", dialog)
+    close_button = QPushButton(_ui_text('home.page.show_home_sync_help.close_button'), dialog)
     close_button.setDefault(True)
     close_button.setFocus()
     close_button.clicked.connect(dialog.reject)
@@ -234,6 +304,8 @@ def _show_home_sync_help(window) -> None:
 
 
 def build_home_page(window) -> QScrollArea:
+    text_catalog = getattr(window, 'text_catalog', None)
+    _ui_text = resolve_text_catalog(text_catalog).render
     page = QWidget()
     page.setObjectName("homePage")
     scroll = QScrollArea()
@@ -250,20 +322,20 @@ def build_home_page(window) -> QScrollArea:
     hero_layout = QHBoxLayout(hero)
     hero_layout.setContentsMargins(22, 18, 22, 18)
     title_column = QVBoxLayout()
-    title = QLabel(f"NTE Drive Calc {_WORKBENCH_VERSION} 작업 공간")
+    title = plain_label(_ui_text('home.page.build_home_page.title.state', WORKBENCH_VERSION=f'{_WORKBENCH_VERSION}'))
     title.setStyleSheet(themed_style("color:#f0f6fc;font-size:21px;font-weight:700"))
-    window.home_account_label = QLabel("계정 데이터를 읽는 중…")
+    window.home_account_label = plain_label(_ui_text('home.page.build_home_page.home_account_label'))
     window.home_account_label.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
     title_column.addWidget(title)
     title_column.addWidget(window.home_account_label)
     hero_layout.addLayout(title_column)
     hero_layout.addStretch()
-    # 工作台头像取已核验角色目录中的黑羽 256px 图片，不替换战报数据集。
+    # 工作台头像按正式角色 ID 读取当前图鉴的曳尔沐图片。
     hero_icon_path = GameUiAssetCatalog(
         window.app_context.paths.cultivation_asset_root
-    ).character_icon(1042)
+    ).character_icon(1090)
     if hero_icon_path is not None:
-        hero_icon = QLabel()
+        hero_icon = plain_label()
         hero_icon.setObjectName("homeHeroAvatar")
         hero_icon.setFixedSize(72, 72)
         hero_icon.setPixmap(asset_pixmap(
@@ -271,9 +343,9 @@ def build_home_page(window) -> QScrollArea:
         ))
         hero_icon.setStyleSheet("background:transparent")
         hero_layout.addWidget(hero_icon)
-    window.home_sync_badge = QLabel("시작 전")
+    window.home_sync_badge = plain_label(_ui_text('home.page.build_home_page.home_sync_badge'))
     window.home_sync_badge.setAlignment(Qt.AlignCenter)
-    set_status_badge(window.home_sync_badge, "시작 전", "neutral")
+    set_status_badge(window.home_sync_badge, resolve_text_catalog(getattr(window, 'text_catalog', None)).render('home.page.build_home_page.home_sync_badge'), "neutral")
     hero_layout.addWidget(window.home_sync_badge)
     root.addWidget(hero)
 
@@ -284,10 +356,10 @@ def build_home_page(window) -> QScrollArea:
     ))
     upgrade_row = QHBoxLayout(window.home_upgrade_banner)
     upgrade_row.setContentsMargins(16, 12, 16, 12)
-    window.home_upgrade_summary = QLabel("구버전 컴포넌트 업그레이드: 안내에 따라 진행하세요.", window.home_upgrade_banner)
+    window.home_upgrade_summary = plain_label(_ui_text('home.page.build_home_page.home_upgrade_summary'), window.home_upgrade_banner)
     window.home_upgrade_summary.setWordWrap(True)
     upgrade_row.addWidget(window.home_upgrade_summary, 1)
-    upgrade_button = QPushButton("계속 처리", window.home_upgrade_banner)
+    upgrade_button = QPushButton(_ui_text('home.page.build_home_page.upgrade_button'), window.home_upgrade_banner)
     upgrade_button.setObjectName("btnNew")
     upgrade_button.clicked.connect(window.work_mode_controller.show_upgrade_guide)
     upgrade_row.addWidget(upgrade_button)
@@ -298,44 +370,46 @@ def build_home_page(window) -> QScrollArea:
     metrics.setHorizontalSpacing(12)
     metrics.setVerticalSpacing(12)
     definitions = (
-        ("inventory", "안정 가방", "첫 동기화 대기 중"),
-        ("module", "드라이브", "현재 안정 가방"),
-        ("core", "카트리지", "현재 안정 가방"),
-        ("equipped", "장착됨", "현재 안정 스냅샷 기준"),
-        ("plans", "장비 세팅 방안", "현재 계정에 저장됨"),
-        ("characters", "캐릭터 카탈로그", "현재 계정은 아직 캐릭터를 동기화하지 않음"),
+        ("inventory", "稳定背包", "等待首次同步"),
+        ("module", "驱动", "当前稳定背包"),
+        ("core", "卡带", "当前稳定背包"),
+        ("equipped", "已装备", "按当前稳定快照"),
+        ("plans", "配装方案", "保存在当前账号"),
+        ("characters", "角色目录", "当前账号尚未同步角色"),
     )
     window.home_metric_labels = {}
     for index, (key, label, subtitle) in enumerate(definitions):
-        card, value_label, subtitle_label = metric_card(label, "—", subtitle)
+        card, value_label, subtitle_label = metric_card(
+            ui_enum_text(text_catalog, label), "—", ui_enum_text(text_catalog, subtitle)
+        )
         window.home_metric_labels[key] = (value_label, subtitle_label)
         metrics.addWidget(card, index // 3, index % 3)
     root.addLayout(metrics)
 
-    sync_card, sync_layout = _section("게임 데이터 동기화")
+    sync_card, sync_layout = _section(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.home.build_home_page.sync_card_sync_layout'))
     window.home_sync_title = sync_layout.itemAt(0).widget()
     # 保留兼容投影供控制器和诊断读取，常态页面只展示当前同步状态。
-    window.home_sync_source_label = QLabel("", sync_card)
+    window.home_sync_source_label = plain_label("", sync_card)
     window.home_sync_source_label.hide()
-    window.home_sync_detail = QLabel("가방 동기화가 아직 시작되지 않았습니다")
+    window.home_sync_detail = plain_label(_ui_text('home.page.build_home_page.home_sync_detail'))
     window.home_sync_detail.setWordWrap(True)
     sync_layout.addWidget(window.home_sync_detail)
-    window.home_character_sync_detail = QLabel("캐릭터 육성: 아직 저장된 게임 육성 데이터가 없습니다.")
+    window.home_character_sync_detail = plain_label(_ui_text('home.page.build_home_page.home_character_sync_detail'))
     window.home_character_sync_detail.setWordWrap(True)
     window.home_character_sync_detail.setProperty("savedSummary", window.home_character_sync_detail.text())
     sync_layout.addWidget(window.home_character_sync_detail)
     window.home_character_sync_detail.hide()
     sync_actions = QHBoxLayout()
-    window.home_auto_sync_toggle = QCheckBox("자동 동기화")
+    window.home_auto_sync_toggle = QCheckBox(_ui_text('home.page.build_home_page.home_auto_sync_toggle'))
     window.home_auto_sync_toggle.setChecked(window.work_mode_service.settings.auto_sync_enabled)
     window.home_auto_sync_toggle.toggled.connect(window.auto_sync_controller.set_enabled)
-    window.home_restart_sync_button = QPushButton("동기화 재시작")
+    window.home_restart_sync_button = QPushButton(_ui_text('home.page.build_home_page.home_restart_sync_button'))
     window.home_restart_sync_button.setObjectName("btnPrimary")
     window.home_restart_sync_button.clicked.connect(window.auto_sync_controller.open_restart)
-    check = QPushButton("검사 상세")
+    check = QPushButton(_ui_text('home.page.build_home_page.check'))
     check.setObjectName("btnNew")
     check.clicked.connect(lambda: window.work_mode_controller.check(show=True))
-    window.home_sync_help_button = QPushButton("사용 방법")
+    window.home_sync_help_button = QPushButton(_ui_text('home.page.build_home_page.home_sync_help_button'))
     window.home_sync_help_button.clicked.connect(lambda: _show_home_sync_help(window))
     sync_actions.addWidget(window.home_auto_sync_toggle)
     sync_actions.addWidget(window.home_restart_sync_button)
@@ -343,16 +417,16 @@ def build_home_page(window) -> QScrollArea:
     sync_actions.addWidget(window.home_sync_help_button)
     sync_actions.addStretch()
     sync_layout.addLayout(sync_actions)
-    window.home_sync_action_hint = QLabel("")
+    window.home_sync_action_hint = plain_label("")
     window.home_sync_action_hint.setWordWrap(True)
     sync_layout.addWidget(window.home_sync_action_hint)
     # 保留兼容投影供控制器与测试读取，页面由“稳定背包”指标卡统一展示保存时间。
-    window.home_last_sync_label = QLabel("아직 저장된 가방이 없습니다", sync_card)
+    window.home_last_sync_label = plain_label(_ui_text('home.page.build_home_page.home_last_sync_label'), sync_card)
     window.home_last_sync_label.hide()
     root.addWidget(sync_card)
 
-    guides_card, guides_layout = _section("기능 설명")
-    add_feature_guides(guides_layout, window, window._go)
+    guides_card, guides_layout = _section(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.home.build_home_page.guides_card_guides_layout'))
+    add_feature_guides(guides_layout, window, window._go, text_catalog=getattr(window, 'text_catalog', None))
     root.addWidget(guides_card)
 
     root.addStretch()
@@ -370,9 +444,11 @@ def _local_snapshot_time(value: str) -> str:
 
 
 def refresh_home_page(window, dashboard: dict[str, Any]) -> None:
+    text_catalog = getattr(window, 'text_catalog', None)
+    _ui_text = resolve_text_catalog(text_catalog).render
     account = dashboard["account"]
     inventory = dashboard.get("inventory")
-    window.home_account_label.setText(f"현재 계정: {account['account_name']} · 가방, 캐릭터 육성, 장비 구성 방안은 독립적으로 저장됩니다")
+    window.home_account_label.setText(_ui_text('home.page.refresh_home_page.home_account_label.state', value=f"{account['account_name']}"))
 
     values = {
         "inventory": int(inventory["stored_item_count"]) if inventory else 0,
@@ -387,29 +463,35 @@ def refresh_home_page(window, dashboard: dict[str, Any]) -> None:
 
     synced_count = int(dashboard["characters"]["synced_count"])
     window.home_metric_labels["characters"][1].setText(
-        f"현재 계정에 캐릭터 {synced_count}명 동기화됨" if synced_count else "현재 계정은 아직 캐릭터를 동기화하지 않음"
+        _ui_text('home.page.refresh_home_page.home_metric_labels__characters___1.state', synced_count=f'{synced_count}') if synced_count else _ui_text('home.page.refresh_home_page.home_metric_labels__characters___1.state_2')
     )
     profile_count = int(dashboard["characters"]["profile_count"])
-    role_detail = (f"캐릭터 육성: {profile_count}명 캐릭터의 확인된 육성 필드를 저장했습니다." if profile_count else
-                   "캐릭터 육성: 아직 저장된 게임 육성 데이터가 없습니다. 연결하면 자동으로 읽어옵니다.")
+    if profile_count:
+        role_detail = localized_text(
+            text_catalog,
+            "home.page.refresh_home_page.role_detail_saved",
+            "角色养成：已保存 {count} 个角色的已确认养成字段。",
+            count=profile_count,
+        )
+    else:
+        role_detail = ui_enum_text(text_catalog, "角色养成：尚无已保存的游戏养成数据，连接后自动读取。")
     window.home_character_sync_detail.setProperty("savedSummary", role_detail)
     window.home_character_sync_detail.setText(role_detail)
 
     inventory_subtitle = window.home_metric_labels["inventory"][1]
     if inventory:
         saved_time = _local_snapshot_time(inventory["captured_at_utc"])
-        inventory_subtitle.setText(f"스냅샷 #{inventory['snapshot_id']} · {saved_time}")
+        inventory_subtitle.setText(_ui_text('home.page.refresh_home_page.inventory_subtitle.state', value=f"{inventory['snapshot_id']}", saved_time=f'{saved_time}'))
     else:
-        inventory_subtitle.setText("첫 동기화 대기 중")
+        inventory_subtitle.setText(_ui_text('home.page.refresh_home_page.inventory_subtitle'))
     if inventory:
         window.home_last_sync_label.setText(
-            f"마지막 저장 (로컬 시간): {saved_time} · 드라이브 {inventory['module_count']}개"
-            f" · 콘솔 {inventory['core_count']}개"
+            _ui_text('home.page.refresh_home_page.home_last_sync_label.state', saved_time=f'{saved_time}', value=f"{inventory['module_count']}", value_2=f"{inventory['core_count']}")
         )
         window.home_last_sync_label.setToolTip(
-            "현재 가방 스냅샷의 저장 시간입니다. 동기화 내용에 변화가 없으면 기존 스냅샷을 그대로 사용하며 저장 시간은 갱신되지 않습니다; 이번 동기화 상태는 위쪽을 참조하세요."
+            plain_tooltip(_ui_text('home.page.refresh_home_page.home_last_sync_label.hint'))
         )
     else:
-        window.home_last_sync_label.setText("아직 저장된 가방이 없습니다")
+        window.home_last_sync_label.setText(_ui_text('home.page.refresh_home_page.home_last_sync_label'))
         window.home_last_sync_label.setToolTip("")
     window.auto_sync_controller.render()

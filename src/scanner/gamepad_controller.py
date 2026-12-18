@@ -3,11 +3,17 @@
 
 import gc
 import os
-import shutil
+from pathlib import Path
+
+from src.domain.localization.catalog import localized_text
+from src.integrations.vision.capture_files import (
+    capture_output_lease, create_capture_directory, freeze_capture_stage,
+    prepare_capture_publication, publish_capture_files,
+)
 import time
 from dataclasses import dataclass
 from typing import Literal
-from src.integrations.operation_guard import OperationGuard, bind_stop_guard, require_operation
+from src.integrations.runtime.operation_guard import OperationGuard, bind_stop_guard, require_operation
 
 import mss
 import mss.tools
@@ -17,7 +23,7 @@ from src.integrations.vision.mouse_scan_input import (
     PyAutoGuiMouseScanInput,
     inventory_top_reset_swipe_points,
 )
-from src.scanner.window_capture import (
+from src.integrations.vision.window_capture import (
     capture_foreground_window,
     game_content_rect,
     get_foreground_client_rect,
@@ -42,15 +48,15 @@ class GamepadVisionRule:
 
 
 ZERO_LEVEL_DETAIL_PAGE_RULES: tuple[GamepadVisionRule, ...] = (
-    GamepadVisionRule("강화 버튼 흰색 비율", (0.69, 0.88, 0.98, 0.985), "white", "gt", 0.16, 185),
-    GamepadVisionRule("빠른 추가 슬롯 회색 비율", (0.68, 0.70, 0.99, 0.88), "gray", "gt", 0.22),
-    GamepadVisionRule("빠른 추가 슬롯 비강조", (0.68, 0.70, 0.99, 0.88), "white", "lt", 0.25, 185),
-    GamepadVisionRule("상세 오른쪽 열이 가방 흰 배경이 아님", (0.68, 0.40, 0.97, 0.90), "white", "lt", 0.20, 185),
+    GamepadVisionRule("强化按钮白色占比", (0.69, 0.88, 0.98, 0.985), "white", "gt", 0.16, 185),
+    GamepadVisionRule("快捷添加槽灰色占比", (0.68, 0.70, 0.99, 0.88), "gray", "gt", 0.22),
+    GamepadVisionRule("快捷添加槽非高亮", (0.68, 0.70, 0.99, 0.88), "white", "lt", 0.25, 185),
+    GamepadVisionRule("详情右栏非背包白底", (0.68, 0.40, 0.97, 0.90), "white", "lt", 0.20, 185),
 )
 
 COMMON_DETAIL_PAGE_RULES: tuple[GamepadVisionRule, ...] = (
-    GamepadVisionRule("상세 속성 영역 회색 비율", (0.68, 0.20, 0.98, 0.55), "gray", "gt", 0.25),
-    GamepadVisionRule("상세 오른쪽 열이 가방 흰 배경이 아님", (0.68, 0.40, 0.97, 0.90), "white", "lt", 0.20, 185),
+    GamepadVisionRule("详情属性区灰色占比", (0.68, 0.20, 0.98, 0.55), "gray", "gt", 0.25),
+    GamepadVisionRule("详情右栏非背包白底", (0.68, 0.40, 0.97, 0.90), "white", "lt", 0.20, 185),
 )
 
 
@@ -63,9 +69,9 @@ class GamepadVisionProfile:
         COMMON_DETAIL_PAGE_RULES,
     )
     inventory_first_item_rules: tuple[GamepadVisionRule, ...] = (
-        GamepadVisionRule("첫 칸 분홍색 선택 테두리", (0.04, 0.135, 0.155, 0.34), "pink", "gt", 0.008),
-        GamepadVisionRule("오른쪽 속성 흰 배경", (0.68, 0.40, 0.97, 0.90), "white", "gt", 0.12, 165),
-        GamepadVisionRule("상단 내비게이션 회색 비율", (0.15, 0.025, 0.58, 0.105), "gray", "gt", 0.08),
+        GamepadVisionRule("第一格粉色选框", (0.04, 0.135, 0.155, 0.34), "pink", "gt", 0.008),
+        GamepadVisionRule("右侧属性白底", (0.68, 0.40, 0.97, 0.90), "white", "gt", 0.12, 165),
+        GamepadVisionRule("顶部导航灰色占比", (0.15, 0.025, 0.58, 0.105), "gray", "gt", 0.08),
     )
 
     @classmethod
@@ -147,12 +153,12 @@ class ViGEmDriverNotReadyError(RuntimeError):
 def _format_vigem_error(exc: Exception) -> str:
     raw = str(exc) or exc.__class__.__name__
     return (
-        "ViGEmBus 가상 게임패드 드라이버가 준비되지 않아 전체 스캔을 시작할 수 없습니다.\n\n"
-        "다음 순서로 처리하세요:\n"
-        "1. 먼저 PC를 재시작한 뒤 이 프로그램을 다시 여세요.\n"
-        "2. 그래도 오류가 나면 시작 메뉴의 NTE Drive Calc -> Install ViGEmBus Driver로 드라이버를 다시 설치/복구하세요.\n"
-        "3. 복구 후 PC를 다시 재시작하세요.\n\n"
-        f"원본 오류: {raw}"
+        "ViGEmBus 虚拟手柄驱动未就绪，无法启动全量扫描。\n\n"
+        "请按下面顺序处理：\n"
+        "1. 先重启电脑，再重新打开本程序。\n"
+        "2. 如果仍然报错，打开开始菜单里的 NTE Drive Calc -> Install ViGEmBus Driver 重新安装/修复驱动。\n"
+        "3. 修复后再次重启电脑。\n\n"
+        f"原始错误: {raw}"  # ui-text: internal
     )
 
 
@@ -171,7 +177,7 @@ class GamepadScanner:
         self.action_profile = DEFAULT_SCAN_PROFILE
         self._inventory_reset_input: PyAutoGuiMouseScanInput | None = None
 
-        logger.info("가상 Xbox 360 게임패드에 연결하는 중...")
+        logger.info("正在连接虚拟 Xbox 360 手柄...")
         try:
             import vgamepad as vg
 
@@ -183,7 +189,7 @@ class GamepadScanner:
                 raise ViGEmDriverNotReadyError(_format_vigem_error(exc)) from exc
             raise
         time.sleep(self.action_profile.virtual_gamepad_connect_settle_seconds)
-        logger.success("가상 게임패드 연결 완료")
+        logger.success("虚拟手柄连接完成")
 
     def close(self):
         if self._closed:
@@ -197,36 +203,22 @@ class GamepadScanner:
                 gamepad.reset()
                 gamepad.update()
             except Exception as exc:
-                logger.debug(f"가상 게임패드 초기화 실패, 해제를 계속합니다: {exc}")
+                logger.debug(f"虚拟手柄归零失败，继续释放: {exc}")
         finally:
             self.gamepad = None
             self._buttons = None
             del gamepad
             gc.collect()
-            logger.info("가상 Xbox 360 게임패드를 해제했습니다")
+            logger.info("虚拟 Xbox 360 手柄已释放")
 
     def emergency_stop(self):
         logger.error("\n" + "!" * 50)
-        logger.error("전역 중지 키 명령을 받아 긴급 중지했습니다")
+        logger.error("接收到全局停止键指令，已紧急停止")
         logger.error("!" * 50)
         self._stopped = True
 
-    def _clear_output_images(self):
-        image_exts = {".png", ".jpg", ".jpeg", ".bmp"}
-        removed = 0
-        for name in os.listdir(self.output_dir):
-            path = os.path.join(self.output_dir, name)
-            if os.path.isfile(path) and os.path.splitext(name)[1].lower() in image_exts:
-                os.remove(path)
-                removed += 1
-        if removed:
-            logger.info(f"전체 스캔 전에 이전 스크린샷 {removed}장을 정리했습니다.")
-
-    def _prepare_temp_output(self):
-        self.capture_dir = os.path.join(self.output_dir, "temp")
-        if os.path.exists(self.capture_dir):
-            shutil.rmtree(self.capture_dir, ignore_errors=True)
-        os.makedirs(self.capture_dir, exist_ok=True)
+    def _prepare_temp_output(self) -> None:
+        self.capture_dir = create_capture_directory(self.output_dir)
 
     def _drag_inventory_list_to_top(self) -> None:
         """Run the mouse list reset before the established gamepad scan path."""
@@ -247,18 +239,15 @@ class GamepadScanner:
         )
         input_driver.drag(start, end, hold_seconds=0.3, duration_seconds=0.6)
 
-    def _commit_temp_output(self):
-        self._clear_output_images()
-        moved = 0
-        for name in sorted(os.listdir(self.capture_dir)):
-            src = os.path.join(self.capture_dir, name)
-            dst = os.path.join(self.output_dir, name)
-            if os.path.isfile(src):
-                shutil.move(src, dst)
-                moved += 1
-        shutil.rmtree(self.capture_dir, ignore_errors=True)
-        self.capture_dir = self.output_dir
-        logger.success(f"전체 스캔 스크린샷을 루트 디렉터리에 기록했습니다. 총 {moved}장.")
+    def _commit_temp_output(self) -> None:
+        # 独立截图调用也使用精确发布；正式 Calc 流水线等待 DB 授权，不调用此入口。
+        with capture_output_lease(self.output_dir):
+            count = len(list(Path(self.capture_dir).glob("raw_drive_*.png")))
+            stage = freeze_capture_stage(self.output_dir, self.capture_dir, count)
+            result = publish_capture_files(prepare_capture_publication(stage))
+            if result.status != "published":
+                raise RuntimeError(result.message or "截图整理未完成，请核对本次暂存。")
+            self.capture_dir = self.output_dir
 
     def capture_panel(self, sct, counter):
         total_start = time.perf_counter()
@@ -278,7 +267,7 @@ class GamepadScanner:
             capture_ms=capture_ms,
             write_ms=write_ms,
         )
-        logger.info(f"[{counter:04d}] 캡처 성공")
+        logger.info(f"[{counter:04d}] 捕获成功")
         return filename
 
     def _profile(self) -> GamepadActionProfile:
@@ -329,19 +318,19 @@ class GamepadScanner:
         self._press_button(self._buttons.XUSB_GAMEPAD_START)
 
     def _press_lb(self):
-        logger.info("게임패드 키 전송: LB")
+        logger.info("发送手柄键: LB")
         self._press_button(self._buttons.XUSB_GAMEPAD_LEFT_SHOULDER)
 
     def _press_rb(self):
-        logger.info("게임패드 키 전송: RB")
+        logger.info("发送手柄键: RB")
         self._press_button(self._buttons.XUSB_GAMEPAD_RIGHT_SHOULDER)
 
     def _press_dpad_left(self):
-        logger.info("게임패드 키 전송: D패드 왼쪽")
+        logger.info("发送手柄键: 十字左")
         self._press_button(self._buttons.XUSB_GAMEPAD_DPAD_LEFT)
 
     def _press_dpad_right(self):
-        logger.info("게임패드 키 전송: D패드 오른쪽")
+        logger.info("发送手柄键: 十字右")
         self._press_button(self._buttons.XUSB_GAMEPAD_DPAD_RIGHT)
 
     def _toggle_action_menu(self):
@@ -385,7 +374,7 @@ class GamepadScanner:
     def _activate_and_focus_last_inventory_equipment(self) -> None:
         """Re-activate the gamepad and focus the final physical item in the last row."""
         profile = self._profile()
-        logger.info("상태 동기화 전에 왼쪽 스틱 아래를 두 번 보냅니다: 게임패드를 활성화하고 마지막 줄 마지막 항목으로 이동.")
+        logger.info("状态同步前发送两次左摇杆下推：激活手柄并定位到最后一行末件。")
         for _ in range(2):
             self.push_left_joystick(
                 0.0,
@@ -398,7 +387,7 @@ class GamepadScanner:
         """Return the final physical grid cell, independent of the S scan direction."""
         total = int(total_drives)
         if total < 1:
-            raise ValueError("전체 스캔 인벤토리 수량은 0보다 커야 합니다.")
+            raise ValueError("全量扫描库存数量必须大于 0。")
         return divmod(total - 1, self.cols)
 
     def _scan_positions(self, total_drives: int) -> list[tuple[int, int]]:
@@ -497,7 +486,7 @@ class GamepadScanner:
         reasons = []
         for index, rules in enumerate(self._profile().vision.detail_page_rule_groups, start=1):
             matched, reason = self._evaluate_vision_rules(image, rules)
-            group_reason = f"상세 규칙 그룹{index}: {reason}"
+            group_reason = localized_text(None, 'auto.scanner.gamepad_controller.looks_like_detail_page.fea03910b', '详情规则组{index}: {reason}', index=f'{index}', reason=f'{reason}')
             if matched:
                 return True, group_reason
             reasons.append(group_reason)
@@ -510,7 +499,7 @@ class GamepadScanner:
         profile = self._profile()
         deadline = time.monotonic() + timeout_seconds
         stable = 0
-        last_reason = "유효한 스크린샷을 얻지 못했습니다"
+        last_reason = "未获取到有效截图"
         with mss.MSS() as sct:
             while time.monotonic() < deadline and not self._stopped:
                 screenshot, _ = capture_foreground_window(sct)
@@ -521,39 +510,39 @@ class GamepadScanner:
                 if matched:
                     stable += 1
                     if stable >= profile.page_state_stable_frames:
-                        logger.info(f"페이지 인식 성공: {label} | {last_reason}")
+                        logger.info(f"页面识别成功: {label} | {last_reason}")
                         return True
                 else:
                     stable = 0
                 time.sleep(profile.page_state_poll_seconds)
-        logger.warning(f"페이지 인식 시간 초과: {label} | {last_reason}")
+        logger.warning(f"页面识别超时: {label} | {last_reason}")
         return False
 
     def _wait_for_detail_page(self) -> bool:
         return self._wait_for_page_state(
             self._looks_like_detail_page,
             self._profile().detail_page_wait_timeout_seconds,
-            "강화 상세 페이지",
+            "强化详情页",
         )
 
     def _wait_for_inventory_first_item(self) -> bool:
         return self._wait_for_page_state(
             self._looks_like_inventory_first_item,
             self._profile().inventory_page_wait_timeout_seconds,
-            "가방 첫 페이지 첫 칸",
+            "背包第一页第一格",
         )
 
     def _refresh_to_first_item(self):
-        logger.info("상세 페이지 복귀 위치 지정 전송: D -> Y -> 상세 페이지 대기 -> B -> 가방 첫 페이지 첫 칸 대기")
+        logger.info("发送详情页回跳定位: D -> Y -> 等待详情页 -> B -> 等待背包第一页第一格")
         self._apply_moves(["D"])
         time.sleep(self._profile().detail_refresh_move_settle_seconds)
         self._press_y()
         if not self._wait_for_detail_page():
-            raise RuntimeError("Y를 누른 뒤 강화 상세 페이지를 감지하지 못해 잘못된 조작을 막기 위해 스캔 후 관리를 중지했습니다.")
+            raise RuntimeError("按 Y 后未检测到强化详情页，已停止扫描后管理以避免误操作。")
         time.sleep(self._profile().page_state_detected_settle_seconds)
         self._press_b()
         if not self._wait_for_inventory_first_item():
-            raise RuntimeError("B로 돌아간 뒤 가방 첫 페이지 첫 칸을 감지하지 못해 잘못된 조작을 막기 위해 스캔 후 관리를 중지했습니다.")
+            raise RuntimeError("按 B 返回后未检测到背包第一页第一格，已停止扫描后管理以避免误操作。")
         time.sleep(self._profile().page_state_detected_settle_seconds)
 
     def _sync_selected_equipment_state(self, current_state: str, target_state: str) -> bool:
@@ -650,7 +639,7 @@ class GamepadScanner:
             return True
         return False
 
-    def sync_equipment_states(self, total_drives: int, state_changes: list[dict], action_mode: str = "default") -> int:
+    def sync_equipment_states(self, total_drives: int, state_changes: list[dict], action_mode: str = "default", *, check_current=None) -> int:
         profile = GamepadActionProfile.state_management("hmt" if action_mode == "hmt" else "cn")
         changes = sorted(
             (
@@ -672,6 +661,8 @@ class GamepadScanner:
             # Two down-stick inputs consistently focus the last physical item
             # of the last row. This origin differs from the S-path end on odd
             # rows, so it must not be derived from ``positions[-1]``.
+            if check_current is not None:
+                check_current()
             self._activate_and_focus_last_inventory_equipment()
             curr_row, curr_col = self._last_inventory_position(int(total_drives))
             applied = 0
@@ -695,20 +686,23 @@ class GamepadScanner:
                 return moves
 
             logger.warning(
-                f"장비 상태 {len(changes)}개를 역순으로 동기화할 준비가 되었습니다. 마지막 줄 마지막 항목에 위치했으니 게임 가방 화면을 그대로 두세요."
+                f"准备倒序同步 {len(changes)} 个装备状态，已定位到最后一行末件，请保持游戏背包界面不动。"
             )
             for change in changes:
                 if self._stopped:
-                    logger.warning(f"상태 동기화가 중지되었습니다. 이번에 대상 {applied}/{len(changes)}개를 처리했습니다.")
+                    logger.warning(f"状态同步已停止，本次已处理 {applied}/{len(changes)} 个目标。")
                     break
                 index = int(change["index"])
                 moves = moves_to(index)
                 self._move_between_equipment(moves)
                 self._settle_before_action_menu(bool(moves))
                 logger.info(
-                    f"상태 동기화 준비: raw_drive_{index:04d}"
+                    f"准备同步状态: raw_drive_{index:04d} "
                     f"{change.get('current_state')} -> {change.get('target_state')}"
                 )
+                if check_current is not None:
+                    check_current()
+                # 已开始的单件动作保持原确认与退场；新配置只撤销尚未开始的后续装备。
                 changed = self._sync_selected_equipment_state_with_profile(
                     change.get("current_state"),
                     change.get("target_state"),
@@ -717,7 +711,7 @@ class GamepadScanner:
                 if changed:
                     applied += 1
                     logger.info(
-                        f"상태 동기화 완료: raw_drive_{index:04d}"
+                        f"已同步状态: raw_drive_{index:04d} "
                         f"{change.get('current_state')} -> {change.get('target_state')}"
                     )
             return applied
@@ -728,25 +722,25 @@ class GamepadScanner:
         scan_start = time.perf_counter()
         profile = self._profile()
         logger.warning("\n" + "=" * 50)
-        logger.warning(f"가상 게임패드가 준비되었습니다. {profile.takeover_countdown_seconds:g}초 후 제어를 넘겨받으니 게임으로 돌아가세요")
-        logger.warning("지금 첫 줄 첫 번째 드라이브/카트리지가 선택되어 있는지 확인하세요")
+        logger.warning(f"虚拟手柄已就位，将在 {profile.takeover_countdown_seconds:g} 秒后接管控制，请切回游戏")
+        logger.warning("请确保此时已选中第一排第一个驱动/卡带")
         logger.warning("=" * 50)
         time.sleep(profile.takeover_countdown_seconds)
 
         if total_drives is None:
-            raise ValueError("전체 스캔은 먼저 인벤토리 수량을 입력해야 합니다.")
+            raise ValueError("全量扫描需要先填写库存数量。")
         total_drives = int(total_drives)
         if not 0 < total_drives <= self.MAX_INVENTORY_COUNT:
-            raise ValueError(f"인벤토리 수량은 1~{self.MAX_INVENTORY_COUNT} 사이여야 합니다.")
+            raise ValueError(f"库存数量必须在 1-{self.MAX_INVENTORY_COUNT} 之间。")  # ui-text: internal
 
         self._drag_inventory_list_to_top()
         if self._stopped:
             return 0
-        logger.info("\n====== 벽 충돌 깨우기 신호 전송 ======")
+        logger.info("\n====== 发送撞墙唤醒信号 ======")
         self.push_left_joystick(-1.0, 0.0)
         time.sleep(profile.wall_wake_settle_seconds)
 
-        logger.info(f"\n====== S자 순회 시작 (총 대상 {total_drives}개) ======")
+        logger.info(f"\n====== S 形遍历启动（总目标 {total_drives} 个）======")
         self._prepare_temp_output()
         path_commands = self._generate_path(total_drives)
         captured_count = 0
@@ -777,7 +771,7 @@ class GamepadScanner:
                 move_ms=move_ms_total,
                 status="aborted",
             )
-            logger.warning("전체 스캔이 완전히 끝나지 않아 임시 스크린샷으로 현재 루트 디렉터리를 대체하지 않았습니다.")
+            logger.warning("全量扫描未完整结束，临时截图未替换当前根目录。")
             return 0
 
         if commit_on_complete:
@@ -794,6 +788,6 @@ class GamepadScanner:
             status="ok",
         )
         logger.success("\n" + "=" * 40)
-        logger.success(f"스캔 완료, 장비 {total_drives}개를 처리했습니다.")
+        logger.success(f"扫描完成，共处理 {total_drives} 个装备。")
         logger.success("=" * 40)
         return captured_count

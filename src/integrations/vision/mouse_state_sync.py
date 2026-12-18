@@ -20,7 +20,7 @@ from src.integrations.vision.equipment_state_detection import (
     TRASH_BUTTON_CENTER,
     lock_to_discard_confirmation_visible,
 )
-from src.scanner.window_capture import game_content_rect
+from src.integrations.vision.window_capture import game_content_rect
 from src.utils.image_io import imread_unicode
 from src.utils.logger import logger
 
@@ -76,12 +76,14 @@ class MouseEquipmentStateSync:
         popup_detector: Callable[[Any], bool] = lock_to_discard_confirmation_visible,
         identity_verifier: Callable[[int, Any], bool] | None = None,
         sleep_fn: Callable[[float], None] = time.sleep,
+        check_current: Callable[[], None] | None = None,
     ) -> None:
         self.scanner = scanner
         self.state_detector = state_detector
         self.popup_detector = popup_detector
         self.identity_verifier = identity_verifier or self._reference_panel_matches
         self.sleep_fn = sleep_fn
+        self.check_current = check_current
 
     def sync(self, total_items: int, state_changes: list[dict[str, Any]]) -> MouseStateSyncResult:
         started = time.perf_counter()
@@ -108,9 +110,11 @@ class MouseEquipmentStateSync:
         try:
             initial_last_slot = pages[-1][-1]
             if self.scanner._wait_for_selected_panel(initial_last_slot, 0) is None:
-                raise RuntimeError("상태 관리 시작 시 게임이 스캔 종료 시점의 마지막 드라이브에 머물러 있지 않았습니다")
+                raise RuntimeError("状态管理启动时游戏未保持在扫描结束的最后一件驱动")
             for change in changes:
                 self._check_stopped()
+                if self.check_current is not None:
+                    self.check_current()
                 slot = by_index[int(change["index"])]
                 while current_page > slot.page:
                     frame = self._scroll_previous_page(frame, current_page)
@@ -141,18 +145,21 @@ class MouseEquipmentStateSync:
                     issues.append(issue)
                     continue
                 target = str(change["target_state"])
+                if self.check_current is not None:
+                    self.check_current()
+                # 单件状态动作已开始后完成原确认流程，再复核下一件，避免悬挂确认弹窗。
                 frame = self._apply_transition(frame, detected, target)
                 frame, verified = self._wait_for_state(frame, target)
                 if verified != target:
                     raise RuntimeError(
-                        f"{slot.index}번째 상태 전환 후 재검토 실패:"
-                        f"기대 {target}, 화면 {verified}"
+                        f"第 {slot.index} 件状态切换后复核失败："
+                        f"期望 {target}，画面为 {verified}"
                     )
                 applied += 1
                 transition = f"{detected}->{target}"
                 transitions[transition] = transitions.get(transition, 0) + 1
                 logger.info(
-                    f"[마우스 상태 관리] 상태 변경 재검토 완료 {detected} -> {target}"
+                    f"[鼠标状态管理] 已复核状态变更 {detected} -> {target}"
                 )
         except BaseException as exc:
             self._write_report(
@@ -207,7 +214,7 @@ class MouseEquipmentStateSync:
         )
         selected = self.scanner._wait_for_selected_panel(slot, 0)
         if selected is None:
-            raise RuntimeError(f"{slot.index}번째 상태 관리 위치 지정 후 상세 패널이 안정되지 않았습니다")
+            raise RuntimeError(f"第 {slot.index} 件状态管理定位后详情面板未稳定")
         return selected
 
     def _scroll_previous_page(self, frame: Any, current_page: int) -> Any:
@@ -234,12 +241,12 @@ class MouseEquipmentStateSync:
                 self.sleep_fn(self.LOCK_TO_DISCARD_POPUP_SECONDS)
                 frame = self.scanner._capture_frame()
                 if not self.popup_detector(frame.image):
-                    raise RuntimeError("잠금에서 폐기로 전환 후 확인 팝업을 감지하지 못했습니다")
+                    raise RuntimeError("锁定切换弃置后未检测到确认弹窗")
                 frame = self._click_ratio(frame, CONFIRM_BUTTON_CENTER)
                 self.sleep_fn(self.LOCK_TO_DISCARD_DISMISS_SECONDS)
                 frame = self.scanner._capture_frame()
                 if self.popup_detector(frame.image):
-                    raise RuntimeError("잠금에서 폐기로 전환 후 확인 팝업이 사라지지 않았습니다")
+                    raise RuntimeError("锁定切换弃置后确认弹窗未消失")
                 return frame
             else:
                 self.sleep_fn(self.ACTION_SETTLE_SECONDS)
@@ -307,7 +314,7 @@ class MouseEquipmentStateSync:
             )
             os.replace(temporary, target)
         except OSError as exc:
-            logger.warning(f"마우스 상태 동기화 진단 보고서 기록 실패: {type(exc).__name__}")
+            logger.warning(f"鼠标状态同步诊断报告写入失败: {type(exc).__name__}")
 
     def _click_ratio(self, frame: Any, ratio: tuple[float, float]) -> Any:
         left, top, width, height = game_content_rect(frame.rect.width, frame.rect.height)
@@ -320,4 +327,4 @@ class MouseEquipmentStateSync:
 
     def _check_stopped(self) -> None:
         if self.scanner._stopped:
-            raise RuntimeError("마우스 상태 동기화가 중지되었습니다")
+            raise RuntimeError("鼠标状态同步已停止")

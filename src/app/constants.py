@@ -15,16 +15,16 @@ BILIBILI_HOME_URL = "https://b23.tv/nXJGdh3"
 SUPPORT_US_URL = "https://afdian.com/a/hxwd94666"
 DISCORD_GROUP_URL = "https://discord.gg/P3ZvMN7Hwj"
 QQ_GROUP_NUMBER = "1029030672"
-GROUP_CHAT_DEVELOPER_HINT = "개발 그룹에 들어가려면 먼저 이 그룹에 가입한 뒤 그룹장에게 개인 메시지를 보내세요"
-GROUP_CHAT_DISCORD_HINT = "개발 소식을 받아보고, 여기서 소통할 수도 있습니다."
+GROUP_CHAT_DEVELOPER_HINT = "若想加入开发群，请先入本群私聊群主"
+GROUP_CHAT_DISCORD_HINT = "获取开发动态，也可在这里交流。"
 WORKSHOP_WEIGHT_CONFIGS_API = "https://yh.zzzmap.com/api/open/game-character/weight-configs"
 QUARK_NETDISK_URL = "https://pan.quark.cn/s/82f16b845aec"
 BAIDU_NETDISK_URL = "https://pan.baidu.com/s/1sPVqCpzmkQwKYCGstcZuIQ?pwd=ygke"
 XUNLEI_NETDISK_URL = "https://pan.xunlei.com/s/VP0W_ptzSZwkVamy2UvF_CliA1?pwd=2hb6#"
 NETDISK_DOWNLOAD_LINKS = (
-    ("Quark 클라우드", QUARK_NETDISK_URL),
-    ("Baidu 클라우드", BAIDU_NETDISK_URL),
-    ("Xunlei 클라우드", XUNLEI_NETDISK_URL),
+    ("夸克网盘", QUARK_NETDISK_URL),
+    ("百度网盘", BAIDU_NETDISK_URL),
+    ("迅雷网盘", XUNLEI_NETDISK_URL),
 )
 
 CORE_CONFIG_FILES = ("stats.json",)
@@ -34,19 +34,19 @@ ACCOUNT_USER_FILES = (
 )
 
 SCAN_HELP = {
-    "4": "· 기존 인벤토리 사용\n· 스캔·분석 없음\n· 바로 재계산할 때 적합",
-    "3": "· 기존 스크린샷 분석\n· 인벤토리 기록 생성\n· 스캔 후 아직 분석하지 않았을 때 적합",
-    "2": "· 새 장비만 등록\n· 기존 인벤토리에 추가\n· 일상적인 갱신에 적합",
-    "1": "· 가방 전체를 다시 스캔\n· 인벤토리 기록 재생성\n· 첫 사용 또는 완전 재스캔에 적합",
+    "4": "· 使用现有库存\n· 不扫描、不解析\n· 适合直接重新计算",
+    "3": "· 解析已有截图\n· 生成库存记录\n· 适合扫描后尚未解析",
+    "2": "· 只录入新装备\n· 追加到现有库存\n· 适合日常更新",
+    "1": "· 重新扫描整个背包\n· 重新生成库存记录\n· 适合首次使用或彻底重扫",
 }
 
 DRONE_HELP = {
-    "2": "· 장비를 직접 클릭 선택\n· F9 스크린샷, F10 완료\n· 더 빠르고 안정적\n· 평소 권장",
-    "1": "· 자동으로 페이지를 넘기며 NEW 장비 탐색\n· 스크린샷 자동 완료\n· 시작 전 가방 첫 페이지에 머물러 주세요",
+    "2": "· 手动点选装备\n· F9 截图，F10 完成\n· 更快、更稳定\n· 日常推荐",
+    "1": "· 自动翻页并寻找 NEW 装备\n· 自动完成截图\n· 开始前停在背包首页",
 }
 
 OFFLINE_HELP = {
-    "full": "· 전체 스캔 스크린샷 읽기\n· 인벤토리 재생성\n· 전체 스캔 분석이 중단됐을 때 적합",
-    "incremental": "· 증분 스캔 스크린샷 읽기\n· 기존 인벤토리에 추가\n· 증분 분석이 중단됐을 때 적합",
-    "all": "· 폴더의 모든 스크린샷 읽기\n· 오래된 스크린샷이 중복 등록될 수 있음\n· 인벤토리가 이상하면 전체 스캔을 다시 실행하세요",
+    "full": "· 读取全量扫描截图\n· 重新生成库存\n· 适合全量扫描解析中断",
+    "incremental": "· 读取增量扫描截图\n· 追加到现有库存\n· 适合增量解析中断",
+    "all": "· 读取文件夹中的全部截图\n· 可能重复录入旧截图\n· 库存异常时请重新全量扫描",
 }

@@ -1,10 +1,11 @@
 # 调用组合根显式注入的用户入口说明与环境问题回调。
+from src.ui.common.text_catalog import TextActionButton, plain_label, resolve_text_catalog
 from typing import Any
 import winsound
 
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QShowEvent
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from src.app.window_geometry import fit_dialog_to_available_screen
 
@@ -14,12 +15,14 @@ class OperationRecommendationDialog(QDialog):
 
     def __init__(
         self, parent: QWidget | None, *, title: str, message: str, action_text: str,
+        text_catalog=None,
     ) -> None:
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self._warning_sound_played = False
         self.setWindowTitle(title)
         layout = QVBoxLayout(self)
-        self.message = QLabel(message, self)
+        self.message = plain_label(message, self)
         self.message.setWordWrap(True)
         layout.addWidget(self.message)
         self.buttons = QHBoxLayout()
@@ -27,7 +30,7 @@ class OperationRecommendationDialog(QDialog):
         self.continue_button = QPushButton(action_text, self)
         self.continue_button.setAutoDefault(False)
         self.continue_button.clicked.connect(self.accept)
-        self.cancel_button = QPushButton("취소", self)
+        self.cancel_button = TextActionButton(resolve_text_catalog(text_catalog).render('common.cancel'), self)
         self.cancel_button.clicked.connect(self.reject)
         self.cancel_button.setDefault(True)
         self.cancel_button.setFocus()
@@ -48,9 +51,11 @@ class OperationRecommendationDialog(QDialog):
 
 def confirm_operation_recommendation(
     parent: QWidget | None, *, title: str, message: str, action_text: str,
+    text_catalog=None,
 ) -> bool:
     return OperationRecommendationDialog(
         parent, title=title, message=message, action_text=action_text,
+        text_catalog=text_catalog,
     ).exec() == QDialog.Accepted
 
 
@@ -69,6 +74,6 @@ def show_sync_required(owner: Any, label: str) -> None:
     """将需要已开启同步的操作统一引导到工作台，不自动重试原操作。"""
     show_input_unavailable(
         owner, label,
-        "동기화 연결이 켜져 있지 않습니다.\n작업 공간에서 “자동 동기화”를 켜고 게임 장면에 진입한 뒤 동기화가 준비될 때까지 기다리세요.",
+        "同步连接未开启。\n请到工作台开启“自动同步”，进入游戏场景并等待同步就绪。",
         target="home",
     )

@@ -1,10 +1,12 @@
 # 构建独立觉醒等级、普通效果选择与共鸣显示控件。
 from __future__ import annotations
 
+from src.domain.localization.catalog import localized_text
+from src.ui.common.text_catalog import plain_label, plain_tooltip, resolve_text_catalog
 import re
 from PySide6.QtWidgets import QCheckBox, QGroupBox, QLabel, QVBoxLayout
-from src.services.official_role_awakening_service import render_awaken_effect_description
-from src.ui.widgets import NoWheelSpinBox
+from src.services.official_role.panel.awakening import render_awaken_effect_description
+from src.ui.common.widgets import NoWheelSpinBox
 from .role_calculation import _mark_dirty, _refresh_role_calculations
 
 
@@ -23,7 +25,7 @@ def _build_awakening_group(
     detail: dict,
     editor: dict,
 ) -> QGroupBox:
-    group = QGroupBox("캐릭터 각성")
+    group = QGroupBox(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_awakening_group.group'))
     group.setObjectName("officialRoleAwakeningGroup")
     layout = QVBoxLayout(group)
     layout.setSpacing(8)
@@ -34,14 +36,14 @@ def _build_awakening_group(
     awakening_level = NoWheelSpinBox()
     awakening_level.setObjectName("officialRoleAwakeningLevel")
     awakening_level.setRange(0, 6)
-    awakening_level.setPrefix("각성 레벨:")
+    awakening_level.setPrefix(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_awakening_group.awakening_level'))
     awakening_level.setToolTip(
-        "해금된 각성 슬롯 수입니다. 비워 둘 수 있습니다; 3각성과 6각성 공명은 이 레벨 기준으로 활성화됩니다. 휠은 페이지 스크롤에만 사용됩니다."
+        plain_tooltip(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_awakening_group.awakening_level_2'))
     )
     awakening_level.setValue(int(detail["profile"].get("awakening_level") or 0))
     layout.addWidget(awakening_level)
-    explanation = QLabel(
-        "레벨 = 해금된 슬롯; 아래 체크 = 실제 활성화된 일반 효과. 빈 슬롯은 남겨 둘 수 있으며, 3/6각성 공명은 레벨에 따라 활성화됩니다."
+    explanation = plain_label(
+        resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_awakening_group.explanation')
     )
     explanation.setWordWrap(True)
     explanation.setStyleSheet("color:#8b949e;")
@@ -61,11 +63,11 @@ def _build_awakening_group(
     ]
     for index, effect in enumerate(normal_effects, start=1):
         effect_id = str(effect.get("effect_id") or "")
-        title = str(effect.get("title_zh") or f"각성 {index}")
+        title = str(effect.get("title_zh") or localized_text(getattr(window, 'text_catalog', None), 'auto.features.official_role.role_awakening.build_awakening_group.f8de2dc3e', '觉醒 {index}', index=f'{index}'))
         check = QCheckBox(f"{index}. {title}")
         check.setChecked(effect_id in selected_ids)
         layout.addWidget(check)
-        description = QLabel(_plain_effect_text(effect.get("description_zh")) or "효과 설명 없음")
+        description = plain_label(_plain_effect_text(effect.get("description_zh")) or resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_awakening_group.description'))
         description.setWordWrap(True)
         description.setContentsMargins(24, 0, 8, 2)
         description.setStyleSheet("color:#8b949e;")
@@ -75,15 +77,15 @@ def _build_awakening_group(
 
     resonance_labels: list[tuple[dict, int, QLabel]] = []
     if resonance_effects:
-        resonance_title = QLabel("각성 공명")
+        resonance_title = plain_label(resolve_text_catalog(getattr(window, 'text_catalog', None)).render('ui.official_role.build_awakening_group.resonance_title'))
         resonance_title.setStyleSheet("font-weight:bold;color:#58a6ff;margin-top:4px;")
         layout.addWidget(resonance_title)
     for effect in resonance_effects:
         threshold = _resonance_threshold(effect)
         if threshold is None:
             continue
-        title = str(effect.get("title_zh") or f"{threshold}각성 효과")
-        label = QLabel()
+        title = str(effect.get("title_zh") or localized_text(getattr(window, 'text_catalog', None), 'auto.features.official_role.role_awakening.build_awakening_group.f07009404', '{threshold} 觉效果', threshold=f'{threshold}'))
+        label = plain_label()
         label.setWordWrap(True)
         label.setContentsMargins(8, 0, 8, 0)
         label.setProperty("resonance_title", title)
@@ -115,7 +117,7 @@ def _build_awakening_group(
             current_profile(),
             detail.get("awakenings") or (),
         )
-        return _plain_effect_text(rendered) or "효과 설명 없음"
+        return _plain_effect_text(rendered) or "暂无效果说明"
 
     def refresh_descriptions() -> None:
         for effect, label in description_labels:
@@ -125,7 +127,7 @@ def _build_awakening_group(
         level = awakening_level.value()
         for effect, threshold, label in resonance_labels:
             active = level >= threshold
-            state = "활성화됨" if active else f"미활성화({threshold}각 필요)"
+            state = "已激活" if active else localized_text(getattr(window, 'text_catalog', None), 'auto.features.official_role.role_awakening.refresh_resonance.f9eb2cdc6', '未激活（需要 {threshold} 觉）', threshold=f'{threshold}')
             label.setText(
                 f"{state}｜{label.property('resonance_title')}\n"
                 f"{rendered_description(effect)}"

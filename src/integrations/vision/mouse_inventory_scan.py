@@ -9,14 +9,18 @@ geometry without sending real input.
 
 from __future__ import annotations
 
+from src.integrations.vision.capture_files import (
+    capture_output_lease, create_capture_directory, freeze_capture_stage,
+    prepare_capture_publication, publish_capture_files,
+)
+
 import math
 import os
-import shutil
 import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable
-from src.integrations.operation_guard import bind_stop_guard
+from src.integrations.runtime.operation_guard import bind_stop_guard
 
 import cv2
 import numpy as np
@@ -38,7 +42,7 @@ from src.integrations.vision.mouse_scan_capture import (
 )
 from src.integrations.vision.mouse_scan_telemetry import MouseScanPageMetric, MouseScanTelemetry
 from src.integrations.vision.mouse_state_sync import MouseStateSyncResult
-from src.scanner.window_capture import WindowRect, game_content_rect
+from src.integrations.vision.window_capture import WindowRect, game_content_rect
 from src.utils.logger import logger
 from src.utils.perf import log_perf
 
@@ -187,7 +191,7 @@ class MouseInventoryLayout:
             item_row, column = divmod(index - 1, self.columns)
             row = item_row - first_visible_row
             if not 0 <= row < self.visible_rows:
-                raise ValueError("마지막 페이지 계획이 보이는 인벤토리 격자를 벗어났습니다")
+                raise ValueError("末页计划超出可见库存网格")
             slots.append(
                 MouseScanSlot(index=index, page=page, row=row, column=column)
             )
@@ -313,7 +317,7 @@ class MouseInventoryScanner:
             randomization = MouseInputRandomization.compatibility_low_load()
             disable_pyautogui_pause = False
         else:
-            raise ValueError(f"지원하지 않는 마우스 스캔 입력 profile: {input_speed_profile}")
+            raise ValueError(f"不支持的鼠标扫描输入 profile：{input_speed_profile}")
         self._stopped = False
         self._input = input_driver or PyAutoGuiMouseScanInput(
             randomization=randomization,
@@ -333,7 +337,7 @@ class MouseInventoryScanner:
         try:
             self._input.release_left()
         finally:
-            logger.warning("마우스 전체 비전 스캔이 중지 명령을 받았습니다")
+            logger.warning("鼠标全量视觉扫描已收到停止指令")
 
     def close(self) -> None:
         if self._closed:
@@ -344,29 +348,18 @@ class MouseInventoryScanner:
         finally:
             self._frame_provider.close()
 
-    def _clear_output_images(self) -> None:
-        image_exts = {".png", ".jpg", ".jpeg", ".bmp"}
-        for path in Path(self.output_dir).iterdir():
-            if path.is_file() and path.suffix.lower() in image_exts:
-                path.unlink()
-
     def _prepare_temp_output(self) -> None:
-        capture_dir = Path(self.output_dir) / "temp"
-        if capture_dir.exists():
-            shutil.rmtree(capture_dir)
-        capture_dir.mkdir(parents=True, exist_ok=True)
-        self.capture_dir = str(capture_dir)
+        self.capture_dir = create_capture_directory(self.output_dir)
 
     def _commit_temp_output(self) -> None:
-        capture_dir = Path(self.capture_dir)
-        if capture_dir.resolve() == Path(self.output_dir).resolve():
-            return
-        self._clear_output_images()
-        for source in sorted(capture_dir.iterdir()):
-            if source.is_file():
-                shutil.move(str(source), str(Path(self.output_dir) / source.name))
-        shutil.rmtree(capture_dir)
-        self.capture_dir = self.output_dir
+        # 独立截图调用也使用精确发布；正式 Calc 流水线等待 DB 授权，不调用此入口。
+        with capture_output_lease(self.output_dir):
+            count = len(list(Path(self.capture_dir).glob("raw_drive_*.png")))
+            stage = freeze_capture_stage(self.output_dir, self.capture_dir, count)
+            result = publish_capture_files(prepare_capture_publication(stage))
+            if result.status != "published":
+                raise RuntimeError(result.message or "截图整理未完成，请核对本次暂存。")
+            self.capture_dir = self.output_dir
 
     def start_scan(
         self,
@@ -376,10 +369,10 @@ class MouseInventoryScanner:
     ) -> int:
         started = time.perf_counter()
         if total_drives is None:
-            raise ValueError("마우스 전체 스캔은 먼저 인벤토리 수량을 입력해야 합니다.")
+            raise ValueError("鼠标全量扫描需要先填写库存数量。")
         total = int(total_drives)
         if not 0 < total <= self.MAX_INVENTORY_COUNT:
-            raise ValueError(f"인벤토리 수량은 1~{self.MAX_INVENTORY_COUNT} 사이여야 합니다.")
+            raise ValueError(f"库存数量必须在 1-{self.MAX_INVENTORY_COUNT} 之间。")
         self.scroll_command_count = 0
         self.scroll_amounts.clear()
         self._row_offset_px = 0
@@ -405,12 +398,12 @@ class MouseInventoryScanner:
                 started=started,
             )
             raise MouseInventoryScanError(
-                "첫 프레임 드라이브 격자 사전 검사 실패:"
-                f"있어야 할 칸 중 {preflight.matched_slots}/{preflight.checked_slots}개만 일치했습니다."
-                "드라이브 목록이 열려 있고 맨 위로 스크롤되어 있으며 화면이 가려지지 않았는지 확인하세요"
+                "首帧驱动网格预检失败："
+                f"仅匹配 {preflight.matched_slots}/{preflight.checked_slots} 个应有格位；"
+                "请确认已打开驱动列表、滚动到顶部且界面未被遮挡"
             )
         logger.info(
-            "마우스 전체 스캔 첫 프레임 격자 사전 검사 통과: resolution={}x{} slots={} min_warm={:.3f}",
+            "鼠标全量扫描首帧网格预检通过: resolution={}x{} slots={} min_warm={:.3f}",
             preflight.width,
             preflight.height,
             preflight.checked_slots,
@@ -448,17 +441,17 @@ class MouseInventoryScanner:
                     )
                     occupied_slots = occupancy.contiguous_count
                     if occupancy.has_gap:
-                        raise MouseInventoryScanError("현재 페이지 드라이브 칸이 연속되지 않아 누락을 막기 위해 스캔을 중지합니다")
+                        raise MouseInventoryScanError("当前页驱动格位不连续，停止扫描以避免漏件")
                     expected_visible = len(slots)
                     if is_final_page and occupied_slots != expected_visible:
                         raise MouseInventoryScanError(
-                            "마지막 페이지 위치가 맞지 않아 클릭 전에 중지했습니다:"
-                            f"감지 {occupied_slots}, 계획 {expected_visible}"
+                            "末页定位未对齐，已在点击前停止："
+                            f"检测到 {occupied_slots}，计划应为 {expected_visible}"
                         )
                     if occupied_slots < expected_visible:
                         raise MouseInventoryScanError(
-                            "현재 페이지의 실제 드라이브 칸 수가 남은 수량과 일치하지 않습니다:"
-                            f"감지 {occupied_slots}, 최소 {expected_visible}이어야 함"
+                            "当前页实际驱动格位与剩余数量不一致："
+                            f"检测到 {occupied_slots}，至少应为 {expected_visible}"
                         )
                     reached_bottom = is_final_page and occupied_slots == expected_visible
                     for slot in slots:
@@ -522,7 +515,7 @@ class MouseInventoryScanner:
             self._input.release_left()
 
         if self._stopped or captured != total:
-            logger.warning(f"마우스 전체 스캔 불완전: captured={captured} expected={total}")
+            logger.warning(f"鼠标全量扫描不完整: captured={captured} expected={total}")
             self._write_scan_report(
                 telemetry,
                 status="stopped" if self._stopped else "incomplete",
@@ -566,7 +559,7 @@ class MouseInventoryScanner:
                 failure_type=failure_type,
             )
         except OSError as exc:
-            logger.warning(f"마우스 스캔 진단 보고서 기록 실패: {type(exc).__name__}")
+            logger.warning(f"鼠标扫描诊断报告写入失败: {type(exc).__name__}")
 
     def _capture_slot(self, slot: MouseScanSlot) -> MouseCapturedFrame:
         target_frame = self._capture_frame()
@@ -586,13 +579,13 @@ class MouseInventoryScanner:
         )
         for attempt in range(2):
             if self._stopped:
-                raise MouseInventoryScanError("스캔이 중지되었습니다")
+                raise MouseInventoryScanError("扫描已停止")
             self._input.click(screen_position, content_height=self._content_height(target_frame))
             stable = self._wait_for_selected_panel(slot, self._row_offset_px)
             if stable is not None:
                 return stable
-            logger.warning(f"{slot.index}번째 상세가 안정되지 않아 클릭을 재시도합니다 ({attempt + 1}/2)")
-        raise MouseInventoryScanError(f"{slot.index}번째 클릭 후 안정된 상세 패널을 감지하지 못했습니다")
+            logger.warning(f"第 {slot.index} 件详情未稳定，重试点击 ({attempt + 1}/2)")
+        raise MouseInventoryScanError(f"第 {slot.index} 件点击后未检测到稳定详情面板")
 
     def _wait_for_selected_panel(self, slot: MouseScanSlot, row_offset_px: int) -> MouseCapturedFrame | None:
         previous: np.ndarray | None = None
@@ -635,7 +628,7 @@ class MouseInventoryScanner:
         amounts = self._scroll_amounts_for_flip(flip_number)
         for amount in amounts:
             if self._stopped:
-                raise MouseInventoryScanError("스캔이 중지되었습니다")
+                raise MouseInventoryScanError("扫描已停止")
             self._input.scroll(scroll_position, amount)
             self.scroll_command_count += 1
             self.scroll_amounts.append(int(amount))
@@ -646,7 +639,7 @@ class MouseInventoryScanner:
         """Reset the list with the incremental scanner's swipe in reverse."""
 
         if self._stopped:
-            raise MouseInventoryScanError("스캔이 중지되었습니다")
+            raise MouseInventoryScanError("扫描已停止")
         left, top, width, height = game_content_rect(
             frame.rect.width,
             frame.rect.height,
@@ -700,15 +693,15 @@ class MouseInventoryScanner:
     def _capture_frame(self, *, freeze: bool = False) -> MouseCapturedFrame:
         frame = self._frame_provider.capture()
         if frame.image.shape[0] != frame.rect.height or frame.image.shape[1] != frame.rect.width:
-            raise MouseInventoryScanError("스크린샷 크기가 고정된 클라이언트 영역과 일치하지 않습니다")
+            raise MouseInventoryScanError("截图尺寸与冻结客户区不一致")
         if freeze or self._target_rect is None:
             self._target_hwnd = int(frame.hwnd)
             self._target_rect = frame.rect
             return frame
         if int(frame.hwnd) != int(self._target_hwnd or 0):
-            raise MouseInventoryScanError("스캔 중 전경 창이 바뀌었습니다")
+            raise MouseInventoryScanError("扫描期间前台窗口发生变化")
         if frame.rect != self._target_rect:
-            raise MouseInventoryScanError("스캔 중 게임 클라이언트 영역의 크기나 위치가 바뀌었습니다")
+            raise MouseInventoryScanError("扫描期间游戏客户区尺寸或位置发生变化")
         return frame
 
     def _content_height(self, frame: MouseCapturedFrame) -> int:
@@ -719,6 +712,7 @@ class MouseInventoryScanner:
         total_drives: int,
         state_changes: list[dict],
         action_mode: str = "default",
+        *, check_current=None,
     ) -> MouseStateSyncResult:
         del action_mode
         from src.integrations.vision.mouse_state_sync import MouseEquipmentStateSync
@@ -728,6 +722,7 @@ class MouseInventoryScanner:
             self,
             state_detector=right_panel_button_state_from_image,
             sleep_fn=self._sleep,
+            check_current=check_current,
         )
         return sync.sync(total_drives, state_changes)
 
@@ -771,6 +766,6 @@ class MouseInventoryScanner:
         path = Path(self.capture_dir) / f"raw_drive_{int(index):04d}.png"
         ok, encoded = cv2.imencode(".png", frame.image, [cv2.IMWRITE_PNG_COMPRESSION, 1])
         if not ok:
-            raise MouseInventoryScanError(f"{index}번째 스크린샷 인코딩 실패")
+            raise MouseInventoryScanError(f"第 {index} 张截图编码失败")
         encoded.tofile(path)
         return str(path)

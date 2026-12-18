@@ -1,6 +1,7 @@
 # 将旧版组件证据投影为工作台升级引导。
 from __future__ import annotations
 
+from src.ui.common.text_catalog import plain_tooltip, resolve_text_catalog
 from dataclasses import dataclass
 import os
 
@@ -8,8 +9,8 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from src.features.settings.component_upgrade_dialog import ComponentUpgradeDialog
-from src.services.component_upgrade_guide import UpgradeEvidence, inspect_upgrade_evidence
-from src.services.equipment_plugin_deployment import EquipmentPluginDeploymentError
+from src.services.components.upgrade_guide import UpgradeEvidence, inspect_upgrade_evidence
+from src.integrations.components.environment import EquipmentPluginDeploymentError
 
 
 @dataclass(frozen=True)
@@ -27,7 +28,7 @@ class ComponentUpgradeGuideMixin:
             return
         self._upgrade_cleanup_resume = False
         self._upgrade_cleanup_assessed = False
-        QTimer.singleShot(0, self._show_upgrade_when_idle)
+        QTimer.singleShot(0, self, self._show_upgrade_when_idle)
 
     def _upgrade_progress_path(self):
         return self.window.app_context.paths.config_dir / "component_upgrade_pending"
@@ -43,7 +44,7 @@ class ComponentUpgradeGuideMixin:
         self._upgrade_flow_active = active
 
     def start_upgrade_guidance(self) -> None:
-        """Assess old deployments after the normal first-run dialog has finished."""
+        """首启提示结束后评估旧部署；评估不等同清理或部署。"""
         self._upgrade_flow_active = self._upgrade_progress_path().is_file()
         self.request_upgrade_assessment(startup=True)
 
@@ -51,7 +52,7 @@ class ComponentUpgradeGuideMixin:
         if self._closed:
             return
         if QApplication.activeModalWidget() is not None:
-            QTimer.singleShot(1000, self._show_upgrade_when_idle)
+            QTimer.singleShot(1000, self, self._show_upgrade_when_idle)
             return
         self.show_upgrade_guide()
 
@@ -72,7 +73,7 @@ class ComponentUpgradeGuideMixin:
             except (OSError, ValueError, EquipmentPluginDeploymentError) as error:
                 evidence = UpgradeEvidence(
                     "path_unknown" if deployment else "none",
-                    "구버전 컴포넌트 대조 중 문제가 발생했습니다. 환경 설정에서 다시 검사하세요.",
+                    "旧组件核对遇到问题，请在环境设置中重新检测。",
                     type(error).__name__,
                     "loader" if deployment.get("loading_method") == "loader" else "native-capture",
                 )
@@ -106,11 +107,11 @@ class ComponentUpgradeGuideMixin:
         if stage is None:
             return
         summary = {
-            "path": "구버전 컴포넌트 업그레이드: 먼저 게임 위치를 확인하세요.",
-            "cleanup": "구버전 컴포넌트 업그레이드: 먼저 게임을 종료하고 이전 배포를 정리하세요.",
-            "mode": "구버전 컴포넌트를 정리했습니다: 작업 모드를 다시 확인하세요.",
-            "deploy": "작업 모드 확인 완료: 현재 버전 컴포넌트를 배포해 주세요.",
-            "done": "구버전 컴포넌트를 정리했습니다; 현재 모드에서는 네이티브 배포가 필요 없습니다.",
+            "path": "旧组件升级：先确认游戏位置。",
+            "cleanup": "旧组件升级：请先关闭游戏并清理旧部署。",
+            "mode": "旧组件已清理：请重新确认工作模式。",
+            "deploy": "工作模式已确认：请部署当前版本组件。",
+            "done": "旧组件已清理；当前模式无需原生部署。",
         }
         self.window.home_upgrade_summary.setText(summary[stage])
 
@@ -129,6 +130,7 @@ class ComponentUpgradeGuideMixin:
             self.window, stage=stage,
             detail=evidence.reason + "\n" + evidence.detail,
             method=evidence.method, on_action=self._upgrade_action,
+            text_catalog=getattr(self, 'text_catalog', None),
         )
         self._upgrade_dialog = dialog
         dialog.finished.connect(lambda _result: self._dismiss_upgrade_dialog(dialog))
@@ -146,7 +148,7 @@ class ComponentUpgradeGuideMixin:
                 self.policy.set_auto_sync_enabled(False)
                 self.policy.set_component_auto_ready(False)
             except OSError:
-                QMessageBox.warning(self.window, "구버전 플러그인 업그레이드", "안내 상태 저장에 실패했습니다. 설정 디렉터리 권한을 확인한 뒤 다시 시도하세요.")
+                QMessageBox.warning(self.window, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.upgrade_action.qmessagebox'), plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.upgrade_action.qmessagebox_2')))
                 return
             self._upgrade_cleanup_resume = True
             self._upgrade_cleanup_assessed = False
@@ -159,8 +161,8 @@ class ComponentUpgradeGuideMixin:
         elif stage == "mode":
             if self._controls:
                 combo = self._controls[0]
-                combo.setPlaceholderText("선택 안 함")
-                # currentIndexChanged only refreshes emphasis; activated confirms a mode.
+                combo.setPlaceholderText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.allocation.manage_role_preferences.main_box'))
+                # 索引变化只刷新强调状态；activated 才进入用户确认模式入口。
                 combo.setCurrentIndex(-1)
             self.open_settings("mode")
         elif stage == "deploy":

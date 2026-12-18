@@ -45,7 +45,7 @@ class DFSPuzzleSolver:
         *, cancel_check: Callable[[], bool] | None = None,
     ):
         if cancel_check is not None and cancel_check():
-            raise CancelledError("분배 청사진 배치가 취소되었습니다")
+            raise CancelledError("分配图纸摆盘已取消")
         if max_solutions > 0 and len(current_results) >= max_solutions:
             return
 
@@ -94,6 +94,7 @@ class DFSPuzzleSolver:
                         cancel_check=cancel_check,
                     )
                 finally:
+                    # 取消和递归异常也必须撤销本层落子，不污染调用方底盘。
                     self.remove_piece(board, piece_matrix, start_r, start_c)
                 if max_solutions > 0 and len(current_results) >= max_solutions:
                     return

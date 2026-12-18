@@ -1,0 +1,101 @@
+{
+ "meta": {
+  "format": "nte-ko-keep-chinese/1",
+  "locale": "ko-KR",
+  "catalog": "2.4.0 zh-CN.json sha256 9345ee65e7cc7c96c259529f8b099c50d769c57eb8d8093498596c6eb2e62878",
+  "modes": {
+   "fallback": "no pack entry: upstream falls back to the zh text (catalog.make_catalog keeps the base for missing keys)",
+   "partial": "Korean entry that intentionally keeps a Chinese name or Chinese example text"
+  },
+  "applied_by": "tools/assemble_ko.py",
+  "allow": "partial entries: the Han terms tools/assemble_ko.py writes to data/han_allowlist.txt (key-scoped) so lint_pack's han.leftover accepts exactly these"
+ },
+ "messages": [
+  {
+   "key": "auto.features.static_catalog.domain_pages.monsters.detail_view.matching_profile_index.b9bd7489",
+   "mode": "fallback",
+   "zh": "(?:等级|Lv\\.?)[^0-9]*(\\d+(?:\\.\\d+)?)",
+   "kept": "the whole regex",
+   "reason": "regular expression applied to the Chinese level text (src/features/static_catalog/domain_pages/monsters/detail_view.py:475); never displayed, so translating it could only break matching",
+   "source": "chunk 6 translator"
+  },
+  {
+   "key": "auto.services.battle_report.characters.awakening.module.tee2d3bcf",
+   "mode": "fallback",
+   "zh": "PASSIVE_ANY_HIT|GE_ActorReaction_1_Damage,GE_ActorReaction_1_1019_Damage,覆纹,weave",
+   "kept": "覆纹 (matcher keyword)",
+   "reason": "internal pipe-delimited event matcher spec (src/services/battle_report/characters/awakening.py:229): GE ids plus the Chinese/English keywords the code matches; it reaches the UI only raw inside the key-rendered '원본 트리거: {value}' line, and a Korean keyword would disagree with logs and code",
+   "source": "chunk 3 translator"
+  },
+  {
+   "key": "auto.services.battle_report.characters.passives.module.ta210e8a4",
+   "mode": "fallback",
+   "zh": "PASSIVE_HIT|GE_Player_Mitsuki_PerfectAtkBullet,水母弹,jellyfish",
+   "kept": "水母弹 (matcher keyword)",
+   "reason": "internal event matcher spec (src/services/battle_report/characters/passives.py:156); same reasoning as the awakening matcher",
+   "source": "chunk 3 translator"
+  },
+  {
+   "key": "auto.domain.equipment.warehouse.intelligent_rules.generated_rules.t1a7aa681",
+   "mode": "fallback",
+   "zh": "combo:premium:tape:倾陷强度",
+   "kept": "the whole origin id",
+   "reason": "internal intelligent-rule condition id (src/domain/equipment/warehouse/intelligent_rules.py:99); never displayed (rule_list_fields reads only origin['edited'])",
+   "source": "chunk 4 translator"
+  },
+  {
+   "key": "auto.domain.equipment.warehouse.warehouse_diversity.diversity_features.t70832b43",
+   "mode": "fallback",
+   "zh": "技能急速",
+   "kept": "技能急速",
+   "reason": "stat-name vocabulary used for matching in warehouse_diversity.py:24 ('haste', {'技能急速'}); no official Korean name exists (not in nanoka 1.5.4, game_static.sqlite3, Global or KO), so per the maintainer's rule it is not invented",
+   "source": "chunk 4 translator"
+  },
+  {
+   "key": "identification.page.build_identify_page.ident_manual_text.placeholder",
+   "mode": "partial",
+   "zh": "手动输入副词条名称；数值可省略。支持逗号、空格、换行混合分隔，例如：攻击力% 暴击，爆伤",
+   "kept": "攻击力% 暴击，爆伤 (example input)",
+   "reason": "the manual parser resolves only Chinese stat names and aliases (src/features/identification/manual_parsing.py, resolve_name against Chinese pools), so the example must show what the user has to type; Korean names would be silently dropped",
+   "source": "chunk 5 translator",
+   "allow": [
+    "攻击力",
+    "暴击",
+    "爆伤"
+   ]
+  },
+  {
+   "key": "auto.services.static_catalog.monsters.feast_periods.module.t31b295dd",
+   "mode": "partial",
+   "zh": "《异环》1.3 版本「雾中朔望星回」更新公告",
+   "kept": "雾中朔望星回 (version title)",
+   "reason": "no official Korean title in nanoka 1.5.4; Global 2.3.7 also kept it in Chinese; never invent a game name",
+   "source": "chunk 6 translator, Global 2.3.7",
+   "allow": [
+    "雾中朔望星回"
+   ]
+  },
+  {
+   "key": "auto.services.static_catalog.monsters.feast_periods.module.t9c8faee1",
+   "mode": "partial",
+   "zh": "《异环》1.1 版本「游梦洄廊」更新公告",
+   "kept": "游梦洄廊 (version title)",
+   "reason": "no official Korean title in nanoka 1.5.4; Global 2.3.7 also kept it in Chinese; never invent a game name",
+   "source": "chunk 6 translator, Global 2.3.7",
+   "allow": [
+    "游梦洄廊"
+   ]
+  },
+  {
+   "key": "auto.integrations.sharing.loadout_share_image.module.t025fc0e2",
+   "mode": "partial",
+   "zh": "使用教程：B站飞行库冯",
+   "kept": "飞行库冯 (Bilibili creator handle)",
+   "reason": "proper name of the upstream author's Bilibili channel (src/integrations/sharing/loadout_share_image.py:32); a handle is not translated",
+   "source": "chunk 5 translator",
+   "allow": [
+    "飞行库冯"
+   ]
+  }
+ ]
+}

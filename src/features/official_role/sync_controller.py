@@ -1,6 +1,8 @@
 # 在角色页同步已证实的原生养成字段，并冻结账号、代次和取消边界。
 from __future__ import annotations
 
+from src.ui.common.enum_text import ui_enum_text
+from src.ui.common.text_catalog import plain_tooltip, resolve_text_catalog
 from concurrent.futures import CancelledError
 from dataclasses import dataclass, field
 import threading
@@ -9,18 +11,19 @@ from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtWidgets import QMessageBox, QPlainTextEdit, QSizePolicy
 
 from src.features.official_role.dependencies import OfficialRoleDependencies
-from src.integrations.operation_guard import require_operation
-from src.services.official_role_profile_service import OfficialRoleProfileService
-from src.services.inventory_capture_wait import InventorySyncCancelled
+from src.integrations.runtime.operation_guard import require_operation
+from src.services.official_role.profile_data.profiles import OfficialRoleProfileService
+from src.services.inventory.sync.capture_wait import InventorySyncCancelled
 
 
 class RoleSyncResultText(QPlainTextEdit):
     """同步结果随实际换行收缩；较长诊断保留有界滚动和复制。"""
 
-    def __init__(self, parent=None) -> None:
+    def __init__(self, parent=None, *, text_catalog=None) -> None:
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self.setReadOnly(True)
-        self.setAccessibleName("캐릭터 동기화 결과")
+        self.setAccessibleName(resolve_text_catalog(text_catalog).render('ui.official_role.init.self'))
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self._fitting = False
         self.document().documentLayout().documentSizeChanged.connect(self._fit_content)
@@ -65,8 +68,10 @@ class CharacterProfileSyncController(QObject):
         profile_service_factory=OfficialRoleProfileService,
         thread_factory=threading.Thread, connection_paused=None,
         sync_ready=None,
+        text_catalog=None,
     ) -> None:
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self._dependencies_factory = dependencies_factory
         self._operation_generation = operation_generation
         self._read_profiles = read_profiles
@@ -92,8 +97,8 @@ class CharacterProfileSyncController(QObject):
         self._button = button
         self._result_text = result_text
         self._edit_controls = tuple(edit_controls)
-        button.setText('동기화 상태')
-        button.setToolTip('게임에서 확인된 레벨, 돌파, 스킬, 호감도, 아크를 동기화합니다. 알 수 없는 필드는 기존 값을 유지합니다.')
+        button.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('roles.page.page_my_role.sync'))
+        button.setToolTip(plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.official_role.attach_controls.button')))
         button.clicked.connect(self.start)
 
     def is_running(self) -> bool:
@@ -121,15 +126,15 @@ class CharacterProfileSyncController(QObject):
         if (self._closed or job.cancelled.is_set() or self._job is not job
                 or self._dependencies_factory() != job.dependencies
                 or self._operation_generation() != job.generation):
-            raise CancelledError('캐릭터 상태 동기화가 취소되었습니다')
+            raise CancelledError('角色状态同步已取消')
         require_operation(self._operation_guard, 'native_sync')
         if (job.cancelled.is_set() or self._operation_generation() != job.generation
                 or self._dependencies_factory() != job.dependencies):
-            raise CancelledError('캐릭터 상태 동기화 컨텍스트가 변경되었습니다')
+            raise CancelledError('角色状态同步上下文已改变')
 
     def _set_busy(self, busy: bool) -> None:
         if self._button is not None:
-            self._button.setText('동기화 취소' if busy else '동기화 상태')
+            self._button.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.official_role.set_busy.button') if busy else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('roles.page.page_my_role.sync'))
         if busy:
             self._enabled_states = tuple(control.isEnabled() for control in self._edit_controls)
             for control in self._edit_controls:
@@ -146,31 +151,31 @@ class CharacterProfileSyncController(QObject):
         if self._job is not None:
             self.request_stop()
             return
-        if not self._operation_entry('native_sync', '동기화 상태'):
+        if not self._operation_entry('native_sync', '同步状态'):
             return
         if self._connection_paused is not None and self._connection_paused():
             self._operation_unavailable(
-                '동기화 상태',
-                '게임 연결이 일시 중지되어 프로그램이 지금은 캐릭터 상태를 읽을 수 없습니다.\n\n'
-                '먼저 설정에서 작업 모드를 다시 확인하고, 작업대에서 "자동 동기화"를 켠 뒤, 로그인하여 게임 씬에 진입하세요.',
+                '同步状态',
+                '游戏连接已暂停，程序暂时无法读取角色状态。\n\n'
+                '请先在设置中重新确认工作模式，再到工作台开启“自动同步”，登录并进入游戏场景。',
                 'detection',
             )
             return
         if self._sync_ready is not None and not self._sync_ready():
             self._operation_unavailable(
-                '동기화 상태',
-                '현재 실행 중인 게임 데이터 동기화가 없어, 프로그램이 지금은 캐릭터 상태를 읽을 수 없습니다.\n\n'
-                '먼저 다음을 수행하세요:\n'
-                '1. 작업 공간에서 “자동 동기화”를 켜세요;\n'
-                '2. 로그인해 게임 장면에 진입하세요;\n'
-                '3. 작업 공간에 “동기화 중”이 표시될 때까지 기다린 뒤, 돌아와 “동기화 상태”를 클릭하세요.',
+                '同步状态',
+                '当前没有正在运行的游戏数据同步，程序暂时无法读取角色状态。\n\n'
+                '请先：\n'
+                '1. 在工作台开启“自动同步”；\n'
+                '2. 登录并进入游戏场景；\n'
+                '3. 等待工作台显示“同步中”，再返回点击“同步状态”。',
                 'home',
             )
             return
         if self._hotkeys.active_owner is not None:
             QMessageBox.information(
-                self.parent(), '동기화 상태',
-                '다른 게임 작업이 실행 중입니다. 먼저 그 작업을 종료한 뒤 캐릭터 상태를 동기화하세요.',
+                self.parent(), resolve_text_catalog(getattr(self, 'text_catalog', None)).render('roles.page.page_my_role.sync'),
+                plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.official_role.start.qmessagebox')),
             )
             return
         job = _SyncJob(self._dependencies_factory(), self._operation_generation())
@@ -213,10 +218,10 @@ class CharacterProfileSyncController(QObject):
                 if not isinstance(error, (CancelledError, InventorySyncCancelled)):
                     code = getattr(error, 'domain_code', '')
                     target = 'deployment' if code in {'NATIVE_CAPABILITY_MISSING', 'NATIVE_MAPPING_UNSUPPORTED'} else 'detection'
-                    self._operation_unavailable('동기화 상태', str(error), target)
+                    self._operation_unavailable('同步状态', str(error), target)
                 return
             if not isinstance(payload, dict) or not isinstance(payload.get('profiles'), list):
-                raise ValueError('게임 컴포넌트가 완전한 캐릭터 상태 목록을 반환하지 않았습니다.')
+                raise ValueError('游戏组件未返回完整的角色状态列表。')
             try:
                 service = self._service_factory(
                     job.dependencies.user_database_path,
@@ -226,7 +231,7 @@ class CharacterProfileSyncController(QObject):
             except (CancelledError, InventorySyncCancelled):
                 return
             except Exception as exc:
-                QMessageBox.warning(self.parent(), '캐릭터 상태가 저장되지 않았습니다', str(exc))
+                QMessageBox.warning(self.parent(), resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.official_role.finish.qmessagebox'), ui_enum_text(getattr(self, 'text_catalog', None), str(exc)))
                 return
             self._check(job)
             if result.saved_count:
@@ -235,7 +240,7 @@ class CharacterProfileSyncController(QObject):
         except (CancelledError, InventorySyncCancelled):
             pass
         except Exception as exc:
-            self._operation_unavailable('동기화 상태', str(exc), 'detection')
+            self._operation_unavailable('同步状态', str(exc), 'detection')
         finally:
             self._job = None
             self._thread = None

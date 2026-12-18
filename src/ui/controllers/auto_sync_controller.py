@@ -1,12 +1,17 @@
 # 管理首页自动背包同步的进程观察、异步收尾和重新同步请求。
 from __future__ import annotations
 
+from src.ui.common.enum_text import ui_enum_text
+from src.ui.common.text_catalog import plain_tooltip, resolve_text_catalog
+from contextlib import contextmanager
 from threading import Thread
 
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import QMessageBox
 
-from src.integrations.game_process_watcher import GameProcessWatcher
+from src.app.context import AccountSwitchError
+from src.domain.localization.catalog import localized_text
+from src.integrations.game_runtime.game_process_watcher import GameProcessWatcher
 from src.ui.controllers.sync_recovery import SyncRecovery
 
 
@@ -17,8 +22,9 @@ class AutoSyncController(QObject):
     preparation_changed = Signal(object)
 
     def __init__(self, *, window, policy, request_check, watcher_factory=GameProcessWatcher,
-                 submit_stop=None, request_enable_preflight=None):
+                 submit_stop=None, request_enable_preflight=None, text_catalog=None):
         super().__init__(window)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self.window, self.policy = window, policy
         self._request_check = request_check
         self._request_enable_preflight = request_enable_preflight
@@ -26,6 +32,7 @@ class AutoSyncController(QObject):
         self._submit_stop = submit_stop or self._background
         self._closed = False
         self._maintenance = False
+        self._account_switching = False
         self._started = False
         self._key = None
         self._watcher = None
@@ -52,6 +59,10 @@ class AutoSyncController(QObject):
     def _background(job):
         Thread(target=job, name="inventory-sync-teardown", daemon=True).start()
 
+    def _t(self, key, fallback):
+        """同步卡片长句经稳定 key 取词；目录未注入或未登记该 key 时回退原文。"""
+        return localized_text(resolve_text_catalog(getattr(self, 'text_catalog', None)), key, fallback)
+
     def _context(self):
         settings = self.policy.settings
         context = self.window.app_context
@@ -60,7 +71,7 @@ class AutoSyncController(QObject):
 
     @property
     def packet_game_running(self):
-        """None means the watcher is not the active process observer."""
+        """None 表示本 watcher 不是当前活动进程观察者，不代表游戏未运行。"""
         if self._closed or self._watch_token is None:
             return None
         return self._process is not None
@@ -95,6 +106,35 @@ class AutoSyncController(QObject):
         self._timer.start()
         self.refresh()
 
+    @contextmanager
+    def account_switch(self):
+        """切换期间封住自动重入，正式账号提交后才关闭本机同步偏好。"""
+        previous = self._context()[:2]
+        self._account_switching = True
+        self._stop_watcher()
+        recoverable = True
+        try:
+            yield
+        except AccountSwitchError as error:
+            recoverable = not error.recovery_failed
+            raise
+        finally:
+            try:
+                if self._context()[0] != previous[0]:
+                    # 此时旧 owner 已物理退场且索引已提交；落盘失败仍保持内存关闭。
+                    try:
+                        self.policy.set_auto_sync_enabled(False)
+                    except OSError:
+                        QMessageBox.warning(self.window, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.account_switch.qmessagebox'),
+                            plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.account_switch.qmessagebox_2')))
+                if self._context()[:2] != previous:
+                    # 旧 owner 的收尾归 AppContext；首次刷新不停止新账号的手动会话。
+                    self._key = None
+            finally:
+                self._account_switching = False
+            if recoverable:
+                self.refresh()
+
     def observe_probe(self, probe):
         self._probe = probe
         self._probe_context = self._context()
@@ -126,7 +166,7 @@ class AutoSyncController(QObject):
             try:
                 self.process_changed.emit(event)
             except RuntimeError:
-                pass  # Parent Qt object may already have been destroyed during shutdown.
+                pass  # 退出时父 Qt 对象可能已销毁，迟到通知直接丢弃。
 
     def _process_event(self, message):
         token, frozen, event = message
@@ -136,14 +176,14 @@ class AutoSyncController(QObject):
             self._process = event.process
             self._attempt = None
             self._retry_cancelled = False
-            self._detail = "게임을 발견했습니다. 가방 모니터링을 준비하는 중입니다."
+            self._detail = self._t("home.sync.detail.game_found", "已发现游戏，正在准备背包监听。")
         elif event.kind == "exited":
             if self._process != event.process:
                 return
             self._process = None
             self._attempt = None
             self._retry_cancelled = False
-            self._detail = "게임이 종료되어 다음 시작을 기다립니다. 저장된 가방은 여전히 계산에 사용할 수 있습니다."
+            self._detail = self._t("home.sync.detail.game_exited", "游戏已退出，等待下次启动。已保存背包仍可用于计算。")
             self._stop_inventory()
         elif event.kind == "error":
             self._detail = event.error
@@ -151,36 +191,42 @@ class AutoSyncController(QObject):
             self._attempt = None
             self._stop_inventory()
         elif event.kind == "waiting" and self._process is None:
-            self._detail = "게임 시작 대기 중; 게임이 발견되면 자동으로 가방 모니터링을 시작합니다."
+            self._detail = self._t("home.sync.detail.waiting_game_watch", "等待启动游戏；发现游戏后自动开始背包监听。")
         self.refresh()
 
     def set_enabled(self, enabled):
-        if self._closed:
+        if self._closed or self._account_switching:
             return
         if enabled and (not self.policy.settings.auto_sync_enabled or self.policy.settings.paused) and self._request_enable_preflight:
-            self.render()  # Keep the persisted off state visible until confirmation.
-            self._request_enable_preflight(self._confirm_enable)
+            self.render()  # 用户确认前仍显示已保存的关闭状态。
+            frozen = self._context()[:2]
+            self._request_enable_preflight(lambda: self._confirm_enable(frozen))
             return
         if enabled and not (self.policy.allowed("native_sync") or self.policy.allowed("packet_capture")):
-            self.window.operation_entry("game_sync", "자동 동기화")
+            self.window.operation_entry("game_sync", ui_enum_text(getattr(self, 'text_catalog', None), "自动同步"))
             self.render()
             return
         if enabled and self.policy.settings.paused:
             self.window.operation_unavailable(
-                "자동 동기화", "연결이 일시 중지되었습니다. 검사 상세 정보를 확인하고 동기화 조건 점검을 완료하세요.", target="detection",
+                ui_enum_text(getattr(self, 'text_catalog', None), "自动同步"),
+                self._t("home.sync.detail.paused_unavailable", "连接已暂停，请查看检测详情并完成同步条件核对。"),
+                target="detection",
             )
             self.render()
             return
         try:
             self.policy.set_auto_sync_enabled(enabled)
         except OSError:
-            QMessageBox.warning(self.window, "자동 동기화", "자동 동기화 설정을 저장하지 못했습니다. 설정 디렉터리를 확인한 후 다시 시도하세요.")
+            QMessageBox.warning(self.window, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('home.page.build_home_page.home_auto_sync_toggle'), plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.set_enabled.qmessagebox')))
         self.refresh()
         if self.policy.settings.auto_sync_enabled:
             self._request_check()
 
-    def _confirm_enable(self) -> bool:
-        if self._closed or (self.policy.settings.auto_sync_enabled and not self.policy.settings.paused):
+    def _confirm_enable(self, frozen) -> bool:
+        # 确认仅属于发起账号及代次；回滚同一账号也不会复活旧弹窗许可。
+        if self._closed or self._account_switching or frozen != self._context()[:2]:
+            return False
+        if self.policy.settings.auto_sync_enabled and not self.policy.settings.paused:
             return False
         if not (self.policy.allowed("native_sync") or self.policy.allowed("packet_capture")):
             self.render()
@@ -196,7 +242,7 @@ class AutoSyncController(QObject):
         return True
 
     def refresh(self):
-        if self._closed or not self._started:
+        if self._closed or not self._started or self._account_switching:
             return
         if self._maintenance:
             self.render()
@@ -260,17 +306,17 @@ class AutoSyncController(QObject):
             try:
                 service.stop()
             except Exception:
-                error = "이전 가방 동기화가 아직 멈추지 않았습니다. 마무리를 기다리거나 다시 동기화하세요."
+                error = "上次背包同步尚未停止，请等待收尾或重新同步。"
             if not self._closed:
                 try:
                     self.stop_finished.emit((service, error))
                 except RuntimeError:
-                    pass  # The UI can be destroyed after cancellation but before join finishes.
+                    pass  # 取消后可能先销毁 Qt 界面；物理收尾仍由旧 owner 完成。
 
         self._submit_stop(finish)
 
     def suspend_for_plugin_update(self):
-        """GUI-thread entry; preserve saved preference and stop the current owner."""
+        """GUI 入口只暂停当前 owner；维护结束按已保存开关决定恢复。"""
         self._maintenance = True
         self._stop_inventory()
         self.render()
@@ -313,7 +359,7 @@ class AutoSyncController(QObject):
             self._dialog.raise_()
             return
         if not self.policy.allowed("native_sync") and not self.policy.allowed("packet_capture"):
-            self.window.operation_entry("game_sync", "동기화 재시작")
+            self.window.operation_entry("game_sync", ui_enum_text(getattr(self, 'text_catalog', None), "重启同步"))
             return
         from src.features.home.sync_retry_dialog import SyncRetryDialog
         dialog = SyncRetryDialog(self.window, controller=self, native=self.policy.allowed("native_sync"))
@@ -327,7 +373,7 @@ class AutoSyncController(QObject):
         dialog.deleteLater()
 
     def restart(self):
-        if self._closed or self._maintenance or self.window.battle_report_controller.is_running():
+        if self._closed or self._maintenance or self._account_switching or self.window.battle_report_controller.is_running():
             return
         capability = "native_sync" if self.policy.allowed("native_sync") else "packet_capture"
         if not self.policy.allowed(capability, automatic=True):
@@ -337,7 +383,7 @@ class AutoSyncController(QObject):
         self._retry_cancelled = False
         self._stop_failed = False
         self._restarting = True
-        self._detail = "이전 세션을 중지하고 동기화를 다시 설정하는 중입니다. 저장된 가방은 계속 사용할 수 있습니다."
+        self._detail = self._t("home.sync.detail.restarting", "正在停止旧会话并重新建立同步，已保存背包保持可用。")
         if self._watcher is not None and not self._watcher.is_running:
             self._stop_watcher()
         self._stop_inventory()
@@ -348,7 +394,7 @@ class AutoSyncController(QObject):
             return
         self._restarting = False
         self._retry_cancelled = True
-        self._detail = '이번 재시작 동기화가 취소되었습니다. "재시작 동기화"를 클릭해 다시 시도할 수 있습니다. 저장된 가방은 계속 사용할 수 있습니다.'
+        self._detail = self._t("home.sync.detail.restart_cancelled", "本次重启同步已取消，可点击“重启同步”重试。已保存背包保持可用。")
         self._stop_inventory()
         self.render()
 
@@ -375,22 +421,23 @@ class AutoSyncController(QObject):
         toggle.blockSignals(False)
         native = self.policy.allowed("native_sync")
         online = native or self.policy.allowed("packet_capture")
-        source = ("출처: 게임 내 컴포넌트" if native else
-                  "출처: 패킷 캡처 (캐릭터 육성은 수동 관리 필요)")
+        source = ("来源：游戏内组件" if native else
+                  "来源：抓包（角色养成需手动维护）")
         source_tip = (
-            "가방, 현재 장비 및 캐릭터 육성(레벨, 돌파, 스킬, 호감도, 아크)을 동기화하고 변경 사항을 계속 모니터링합니다."
+            self._t("home.sync.source_tip.native",
+                    "同步背包、当前装备及角色养成（等级、突破、技能、好感度、弧盘），并持续监听变化。")
             if native else
-            "가방과 현재 장비를 동기화하고 변경 사항을 계속 모니터링합니다; 캐릭터 육성은 수동으로 관리해야 합니다."
+            self._t("home.sync.source_tip.packet", "同步背包和当前装备并持续监听变化；角色养成需手动维护。")
         )
         if not online:
-            source = "오프라인 모드: 저장된 데이터 사용"
-            source_tip = "게임에 연결하지 않으며, 새 데이터도 수집하지 않습니다."
-        self.window.home_sync_source_label.setText(source)
-        self.window.home_sync_source_label.setToolTip(source_tip)
+            source = "离线模式：使用已保存数据"
+            source_tip = self._t("home.sync.source_tip.offline", "不连接游戏，也不采集新数据。")
+        self.window.home_sync_source_label.setText(ui_enum_text(getattr(self, 'text_catalog', None), source))
+        self.window.home_sync_source_label.setToolTip(plain_tooltip(source_tip))
         self.window.home_sync_source_label.hide()
         title = getattr(self.window, "home_sync_title", None)
         if title is not None:
-            title.setText("가방 동기화" if online and not native else "게임 데이터 동기화")
+            title.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.render.title') if online and not native else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.home.build_home_page.sync_card_sync_layout'))
         service = self.window._inventory_sync_service
         state = service.state if service is not None else None
         role_detail = getattr(self.window, "home_character_sync_detail", None)
@@ -401,97 +448,99 @@ class AutoSyncController(QObject):
                 role_detail.setText(error)
         battle = self.window.battle_report_controller.is_running()
         button = self.window.home_restart_sync_button
-        button.setText("자동 동기화 재개" if settings.paused else
-                       "동기화 재시작" if settings.auto_sync_enabled else "자동 동기화 켜기")
-        button.setToolTip(
-            "먼저 동기화 조건을 대조합니다. 구성 요소가 준비되고 정리가 완료되면 동기화를 재개하며, 작업 모드를 다시 선택할 필요가 없습니다."
-            if settings.paused else
-            "현재 동기화 연결을 중지하고 다시 연결합니다. 동기화 이상 또는 가방이 갱신되지 않을 때 사용합니다. 저장된 데이터는 삭제되지 않습니다."
-            if settings.auto_sync_enabled else
-            "먼저 환경 검사를 표시하고, 준비 확인 후 게임 장면에 들어가면 자동으로 데이터를 읽어 저장합니다." if native else
-            "먼저 패킷 캡처 조건 검사를 표시하고, 확인 후 게임에 로그인하면 데이터가 자동으로 저장됩니다."
-        )
+        button.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.controllers.render.button') if settings.paused else
+                       resolve_text_catalog(getattr(self, 'text_catalog', None)).render('home.page.build_home_page.home_restart_sync_button') if settings.auto_sync_enabled else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.settings.prompt_offline_sync_mode.dialog'))
+        button.setToolTip('')
         button.setEnabled(not self._maintenance and not self._stopping and (not battle or not settings.auto_sync_enabled))
-        hint = "먼저 전투 리포트를 종료한 후 동기화를 다시 시작하세요." if battle and settings.auto_sync_enabled else ""
+        hint = ""
+        if battle and settings.auto_sync_enabled:
+            hint = self._t("home.sync.hint.battle_running", "请先结束战报，再重启同步。")
         self.window.home_sync_action_hint.setText(hint)
         self.window.home_sync_action_hint.setVisible(bool(hint))
         detail = None
         if self._maintenance:
-            detail = '플러그인 업데이트 중이라 동기화를 잠시 멈췄습니다; 저장된 가방은 계속 사용할 수 있습니다.'
+            detail = self._t("home.sync.detail.plugin_update", "插件更新中，同步暂时暂停；已保存背包仍可使用。")
         elif not online:
-            detail = "오프라인 모드입니다. 저장된 가방을 사용합니다."
+            detail = self._t("home.sync.detail.offline", "离线模式，使用已保存背包。")
         elif settings.paused:
-            detail = "연결이 일시 중지되었습니다; 「자동 동기화 재개」를 클릭해 조건을 점검하면 되며, 작업 모드를 다시 선택할 필요는 없습니다."
+            detail = self._t("home.sync.detail.paused", "连接已暂停；点击“恢复自动同步”核对条件，无需重选工作模式。")
         elif not settings.auto_sync_enabled:
-            detail = "자동 동기화가 꺼져 있습니다. 저장된 가방은 계속 계산에 사용할 수 있습니다."
+            detail = self._t("home.sync.detail.disabled", "自动同步已关闭，已保存背包仍可用于计算。")
         elif self._stopping or self._stop_failed or self._retry_cancelled:
-            detail = self._detail or "지난 동기화를 마무리하는 중입니다. 저장된 가방은 계속 계산에 사용할 수 있습니다."
+            detail = self._detail or self._t("home.sync.detail.stopping", "正在收尾上次同步，已保存背包仍可用于计算。")
         elif native and battle:
-            detail = "전투 리포트 수집 중에는 가방과 캐릭터 새로 고침이 잠시 대기하며, 종료 후 자동으로 재개됩니다."
+            detail = self._t("home.sync.detail.battle_report", "战报采集中，背包与角色刷新暂时等待，结束后自动恢复。")
         elif native and preparation == 'checking_game':
-            detail = "게임 실행 여부를 감지하는 중입니다. 저장된 가방은 계속 계산에 사용할 수 있습니다."
+            detail = self._t("home.sync.detail.checking_game", "正在检测游戏是否启动。已保存背包仍可用于计算。")
         elif native and preparation == 'waiting_game_exit':
-            detail = "컴포넌트의 배포 또는 업데이트가 아직 완료되지 않았으니, 게임을 완전히 종료하고 배포가 완료된 후 다시 시작하여 게임 장면에 진입하세요."
+            detail = self._t("home.sync.detail.waiting_game_exit", "组件尚未完成部署或更新，请完全退出游戏，部署完成后再启动并进入游戏场景。")
         elif native and preparation == 'waiting_deployment':
-            detail = "컴포넌트의 배포 또는 업데이트가 아직 완료되지 않았으니 당분간 게임을 시작하지 마세요; 검사 상세 정보를 확인하고, 배포를 완료한 후 게임을 시작하여 게임 장면에 진입하세요."
+            detail = self._t("home.sync.detail.waiting_deployment", "组件尚未完成部署或更新，请暂勿启动游戏；查看检测详情，完成部署后再启动并进入游戏场景。")
         elif native and preparation == 'waiting_game':
-            detail = "게임 시작 대기 중; 로그인하여 게임 장면에 진입한 후, 가방과 캐릭터 데이터 동기화가 완료될 때까지 기다려 주세요."
+            detail = self._t("home.sync.detail.waiting_game", "等待启动游戏；请登录并进入游戏场景，等待背包与角色数据同步完成。")
         elif not native and self._process is None:
-            detail = self._detail or "게임 시작 대기 중; 게임이 발견되면 자동으로 가방 모니터링을 시작합니다."
+            detail = self._detail or self._t("home.sync.detail.waiting_game_watch", "等待启动游戏；发现游戏后自动开始背包监听。")
         elif self._recovery.waiting:
-            detail = "네이티브 연결이 끊어져 가방 모니터링의 자동 복구를 기다리는 중입니다; 저장된 가방은 계속 사용할 수 있습니다."
+            detail = self._t("home.sync.detail.recovery_waiting", "原生连接已中断，正在等待自动恢复背包监听；已保存背包保持可用。")
         elif state is not None and state.phase == "stopped" and not service.is_running:
-            detail = "가방 동기화 모니터링이 중지되어 이번에는 더 이상 데이터를 받지 않습니다. “동기화 재시작”을 클릭하세요; 저장된 가방은 계속 계산에 사용할 수 있습니다."
+            detail = self._t("home.sync.detail.listening_stopped", "背包同步监听已停止，本次不会再接收数据。请点击“重启同步”；已保存背包仍可用于计算。")
         elif state is None or not service.is_running:
             detail = (state.message if state and state.phase == "error" else
-                      "게임 내 컴포넌트 준비 대기 중; 게임 장면에 진입하여 동기화가 완료될 때까지 기다려 주세요." if native else self._detail or "가방 모니터링을 준비하는 중입니다.")
+                      self._t("home.sync.detail.waiting_component", "等待游戏内组件就绪；请进入游戏场景，等待同步完成。") if native else
+                      self._detail or self._t("home.sync.detail.preparing_watch", "正在准备背包监听。"))
         elif state.capturing and not state.source_snapshot_ready:
             detail = (
-                state.message + "\n게임 장면에 진입해 동기화가 끝날 때까지 기다리세요; 현재 표시된 것은 여전히 마지막으로 저장된 가방입니다." if native else
-                "패킷 캡처 수신 대기가 준비되었습니다. 전체 가방을 가져오려면 게임에 로그인하세요; 현재 표시되는 것은 여전히 마지막으로 저장된 가방입니다."
+                state.message + "\n" + self._t(
+                    "home.sync.detail.capturing_suffix",
+                    "请进入游戏场景，等待同步完成；当前显示的仍是上次保存的背包。")
+                if native else
+                self._t("home.sync.detail.capturing_packet",
+                        "抓包监听已就绪，请登录游戏以获取完整背包；当前显示的仍是上次保存的背包。")
             )
         if detail is not None:
             self.window.home_sync_detail.setText(detail)
         badge = getattr(self.window, "home_sync_badge", None)
         if badge is not None:
             if self._maintenance:
-                title, tone = '플러그인 업데이트 중', 'active'
+                title, tone = '插件更新中', 'active'
             elif not online or not settings.auto_sync_enabled or settings.paused:
-                title, tone = "동기화 꺼짐", "neutral"
+                title, tone = "同步已关闭", "neutral"
             elif self._stopping:
-                title, tone = "마무리 중", "active"
+                title, tone = "收尾中", "active"
             elif self._stop_failed:
-                title, tone = "동기화 이상", "error"
+                title, tone = "同步异常", "error"
             elif self._retry_cancelled:
-                title, tone = "재시도 대기 중", "warning"
+                title, tone = "等待重试", "warning"
             elif native and battle:
-                title, tone = "전투 리포트 종료 대기 중", "warning"
+                title, tone = "等待战报结束", "warning"
             elif native and preparation == 'checking_game':
-                title, tone = "게임 감지", "active"
+                title, tone = "检测游戏", "active"
             elif native and preparation == 'waiting_game_exit':
-                title, tone = "게임 종료 대기 중", "warning"
+                title, tone = "等待退出游戏", "warning"
             elif native and preparation == 'waiting_deployment':
-                title, tone = "배포 대기 중", "warning"
+                title, tone = "等待部署", "warning"
             elif native and preparation == 'waiting_game':
-                title, tone = "게임 대기 중", "warning"
+                title, tone = "等待游戏", "warning"
             elif not native and self._process is None:
-                title, tone = "게임 대기 중", "warning"
+                title, tone = "等待游戏", "warning"
             elif self._recovery.waiting:
-                title, tone = "복구 대기 중", "warning"
+                title, tone = "等待恢复", "warning"
             elif state and state.phase == "error":
-                title, tone = "동기화 이상", "error"
+                title, tone = "同步异常", "error"
             elif native and preparation == 'waiting_component':
-                title, tone = "컴포넌트 대기 중", "warning"
+                title, tone = "等待组件", "warning"
             elif state and state.phase == "stopped" and not service.is_running:
-                title, tone = "동기화 중지됨", "warning"
+                title, tone = "同步已停止", "warning"
             elif state and state.phase == "listening" and state.source_snapshot_ready:
-                title, tone = "지속 수신 대기", "success"
+                title, tone = "持续监听", "success"
             elif state and state.phase in {"collecting", "saving"}:
-                title, tone = "동기화 중", "active"
+                title, tone = "同步中", "active"
             else:
-                title, tone = "가방 대기 중", "warning"
+                title, tone = "等待背包", "warning"
+            # 角标标题属于无参数短标签，按目录原文取词；未登记时仍显示原中文。
+            title = ui_enum_text(getattr(self, 'text_catalog', None), title)
             if badge.text() != title:
-                from src.ui.dashboard_widgets import set_status_badge
+                from src.ui.common.dashboard_widgets import set_status_badge
                 set_status_badge(badge, title, tone)
             header = getattr(self.window, "status_lbl", None)
             if header is not None:

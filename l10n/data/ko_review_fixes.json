@@ -1,0 +1,1187 @@
+{
+ "meta": {
+  "format": "nte-ko-review-fixes/1",
+  "source": "packs/ko-KR.pre-review.json (sha256 bf536a988c2fab8e...)",
+  "by": "work/review/make_review_fixes.py (reviewer)",
+  "applied_by": "tools/apply_review_fixes.py",
+  "note": "per-key final text of rebuild step 2; 'was' must equal the current pack text, otherwise apply_review_fixes refuses the key. Rebuild step 4 (tools/apply_awakening_fixes.py, data/ko_awakening_fixes.json) rewrites the 2 keys whose reason says SUPERSEDED: their 'ko' is an intermediate awakening notation and step 4's 'was'"
+ },
+ "fixes": {
+  "warehouse.page.on_warehouse_state_applied.warehouse_hint": {
+   "zh": "修改已提交，当前页面暂按核心组件接受结果显示；收到后续稳定快照时将自动刷新。",
+   "was": "수정이 제출되었으며, 현재 페이지는 코어 구성 요소가 수락한 결과를 임시로 표시합니다. 후속 안정 스냅샷을 받으면 자동으로 새로 고쳐집니다.",
+   "ko": "수정이 제출되었으며, 현재 페이지는 코어 컴포넌트가 수락한 결과를 임시로 표시합니다. 후속 안정 스냅샷을 받으면 자동으로 새로 고쳐집니다.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "ui.controllers.render.button_2": {
+   "zh": "先核对同步条件；组件已准备好且清理完成时恢复同步，无需重选工作模式。",
+   "was": "먼저 동기화 조건을 대조합니다. 구성 요소가 준비되고 정리가 완료되면 동기화를 재개하며, 작업 모드를 다시 선택할 필요가 없습니다.",
+   "ko": "먼저 동기화 조건을 대조합니다. 컴포넌트가 준비되고 정리가 완료되면 동기화를 재개하며, 작업 모드를 다시 선택할 필요가 없습니다.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "ui.settings.work_mode_card.mode_confirmations_5": {
+   "zh": "停止后台连接；游戏退出后清理已部署组件。",
+   "was": "백그라운드 연결을 중지합니다. 게임 종료 후 배포된 구성 요소를 정리합니다.",
+   "ko": "백그라운드 연결을 중지합니다. 게임 종료 후 배포된 컴포넌트를 정리합니다.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "ui.settings.work_mode_card.mode_confirmations_11": {
+   "zh": "停止原生连接；游戏退出后清理已部署组件。",
+   "was": "네이티브 연결을 중지합니다. 게임 종료 후 배포된 구성 요소를 정리합니다.",
+   "ko": "네이티브 연결을 중지합니다. 게임 종료 후 배포된 컴포넌트를 정리합니다.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "ui.settings.work_mode_card.mode_descriptions_2": {
+   "zh": "以上功能 + 基础同步/抓包 + 鼠标或手柄扫描；不使用游戏组件。",
+   "was": "위 기능 + 기본 동기화/패킷 캡처 + 마우스 또는 게임패드 스캔; 게임 구성 요소는 사용하지 않습니다.",
+   "ko": "위 기능 + 기본 동기화/패킷 캡처 + 마우스 또는 게임패드 스캔; 게임 컴포넌트는 사용하지 않습니다.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "ui.battle_report.build_report.help_text_text": {
+   "zh": "使用游戏内组件采集战斗；采集期间暂停背包同步，结束后自动恢复。悬浮窗只在当前采集会话中显示。",
+   "was": "게임 내 구성 요소로 전투를 수집합니다. 수집 중에는 가방 동기화가 일시 중지되며 종료 후 자동으로 재개됩니다. 오버레이는 현재 수집 세션에서만 표시됩니다.",
+   "ko": "게임 내 컴포넌트로 전투를 수집합니다. 수집 중에는 가방 동기화가 일시 중지되며 종료 후 자동으로 재개됩니다. 오버레이는 현재 수집 세션에서만 표시됩니다.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "home.page.home_sync_help.native": {
+   "zh": "1. 开启“自动同步”，按提示准备组件；若需部署，先退出游戏（Loader 还需退出启动器）。\n2. 登录并进入游戏场景，等待背包和角色数据保存。\n3. 数据未更新？点“重启同步”；仍有问题时看“检测详情”。",
+   "was": "1. “자동 동기화”를 켜고 안내에 따라 구성 요소를 준비하세요; 배포가 필요하면 먼저 게임을 종료하세요 (Loader는 런처도 종료해야 함).\n2. 로그인해 게임 장면에 진입하고 가방과 캐릭터 데이터가 저장될 때까지 기다리세요.\n3. 데이터가 갱신되지 않나요? “동기화 재시작”을 클릭하세요; 문제가 계속되면 “검사 상세”를 확인하세요.",
+   "ko": "1. “자동 동기화”를 켜고 안내에 따라 컴포넌트를 준비하세요; 배포가 필요하면 먼저 게임을 종료하세요 (Loader는 런처도 종료해야 함).\n2. 로그인해 게임 장면에 진입하고 가방과 캐릭터 데이터가 저장될 때까지 기다리세요.\n3. 데이터가 갱신되지 않나요? “동기화 재시작”을 클릭하세요; 문제가 계속되면 “검사 상세”를 확인하세요.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "home.page.sync_guidance.permission_denied": {
+   "zh": "原因：程序没有权限启动组件或写入账号数据。\n处理：检查程序和账号数据目录权限，并尝试以管理员身份运行。",
+   "was": "원인: 프로그램에 구성 요소를 시작하거나 계정 데이터를 기록할 권한이 없습니다.\n처리: 프로그램과 계정 데이터 디렉터리 권한을 확인하고 관리자 권한으로 실행해 보세요.",
+   "ko": "원인: 프로그램에 컴포넌트를 시작하거나 계정 데이터를 기록할 권한이 없습니다.\n처리: 프로그램과 계정 데이터 디렉터리 권한을 확인하고 관리자 권한으로 실행해 보세요.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "home.page.sync_guidance.unclassified": {
+   "zh": "原因：背包同步组件发生未分类错误。\n处理：先停止并重新启动同步；仍失败时查看检测详情和账号日志，并反馈错误码。",
+   "was": "원인: 가방 동기화 구성 요소에서 분류되지 않은 오류가 발생했습니다.\n처리: 먼저 동기화를 중지했다가 다시 시작하세요; 그래도 실패하면 검사 상세 정보와 계정 로그를 확인하고 오류 코드를 제보해 주세요.",
+   "ko": "원인: 가방 동기화 컴포넌트에서 분류되지 않은 오류가 발생했습니다.\n처리: 먼저 동기화를 중지했다가 다시 시작하세요; 그래도 실패하면 검사 상세 정보와 계정 로그를 확인하고 오류 코드를 제보해 주세요.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "components.upgrade_guide.detail.redeploy": {
+   "zh": "先关闭游戏和启动器，清理旧组件，再部署当前版本。",
+   "was": "먼저 게임과 런처를 종료하고 이전 구성 요소를 정리한 뒤, 현재 버전을 배포하세요.",
+   "ko": "먼저 게임과 런처를 종료하고 이전 컴포넌트를 정리한 뒤, 현재 버전을 배포하세요.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "integration.loader_workspace.issue.component_mismatch": {
+   "zh": "Loader 运行目录组件不匹配：{relative}",
+   "was": "Loader 실행 디렉터리 구성 요소 불일치: {relative}",
+   "ko": "Loader 실행 디렉터리 컴포넌트 불일치: {relative}",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "integration.loader_workspace.issue.missing_component": {
+   "zh": "Loader 运行目录尚未准备组件：{relative}",
+   "was": "Loader 실행 디렉터리에 아직 준비되지 않은 구성 요소: {relative}",
+   "ko": "Loader 실행 디렉터리에 아직 준비되지 않은 컴포넌트: {relative}",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.features.battle_report.hits.buff_dialog.show_for_hit.fb90938a2": {
+   "zh": "事件 ID：{event_id}\n序号：{sequence}\nAbility：{value}\nGE：{value_2}\n组件：{value_3}\n攻击类型：{value_4}\n伤害属性：{value_5}\n目标 ID：{value_6}\nHP：{hp_before} → {hp_after}\nBuff口径：原始逐击归属；公式另按正式来源角色消费属性。\n",
+   "was": "이벤트 ID: {event_id}\n순번: {sequence}\nAbility: {value}\nGE: {value_2}\n구성 요소: {value_3}\n공격 유형: {value_4}\n피해 속성: {value_5}\n대상 ID: {value_6}\nHP: {hp_before} → {hp_after}\nBuff 기준: 원본 히트별 귀속; 공식은 별도로 정식 출처 캐릭터 기준으로 속성을 소비합니다.\n",
+   "ko": "이벤트 ID: {event_id}\n순번: {sequence}\nAbility: {value}\nGE: {value_2}\n컴포넌트: {value_3}\n공격 유형: {value_4}\n피해 속성: {value_5}\n대상 ID: {value_6}\nHP: {hp_before} → {hp_after}\nBuff 기준: 원본 히트별 귀속; 공식은 별도로 정식 출처 캐릭터 기준으로 속성을 소비합니다.\n",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.services.battle_report.analysis.native_page.load.t158e150f": {
+   "zh": "战报页面需要支持数据库直读的分析组件，请部署配套版本后重试",
+   "was": "전투 리포트 페이지에는 데이터베이스 직접 읽기를 지원하는 분석 구성 요소가 필요합니다. 호환 버전을 배포한 뒤 다시 시도하세요",
+   "ko": "전투 리포트 페이지에는 데이터베이스 직접 읽기를 지원하는 분석 컴포넌트가 필요합니다. 호환 버전을 배포한 뒤 다시 시도하세요",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.services.equipment.assembly.execution.execute_plan.t465c123d": {
+   "zh": "核心组件没有返回装配后的新稳定快照",
+   "was": "코어 구성 요소가 장착 후 새 안정 스냅샷을 반환하지 않았습니다",
+   "ko": "코어 컴포넌트가 장착 후 새 안정 스냅샷을 반환하지 않았습니다",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.services.inventory.management.warehouse_state_management.apply.t9f486678": {
+   "zh": "正在检查背包同步状态和核心组件能力…",
+   "was": "가방 동기화 상태와 코어 구성 요소 기능을 확인하는 중…",
+   "ko": "가방 동기화 상태와 코어 컴포넌트 기능을 확인하는 중…",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.analysis_core.analysis_core_release.create_bundled_analysis_client.tde970cd5": {
+   "zh": "独立分析组件不完整，请重新部署",
+   "was": "독립 분석 구성 요소가 불완전합니다. 다시 배포하세요",
+   "ko": "독립 분석 컴포넌트가 불완전합니다. 다시 배포하세요",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.analysis_core.analysis_core_release.create_bundled_analysis_client.t230a7e94": {
+   "zh": "独立分析组件版本或哈希不匹配",
+   "was": "독립 분석 구성 요소의 버전 또는 해시가 일치하지 않습니다",
+   "ko": "독립 분석 컴포넌트의 버전 또는 해시가 일치하지 않습니다",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.analysis_core.analysis_core_release.create_bundled_analysis_client.t5bae560d": {
+   "zh": "独立分析组件能力清单无效",
+   "was": "독립 분석 구성 요소의 기능 목록이 유효하지 않습니다",
+   "ko": "독립 분석 컴포넌트의 기능 목록이 유효하지 않습니다",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.analysis_core.analysis_core_release.create_bundled_analysis_client.tf470e5e4": {
+   "zh": "独立分析组件或静态数据集清单无效",
+   "was": "독립 분석 구성 요소 또는 정적 데이터셋 매니페스트가 유효하지 않습니다",
+   "ko": "독립 분석 컴포넌트 또는 정적 데이터셋 매니페스트가 유효하지 않습니다",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.analysis_core.nte_analysis_core.init.t9f318269": {
+   "zh": "缺少独立分析核心，请重新部署分析组件",
+   "was": "독립 분석 코어가 없습니다. 분석 구성 요소를 다시 배포하세요",
+   "ko": "독립 분석 코어가 없습니다. 분석 컴포넌트를 다시 배포하세요",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.analysis_core.nte_analysis_core.load_battle_page.tcf032569": {
+   "zh": "分析组件尚不支持数据库直读，请部署对应版本",
+   "was": "분석 구성 요소가 아직 데이터베이스 직접 읽기를 지원하지 않습니다. 해당 버전을 배포하세요",
+   "ko": "분석 컴포넌트가 아직 데이터베이스 직접 읽기를 지원하지 않습니다. 해당 버전을 배포하세요",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.analysis_core.projection_client.project_plan_batch.t3230ca8f": {
+   "zh": "已部署的分析组件不支持批量候选投影",
+   "was": "배포된 분석 구성 요소가 일괄 후보 투영을 지원하지 않습니다",
+   "ko": "배포된 분석 컴포넌트가 일괄 후보 투영을 지원하지 않습니다",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.battle_analysis.editor_facts.load_editor_facts.t08386d5d": {
+   "zh": "战报编辑事实需要配套数据库直读分析组件",
+   "was": "전투 리포트 편집 사실에는 짝을 이루는 데이터베이스 직접 읽기 분석 구성 요소가 필요합니다",
+   "ko": "전투 리포트 편집 사실에는 짝을 이루는 데이터베이스 직접 읽기 분석 컴포넌트가 필요합니다",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.battle_analysis.native_battle_compute.compute_battle_batch.t6529300e": {
+   "zh": "已部署的分析组件不支持扩展战报计算",
+   "was": "배포된 분석 구성 요소가 확장 전투 리포트 계산을 지원하지 않습니다",
+   "ko": "배포된 분석 컴포넌트가 확장 전투 리포트 계산을 지원하지 않습니다",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "auto.integrations.components.native_files.cleanup_manual_native_plugin.f638da1a4": {
+   "zh": "{relative} 在核对后发生变化，已保留剩余组件。",
+   "was": "{relative}이(가) 대조 후 변경되어 남은 구성 요소는 유지했습니다.",
+   "ko": "{relative}이(가) 대조 후 변경되어 남은 컴포넌트는 유지했습니다.",
+   "reason": "组件 = 컴포넌트 (glossary_240 ko, style_ko.txt section 6; 2.4.0 pack uses 컴포넌트 in 287 entries). These 26 TM candidates said 구성 요소, so e.g. 独立分析组件 read 독립 분석 컴포넌트 in one message and 독립 분석 구성 요소 in the next; particles unchanged (both end in a vowel)",
+   "category": "term"
+  },
+  "ui.battle_report.export_selected_reports.target_selected_filter": {
+   "zh": "导出战报包",
+   "was": "전투 리포트 패키지 내보내기",
+   "ko": "전투 리포트 팩 내보내기",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "ui.battle_report.import_report_bundle.source_selected_filter": {
+   "zh": "读取战报包",
+   "was": "전투 리포트 패키지 읽기",
+   "ko": "전투 리포트 팩 읽기",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "ui.battle_report.show_transfer_dialog.qmessagebox_2": {
+   "zh": "请先结束当前采集，再导出或读取战报包。",
+   "was": "먼저 현재 수집을 종료한 뒤 전투 리포트 패키지를 내보내거나 읽으세요.",
+   "ko": "먼저 현재 수집을 종료한 뒤 전투 리포트 팩을 내보내거나 읽으세요.",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "ui.battle_report.show_transfer_dialog.self": {
+   "zh": "打开战报包页面失败",
+   "was": "전투 리포트 패키지 페이지 열기 실패",
+   "ko": "전투 리포트 팩 페이지 열기 실패",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "ui.battle_report.import_report_bundle.dialog": {
+   "zh": "读取战报包失败：{error}",
+   "was": "전투 리포트 패키지 읽기 실패: {error}",
+   "ko": "전투 리포트 팩 읽기 실패: {error}",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.features.battle_report.controller.export_selected_reports.t86b0c4fd": {
+   "zh": "NTE 战报包 (*.ntebr)",
+   "was": "NTE 전투 리포트 패키지 (*.ntebr)",
+   "ko": "NTE 전투 리포트 팩 (*.ntebr)",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.prepare_import_row_graph.tfa3370a4": {
+   "zh": "战报包缺少唯一原始战报行",
+   "was": "전투 리포트 번들에 유일한 원본 전투 리포트 행이 없습니다",
+   "ko": "전투 리포트 팩에 유일한 원본 전투 리포트 행이 없습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.prepare_import_row_graph.t5f8c62cc": {
+   "zh": "战报包来源账号信息不完整",
+   "was": "전투 리포트 번들의 출처 계정 정보가 불완전합니다",
+   "ko": "전투 리포트 팩의 출처 계정 정보가 불완전합니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.prepare_import_row_graph.t08444eaa": {
+   "zh": "战报包必须为每个角色提供唯一固化配装",
+   "was": "전투 리포트 번들은 캐릭터마다 유일한 고정화 장비 세팅을 제공해야 합니다",
+   "ko": "전투 리포트 팩은 캐릭터마다 유일한 고정화 장비 세팅을 제공해야 합니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.validate_bundle.t6a8b8694": {
+   "zh": "战报包内部格式版本不受支持",
+   "was": "전투 리포트 번들의 내부 형식 버전을 지원하지 않습니다",
+   "ko": "전투 리포트 팩의 내부 형식 버전을 지원하지 않습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.validate_bundle.t6bbeb1c6": {
+   "zh": "战报包缺少 bundle 元数据",
+   "was": "전투 리포트 번들에 bundle 메타데이터가 없습니다",
+   "ko": "전투 리포트 팩에 bundle 메타데이터가 없습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.validate_bundle.t47e2bdb3": {
+   "zh": "战报包 bundle 元数据不完整",
+   "was": "전투 리포트 번들의 bundle 메타데이터가 불완전합니다",
+   "ko": "전투 리포트 팩의 bundle 메타데이터가 불완전합니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.validate_bundle.ta13059d0": {
+   "zh": "战报包中没有可导入记录",
+   "was": "전투 리포트 번들에 가져올 수 있는 기록이 없습니다",
+   "ko": "전투 리포트 팩에 가져올 수 있는 기록이 없습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.validate_bundle.tc1c14b1c": {
+   "zh": "战报包 manifest 记录数量不一致",
+   "was": "전투 리포트 번들의 manifest 기록 수가 일치하지 않습니다",
+   "ko": "전투 리포트 팩의 manifest 기록 수가 일치하지 않습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.prepare_import_row_graph.ta40ab410": {
+   "zh": "战报包固化配装行无效",
+   "was": "전투 리포트 번들의 고정화 장비 세팅 행이 잘못되었습니다",
+   "ko": "전투 리포트 팩의 고정화 장비 세팅 행이 잘못되었습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.prepare_import_row_graph.t90bc407a": {
+   "zh": "战报包固化配装必须是数组",
+   "was": "전투 리포트 번들의 고정화 장비 세팅은 배열이어야 합니다",
+   "ko": "전투 리포트 팩의 고정화 장비 세팅은 배열이어야 합니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.prepare_import_row_graph.tb474a2cc": {
+   "zh": "战报包固化配装 SHA-256 不匹配",
+   "was": "전투 리포트 번들의 고정화 장비 세팅 SHA-256이 일치하지 않습니다",
+   "ko": "전투 리포트 팩의 고정화 장비 세팅 SHA-256이 일치하지 않습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.prepare_import_row_graph.t73d51df8": {
+   "zh": "战报包固化配装来源无效",
+   "was": "전투 리포트 번들의 고정화 장비 세팅 출처가 잘못되었습니다",
+   "ko": "전투 리포트 팩의 고정화 장비 세팅 출처가 잘못되었습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.services.battle_report.history.transfer.validate_bundle.t132a29cf": {
+   "zh": "战报包缺少可导入数据库行",
+   "was": "전투 리포트 번들에 가져올 수 있는 데이터베이스 행이 없습니다",
+   "ko": "전투 리포트 팩에 가져올 수 있는 데이터베이스 행이 없습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.storage.sqlite.battle_report.battle_report_transfer_dao.normalize_transfer_report.t16f1c4da": {
+   "zh": "战报包记录必须是对象",
+   "was": "전투 리포트 패키지 기록은 객체여야 합니다",
+   "ko": "전투 리포트 팩 기록은 객체여야 합니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.storage.sqlite.battle_report.battle_report_transfer_dao.normalize_transfer_report.t96763d03": {
+   "zh": "战报包记录缺少数据库行",
+   "was": "전투 리포트 패키지 기록에 데이터베이스 행이 없습니다",
+   "ko": "전투 리포트 팩 기록에 데이터베이스 행이 없습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.storage.sqlite.battle_report.battle_report_transfer_dao.normalize_transfer_report.t427ddbde": {
+   "zh": "战报包包含不支持的数据表",
+   "was": "전투 리포트 패키지에 지원하지 않는 데이터 테이블이 있습니다",
+   "ko": "전투 리포트 팩에 지원하지 않는 데이터 테이블이 있습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.storage.sqlite.battle_report.battle_report_transfer_dao.normalize_transfer_report.tfe5f54aa": {
+   "zh": "战报包缺少原始摘要身份",
+   "was": "전투 리포트 패키지에 원본 요약 식별 정보가 없습니다",
+   "ko": "전투 리포트 팩에 원본 요약 식별 정보가 없습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.storage.sqlite.battle_report.battle_report_transfer_dao.normalize_transfer_report.tfe38ee7f": {
+   "zh": "战报包原始摘要必须是对象",
+   "was": "전투 리포트 패키지의 원본 요약은 객체여야 합니다",
+   "ko": "전투 리포트 팩의 원본 요약은 객체여야 합니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.storage.sqlite.battle_report.battle_report_transfer_dao.normalize_transfer_report.td9d1ab09": {
+   "zh": "战报包原始摘要 SHA-256 不匹配",
+   "was": "전투 리포트 패키지의 원본 요약 SHA-256이 일치하지 않습니다",
+   "ko": "전투 리포트 팩의 원본 요약 SHA-256이 일치하지 않습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.storage.sqlite.battle_report.battle_report_transfer_dao.normalize_transfer_report.t6c28705e": {
+   "zh": "战报包原始摘要 JSON 无效",
+   "was": "전투 리포트 패키지의 원본 요약 JSON이 잘못되었습니다",
+   "ko": "전투 리포트 팩의 원본 요약 JSON이 잘못되었습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.encode_battle_report_bundle.tcbaddc18": {
+   "zh": "战报包解压后内容过大",
+   "was": "전투 리포트 번들의 압축 해제 후 내용이 너무 큽니다",
+   "ko": "전투 리포트 팩의 압축 해제 후 내용이 너무 큽니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.tc69cb42a": {
+   "zh": "文件不是完整的 NTE 战报包",
+   "was": "파일이 완전한 NTE 전투 리포트 번들이 아닙니다",
+   "ko": "파일이 완전한 NTE 전투 리포트 팩이 아닙니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.td021767a": {
+   "zh": "文件不是 NTE 战报包",
+   "was": "파일이 NTE 전투 리포트 번들이 아닙니다",
+   "ko": "파일이 NTE 전투 리포트 팩이 아닙니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.tb0b28cf2": {
+   "zh": "战报包使用了当前版本不支持的编码",
+   "was": "전투 리포트 번들이 현재 버전에서 지원하지 않는 인코딩을 사용합니다",
+   "ko": "전투 리포트 팩이 현재 버전에서 지원하지 않는 인코딩을 사용합니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.t8a691551": {
+   "zh": "战报包内容过大",
+   "was": "전투 리포트 번들 내용이 너무 큽니다",
+   "ko": "전투 리포트 팩 내용이 너무 큽니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.tad3e5b1d": {
+   "zh": "战报包压缩长度校验失败",
+   "was": "전투 리포트 번들 압축 길이 검증 실패",
+   "ko": "전투 리포트 팩 압축 길이 검증 실패",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.tc50e11c0": {
+   "zh": "战报包压缩数据不完整",
+   "was": "전투 리포트 번들 압축 데이터가 불완전합니다",
+   "ko": "전투 리포트 팩 압축 데이터가 불완전합니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.td16a004c": {
+   "zh": "战报包包含无效的附加压缩数据",
+   "was": "전투 리포트 번들에 잘못된 추가 압축 데이터가 있습니다",
+   "ko": "전투 리포트 팩에 잘못된 추가 압축 데이터가 있습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.t44f5efe4": {
+   "zh": "战报包解压长度校验失败",
+   "was": "전투 리포트 번들 압축 해제 길이 검증 실패",
+   "ko": "전투 리포트 팩 압축 해제 길이 검증 실패",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.td31084b3": {
+   "zh": "战报包 SHA-256 校验失败",
+   "was": "전투 리포트 번들 SHA-256 검증 실패",
+   "ko": "전투 리포트 팩 SHA-256 검증 실패",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.t2ec53e02": {
+   "zh": "战报包顶层必须是对象",
+   "was": "전투 리포트 번들 최상위는 객체여야 합니다",
+   "ko": "전투 리포트 팩 최상위는 객체여야 합니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.encode_battle_report_bundle.t13d16fab": {
+   "zh": "战报包内容无法序列化",
+   "was": "전투 리포트 번들 내용을 직렬화할 수 없습니다",
+   "ko": "전투 리포트 팩 내용을 직렬화할 수 없습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.t3f175b35": {
+   "zh": "战报包解压失败",
+   "was": "전투 리포트 번들 압축 해제 실패",
+   "ko": "전투 리포트 팩 압축 해제 실패",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.decode_battle_report_bundle.t786000a6": {
+   "zh": "战报包内部不是有效的 UTF-8 JSON",
+   "was": "전투 리포트 번들 내부가 유효한 UTF-8 JSON이 아닙니다",
+   "ko": "전투 리포트 팩 내부가 유효한 UTF-8 JSON이 아닙니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.read_battle_report_bundle.t01b13829": {
+   "zh": "战报包文件过大",
+   "was": "전투 리포트 번들 파일이 너무 큽니다",
+   "ko": "전투 리포트 팩 파일이 너무 큽니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.read_battle_report_bundle.tef8bf85f": {
+   "zh": "无法读取战报包",
+   "was": "전투 리포트 번들을 읽을 수 없습니다",
+   "ko": "전투 리포트 팩을 읽을 수 없습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "auto.integrations.capture.battle_report_bundle.write_battle_report_bundle_atomic.t5a796999": {
+   "zh": "无法原子写入战报包",
+   "was": "전투 리포트 번들을 원자적으로 기록할 수 없습니다",
+   "ko": "전투 리포트 팩을 원자적으로 기록할 수 없습니다",
+   "reason": "战报包 = 전투 리포트 팩 (glossary_240; the page title ui.battle_report.build.title and the button ui.battle_report.init.self_6 say 팩) - the pack mixed 팩 (2) / 패키지 (14) / 번들 (27) for the same file; particles adjusted to the final consonant of 팩 (를->을, 가->이, 는->은, 와->과, 로->으로)",
+   "category": "term"
+  },
+  "ui.inventory.preview_nte_core_assemble_role.caption": {
+   "zh": "当前已保存方案来自视觉扫描快照，装备 UID 是视觉扫描生成的临时标识；极速装配只能写入抓包同步（nte_core）提供的游戏原生 UID。\n\n为避免写入错误装备，可以改用逐步自动装配。若要使用极速装配，请完成一次背包同步，再重新计算并保存该角色的方案。",
+   "was": "현재 저장된 방안은 비전 스캔 스냅샷에서 왔으며, 장비 UID는 비전 스캔이 생성한 임시 식별자입니다. 고속 장착은 패킷 캡처 동기화(nte_core)가 제공하는 게임 원본 UID만 기록할 수 있습니다.\n\n잘못된 장비 기록을 피하려면 단계별 자동 장착을 사용할 수 있습니다. 고속 장착을 사용하려면 가방 동기화를 한 번 완료한 뒤이 캐릭터의 방안을 다시 계산하고 저장하세요.",
+   "ko": "현재 저장된 방안은 비주얼 스캔 스냅샷에서 왔으며, 장비 UID는 비주얼 스캔이 생성한 임시 식별자입니다. 고속 장착은 패킷 캡처 동기화(nte_core)가 제공하는 게임 네이티브 UID만 기록할 수 있습니다.\n\n잘못된 장비 기록을 피하려면 단계별 자동 장착을 사용할 수 있습니다. 고속 장착을 사용하려면 가방 동기화를 한 번 완료한 뒤 이 캐릭터의 방안을 다시 계산하고 저장하세요.",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축) | 视觉扫描 = 비주얼 스캔 (glossary_240 全量视觉扫描 = 전체 비주얼 스캔, the scan entry button scanning.workflow.entry.full_visual_scan); the pack mixed 비주얼 (6) / 비전 (7) / 시각 (2) for the same feature | missing word space (glued words)",
+   "category": "term+whitespace"
+  },
+  "battle_report.explanation.projection.unavailable": {
+   "zh": "本击未生成原生 Buff 投影详情；公式结果保持已计算值。",
+   "was": "이 히트의 원본 Buff 투영 상세가 생성되지 않았습니다; 공식 결과는 이미 계산된 값을 유지합니다.",
+   "ko": "이 히트의 네이티브 Buff 투영 상세가 생성되지 않았습니다; 공식 결과는 이미 계산된 값을 유지합니다.",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.features.battle_report.editing.dialog.note_text.f7ad7a6c": {
+   "zh": "本场未取得完整原生背包，空幕/驱动使用毕业模板假定。可修改养成，并计算逐击和属性收益；模板聚合装备只读。",
+   "was": "이번 전투는 완전한 원본 가방을 가져오지 못해 콘솔/드라이브에 졸업 템플릿 가정을 사용합니다. 육성을 수정하고 히트별·속성 이득을 계산할 수 있습니다. 템플릿 집계 장비는 읽기 전용입니다.",
+   "ko": "이번 전투는 완전한 네이티브 가방을 가져오지 못해 콘솔/드라이브에 졸업 템플릿 가정을 사용합니다. 육성을 수정하고 히트별·속성 이득을 계산할 수 있습니다. 템플릿 집계 장비는 읽기 전용입니다.",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.services.allocation.execution.allocation_solver.solve_allocation_context.te00ac3c8": {
+   "zh": "既有分配策略返回了重复的原生装备 UID",
+   "was": "기존 분배 전략이 중복된 원본 장비 UID를 반환했습니다",
+   "ko": "기존 분배 전략이 중복된 네이티브 장비 UID를 반환했습니다",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.services.allocation.execution.allocation_solver.solve_allocation_context.t8d2764e0": {
+   "zh": "官方配装预设未参与选优；跨角色原生 UID 不重复",
+   "was": "공식 장비 세팅 프리셋은 선별에 참여하지 않음; 캐릭터 간 원본 UID 중복 없음",
+   "ko": "공식 장비 세팅 프리셋은 선별에 참여하지 않음; 캐릭터 간 네이티브 UID 중복 없음",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.services.inventory.sync.runtime.snapshot_listening_message.ta05110c5": {
+   "zh": "当前为视觉扫描库存，正在等待原生背包同步；视觉扫描不提供角色实例",
+   "was": "현재는 비전 스캔 인벤토리입니다. 원본 가방 동기화를 기다리는 중이며, 비전 스캔은 캐릭터 인스턴스를 제공하지 않습니다",
+   "ko": "현재는 비주얼 스캔 인벤토리입니다. 네이티브 가방 동기화를 기다리는 중이며, 비주얼 스캔은 캐릭터 인스턴스를 제공하지 않습니다",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축) | 视觉扫描 = 비주얼 스캔 (glossary_240 全量视觉扫描 = 전체 비주얼 스캔, the scan entry button scanning.workflow.entry.full_visual_scan); the pack mixed 비주얼 (6) / 비전 (7) / 시각 (2) for the same feature",
+   "category": "term"
+  },
+  "auto.services.inventory.sync.runtime.snapshot_listening_message.t7d9f61f6": {
+   "zh": "当前库存来源尚不支持原生角色身份，正在等待原生背包同步",
+   "was": "현재 인벤토리 출처는 아직 원본 캐릭터 식별을 지원하지 않습니다. 원본 가방 동기화를 기다리는 중",
+   "ko": "현재 인벤토리 출처는 아직 네이티브 캐릭터 식별을 지원하지 않습니다. 네이티브 가방 동기화를 기다리는 중",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축) | 原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.services.inventory.sync.runtime.snapshot_listening_message.t2fc56e2d": {
+   "zh": "已收到原生背包",
+   "was": "원본 가방을 받았습니다",
+   "ko": "네이티브 가방을 받았습니다",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.services.inventory.sync.runtime.snapshot_listening_message.td3687e1a": {
+   "zh": "当前已保存原生背包",
+   "was": "현재 원본 가방이 저장되어 있습니다",
+   "ko": "현재 네이티브 가방이 저장되어 있습니다",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.domain.battle_report.build.inputs.module.t53c7f719": {
+   "zh": "毕业模板假定（缺少原生背包）",
+   "was": "졸업 템플릿 가정 (원본 가방 없음)",
+   "ko": "졸업 템플릿 가정 (네이티브 가방 없음)",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.domain.battle_report.build.inputs.module.t5b911f19": {
+   "zh": "未取得完整原生背包，本场使用毕业模板假定空幕/驱动进行计算；实测战报已保留。",
+   "was": "완전한 원본 가방을 가져오지 못해 이번 전투는 졸업 템플릿으로 가정한 콘솔/드라이브로 계산합니다. 실측 전투 리포트는 그대로 보존됩니다.",
+   "ko": "완전한 네이티브 가방을 가져오지 못해 이번 전투는 졸업 템플릿으로 가정한 콘솔/드라이브로 계산합니다. 실측 전투 리포트는 그대로 보존됩니다.",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.storage.sqlite.battle_report.battle_axis_dao.finalize_battle_axis_capture.t72b9324d": {
+   "zh": "战报只能保存完整的游戏原生背包快照",
+   "was": "전투 리포트에는 완전한 게임 원본 가방 스냅샷만 저장할 수 있습니다",
+   "ko": "전투 리포트에는 완전한 게임 네이티브 가방 스냅샷만 저장할 수 있습니다",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "auto.storage.sqlite.equipment.loadout_plan_write_dao.replace_active_loadout_plans.tbd3b6080": {
+   "zh": "真实装配项必须使用正整数原生 UID",
+   "was": "실제 장착 항목은 양의 정수 원본 UID를 사용해야 합니다",
+   "ko": "실제 장착 항목은 양의 정수 네이티브 UID를 사용해야 합니다",
+   "reason": "原生 = 네이티브 (261 entries; e.g. 请先获取原生背包快照 -> 네이티브 가방 스냅샷). These TM candidates said 원본 (= 原始/original), so the same native backpack/UID read 네이티브 in one message and 원본 in the next, and 원본 collides with 原始 (원본 피해, 원본 축)",
+   "category": "term"
+  },
+  "ui.inventory.preview_nte_core_assemble_all_roles.caption": {
+   "zh": "当前方案来自视觉扫描，无法取得极速装配所需的游戏装备标识。\n\n请使用逐步自动装配。若要使用极速装配，请先完成一次原生背包同步，再重新计算并保存方案。",
+   "was": "현재 방안은 시각 스캔으로 만들어져, 고속 장착에 필요한 게임 장비 식별자를 얻을 수 없습니다.\n\n단계별 자동 장착을 사용하세요. 고속 장착을 사용하려면 먼저 네이티브 가방 동기화를 한 번 완료하고, 방안을 다시 계산하고 저장하세요.",
+   "ko": "현재 방안은 비주얼 스캔으로 만들어져, 고속 장착에 필요한 게임 장비 식별자를 얻을 수 없습니다.\n\n단계별 자동 장착을 사용하세요. 고속 장착을 사용하려면 먼저 네이티브 가방 동기화를 한 번 완료하고, 방안을 다시 계산하고 저장하세요.",
+   "reason": "视觉扫描 = 비주얼 스캔 (glossary_240 全量视觉扫描 = 전체 비주얼 스캔, the scan entry button scanning.workflow.entry.full_visual_scan); the pack mixed 비주얼 (6) / 비전 (7) / 시각 (2) for the same feature",
+   "category": "term"
+  },
+  "ui.app.switch_account.qmessagebox_3": {
+   "zh": "视觉任务运行中",
+   "was": "비전 작업 실행 중",
+   "ko": "비주얼 작업 실행 중",
+   "reason": "视觉扫描 = 비주얼 스캔 (glossary_240 全量视觉扫描 = 전체 비주얼 스캔, the scan entry button scanning.workflow.entry.full_visual_scan); the pack mixed 비주얼 (6) / 비전 (7) / 시각 (2) for the same feature",
+   "category": "term"
+  },
+  "scanning.workflow.summary.vision_snapshot": {
+   "zh": "\n已写入视觉扫描库存快照 #{snapshot_id}；没有抓包快照时可用于计算和自动装配。",
+   "was": "\n비전 스캔 인벤토리 스냅샷 #{snapshot_id}을(를) 기록했습니다. 패킷 캡처 스냅샷이 없을 때 계산과 자동 장착에 사용할 수 있습니다.",
+   "ko": "\n비주얼 스캔 인벤토리 스냅샷 #{snapshot_id}을(를) 기록했습니다. 패킷 캡처 스냅샷이 없을 때 계산과 자동 장착에 사용할 수 있습니다.",
+   "reason": "视觉扫描 = 비주얼 스캔 (glossary_240 全量视觉扫描 = 전체 비주얼 스캔, the scan entry button scanning.workflow.entry.full_visual_scan); the pack mixed 비주얼 (6) / 비전 (7) / 시각 (2) for the same feature",
+   "category": "term"
+  },
+  "auto.app.facade.execute_vision_processing.t4a358519": {
+   "zh": "视觉解析必须显式提供截图目录",
+   "was": "비전 분석에는 스크린샷 디렉터리를 명시적으로 지정해야 합니다",
+   "ko": "비주얼 분석에는 스크린샷 디렉터리를 명시적으로 지정해야 합니다",
+   "reason": "视觉扫描 = 비주얼 스캔 (glossary_240 全量视觉扫描 = 전체 비주얼 스캔, the scan entry button scanning.workflow.entry.full_visual_scan); the pack mixed 비주얼 (6) / 비전 (7) / 시각 (2) for the same feature",
+   "category": "term"
+  },
+  "auto.features.scanning.workflow.on_gamepad_error.t222af6e0": {
+   "zh": "全量视觉扫描失败",
+   "was": "전체 비전 스캔 실패",
+   "ko": "전체 비주얼 스캔 실패",
+   "reason": "视觉扫描 = 비주얼 스캔 (glossary_240 全量视觉扫描 = 전체 비주얼 스캔, the scan entry button scanning.workflow.entry.full_visual_scan); the pack mixed 비주얼 (6) / 비전 (7) / 시각 (2) for the same feature",
+   "category": "term"
+  },
+  "auto.services.inventory.scanning.vision_snapshot.stats.tddae71e2": {
+   "zh": "视觉扫描驱动缺少词条列表",
+   "was": "비전 스캔 드라이브에 스탯 목록이 없습니다",
+   "ko": "비주얼 스캔 드라이브에 스탯 목록이 없습니다",
+   "reason": "视觉扫描 = 비주얼 스캔 (glossary_240 全量视觉扫描 = 전체 비주얼 스캔, the scan entry button scanning.workflow.entry.full_visual_scan); the pack mixed 비주얼 (6) / 비전 (7) / 시각 (2) for the same feature",
+   "category": "term"
+  },
+  "auto.services.inventory.sync.runtime.snapshot_waiting_message.ta655a040": {
+   "zh": "当前为视觉扫描库存，不提供角色实例",
+   "was": "현재는 시각 스캔 기반 인벤토리로, 캐릭터 인스턴스를 제공하지 않습니다",
+   "ko": "현재는 비주얼 스캔 기반 인벤토리로, 캐릭터 인스턴스를 제공하지 않습니다",
+   "reason": "视觉扫描 = 비주얼 스캔 (glossary_240 全量视觉扫描 = 전체 비주얼 스캔, the scan entry button scanning.workflow.entry.full_visual_scan); the pack mixed 비주얼 (6) / 비전 (7) / 시각 (2) for the same feature",
+   "category": "term"
+  },
+  "battle_report.hit_inspection.attribute.current_hp": {
+   "zh": "当前生命",
+   "was": "현재 생명력",
+   "ko": "현재 HP",
+   "reason": "生命/生命值 = HP (nanoka official 生命值 = HP; glossary 生命 = HP; 156 entries). In the hit inspector the neighbours already read 최대 HP / 정산 전 HP / HP 상한 / 관측 최대 HP, so 현재 생명력 / 정산 후 생명 / 서버 정산 생명력 mixed two words for one value",
+   "category": "term"
+  },
+  "battle_report.hit_inspection.evidence.life_snapshot": {
+   "zh": "战报原始生命证据",
+   "was": "전투 리포트 원시 생명력 증거",
+   "ko": "전투 리포트 원시 HP 증거",
+   "reason": "生命/生命值 = HP (nanoka official 生命值 = HP; glossary 生命 = HP; 156 entries). In the hit inspector the neighbours already read 최대 HP / 정산 전 HP / HP 상한 / 관측 최대 HP, so 현재 생명력 / 정산 후 생명 / 서버 정산 생명력 mixed two words for one value",
+   "category": "term"
+  },
+  "battle_report.hit_inspection.participant.hp_after": {
+   "zh": "结算后生命",
+   "was": "정산 후 생명",
+   "ko": "정산 후 HP",
+   "reason": "生命/生命值 = HP (nanoka official 生命值 = HP; glossary 生命 = HP; 156 entries). In the hit inspector the neighbours already read 최대 HP / 정산 전 HP / HP 상한 / 관측 최대 HP, so 현재 생명력 / 정산 후 생명 / 서버 정산 생명력 mixed two words for one value",
+   "category": "term"
+  },
+  "battle_report.native_evidence.native.victim_hp": {
+   "zh": "服务器结算生命：{hp}；采样阶段：{stage}",
+   "was": "서버 정산 생명력: {hp}; 샘플링 단계: {stage}",
+   "ko": "서버 정산 HP: {hp}; 샘플링 단계: {stage}",
+   "reason": "生命/生命值 = HP (nanoka official 生命值 = HP; glossary 生命 = HP; 156 entries). In the hit inspector the neighbours already read 최대 HP / 정산 전 HP / HP 상한 / 관측 최대 HP, so 현재 생명력 / 정산 후 생명 / 서버 정산 생명력 mixed two words for one value",
+   "category": "term"
+  },
+  "battle_report.native_evidence.native.victim_hp_times": {
+   "zh": "生命 / 上限采样时间（Unix 微秒）：{hp_time} / {max_hp_time}",
+   "was": "생명 / 상한 샘플링 시간(Unix 마이크로초): {hp_time} / {max_hp_time}",
+   "ko": "HP / 상한 샘플링 시간(Unix 마이크로초): {hp_time} / {max_hp_time}",
+   "reason": "生命/生命值 = HP (nanoka official 生命值 = HP; glossary 生命 = HP; 156 entries). In the hit inspector the neighbours already read 최대 HP / 정산 전 HP / HP 상한 / 관측 최대 HP, so 현재 생명력 / 정산 후 생명 / 서버 정산 생명력 mixed two words for one value",
+   "category": "term"
+  },
+  "battle_report.native_evidence.native.hp_note": {
+   "zh": "生命与上限按各自采样阶段展示，不拼成同一时点的前后血量。",
+   "was": "생명과 상한은 각자의 샘플링 단계에 따라 표시되며, 같은 시점의 전후 HP로 이어 붙이지 않습니다.",
+   "ko": "HP와 상한은 각자의 샘플링 단계에 따라 표시되며, 같은 시점의 전후 HP로 이어 붙이지 않습니다.",
+   "reason": "生命/生命值 = HP (nanoka official 生命值 = HP; glossary 生命 = HP; 156 entries). In the hit inspector the neighbours already read 최대 HP / 정산 전 HP / HP 상한 / 관측 최대 HP, so 현재 생명력 / 정산 후 생명 / 서버 정산 생명력 mixed two words for one value",
+   "category": "term"
+  },
+  "ui.battle_report.init.note": {
+   "zh": "生命上限变化会单独结算；原始逐击数据不改写。",
+   "was": "생명 상한 변화는 별도로 정산됩니다; 원시 히트별 데이터는 수정하지 않습니다.",
+   "ko": "HP 상한 변화는 별도로 정산됩니다; 원시 히트별 데이터는 수정하지 않습니다.",
+   "reason": "生命/生命值 = HP (nanoka official 生命值 = HP; glossary 生命 = HP; 156 entries). In the hit inspector the neighbours already read 최대 HP / 정산 전 HP / HP 상한 / 관측 최대 HP, so 현재 생명력 / 정산 후 생명 / 서버 정산 생명력 mixed two words for one value",
+   "category": "term"
+  },
+  "ui.battle_report.init.note_2": {
+   "zh": "结算值取同半场、同目标、同旧上限附近逐击中的最小剩余生命比例，再乘以上限下降量；未能解释的耗血会单独标记。",
+   "was": "정산 값은 같은 하프, 같은 대상, 같은 이전 상한 부근에서 히트별 최소 잔여 생명 비율을 취하며, 여기에 상한 감소량을 곱합니다. 설명되지 않은 HP 소모는 별도로 표시됩니다.",
+   "ko": "정산 값은 같은 하프, 같은 대상, 같은 이전 상한 부근에서 히트별 최소 잔여 HP 비율을 취하며, 여기에 상한 감소량을 곱합니다. 설명되지 않은 HP 소모는 별도로 표시됩니다.",
+   "reason": "生命/生命值 = HP (nanoka official 生命值 = HP; glossary 生命 = HP; 156 entries). In the hit inspector the neighbours already read 최대 HP / 정산 전 HP / HP 상한 / 관측 최대 HP, so 현재 생명력 / 정산 후 생명 / 서버 정산 생명력 mixed two words for one value",
+   "category": "term"
+  },
+  "auto.features.static_catalog.domain_pages.characters.page.module.t48068e75": {
+   "zh": "心灵",
+   "was": "심령",
+   "ko": "정신",
+   "reason": "心灵 (the PSYCHICALLY damage element, 7th entry of _ELEMENT_ORDER) is officially 정신: nanoka 1.5.4 心灵伤害 = 정신 피해 (character/1039.json, console.json, weapon/fork_Arachne.json); every other 心灵 entry already says 정신 (정신 피해/정신 저항/정신 관통). glossary_240 心灵 = 심령 (Global) is not official",
+   "category": "term"
+  },
+  "ui.toolbox.refresh_identification.identification_level": {
+   "zh": "鉴别 {level} {suffix}",
+   "was": "감정 {level} {suffix}",
+   "ko": "감별 {level} {suffix}",
+   "reason": "鉴别 (identification level) = 감별 in all 8 other entries (적용 감별 레벨, 감별 {native_level} (기본) ...); 감정 is 鉴定 (drive appraisal), a different feature",
+   "category": "term"
+  },
+  "ui.battle_report.build_marginal_benefit_sections.fork_note": {
+   "zh": "拆分弧盘常驻属性与技能机制收益；不要与团队 Buff 表重复相加。",
+   "was": "아크 상시 속성과 스킬 메커니즘 이득을 분리합니다; 파티 Buff 표와 중복해서 더하지 마세요.",
+   "ko": "아크 상시 속성과 스킬 메커니즘 이득을 분리합니다; 팀 Buff 표와 중복해서 더하지 마세요.",
+   "reason": "团队 Buff 表 refers to the section titled 团队 Buff 边际 = 팀 Buff 한계 이득 on the same page; all 23 other 团队 entries say 팀 (in-game party 파티 is 队伍 inside the game, not this table)",
+   "category": "term"
+  },
+  "ui.static_catalog.domain_pages.forks.components.event_labels_13": {
+   "zh": "发动支援技",
+   "was": "지원 스킬 발동",
+   "ko": "서포트 스킬 발동",
+   "reason": "支援技 here is BUFF_EVENT_QTE_BEGIN (forks/components.py:47-48), i.e. the QTE skill 援护技 (official_role/skill_names.py: qte = 援护技) = 서포트 스킬 (nanoka official, maintainer decision); 지원 스킬 is the glossary's rejected variant",
+   "category": "term"
+  },
+  "ui.static_catalog.domain_pages.forks.components.event_labels_14": {
+   "zh": "队伍发动支援技",
+   "was": "팀이 지원 스킬 발동",
+   "ko": "팀이 서포트 스킬 발동",
+   "reason": "支援技 here is BUFF_EVENT_QTE_BEGIN (forks/components.py:47-48), i.e. the QTE skill 援护技 (official_role/skill_names.py: qte = 援护技) = 서포트 스킬 (nanoka official, maintainer decision); 지원 스킬 is the glossary's rejected variant",
+   "category": "term"
+  },
+  "static_catalog.formulas.label.l234": {
+   "zh": "鸠火",
+   "was": "짐화",
+   "ko": "독염",
+   "reason": "鸠火 is a search alias (special.py _pigeon_fire aliases=('鸠火','残虹','鸩火层数')) for the common misspelling of 鸩火 = 독염 (nanoka 1036.json nouns.zankou_ultra_dot); 짐화 is an invented reading (no such name exists)",
+   "category": "term"
+  },
+  "static_catalog.formulas.label.l175": {
+   "zh": "魂相",
+   "was": "혼상",
+   "ko": "혼·상",
+   "reason": "element-pair alias written like its siblings 빛·령 / 령·주 / 주·암 / 암·혼 (l093/l123/l141/l155); glued 혼상/상빛 read as words",
+   "category": "style"
+  },
+  "static_catalog.formulas.label.l184": {
+   "zh": "相光",
+   "was": "상빛",
+   "ko": "상·빛",
+   "reason": "element-pair alias written like its siblings 빛·령 / 령·주 / 주·암 / 암·혼 (l093/l123/l141/l155); glued 혼상/상빛 read as words",
+   "category": "style"
+  },
+  "static_catalog.formulas.label.l195": {
+   "zh": "光灵相",
+   "was": "빛령상",
+   "ko": "빛·령·상",
+   "reason": "element-pair alias written like its siblings 빛·령 / 령·주 / 주·암 / 암·혼 (l093/l123/l141/l155); glued 혼상/상빛 read as words",
+   "category": "style"
+  },
+  "static_catalog.formulas.label.l204": {
+   "zh": "暗魂咒",
+   "was": "암혼주",
+   "ko": "암·혼·주",
+   "reason": "element-pair alias written like its siblings 빛·령 / 령·주 / 주·암 / 암·혼 (l093/l123/l141/l155); glued 혼상/상빛 read as words",
+   "category": "style"
+  },
+  "ui.battle_report.init.self": {
+   "zh": "Buff 详情",
+   "was": "버프 상세",
+   "ko": "Buff 상세",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "ui.battle_report.clear.summary_label": {
+   "zh": "当前没有可用的 Buff 推算。",
+   "was": "현재 사용할 수 있는 버프 추정이 없습니다.",
+   "ko": "현재 사용할 수 있는 Buff 추정이 없습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "ui.battle_report.build.buff_dialog_buff_layout": {
+   "zh": "Buff 审计",
+   "was": "버프 감사",
+   "ko": "Buff 감사",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "battle_report.hit_inspection.contributions.note": {
+   "zh": "上方实测写入与核心采用值是两个视角，不能把两者再次相加。\n当前直接证据范围：{coverage}；状态：{status}。\n应用列表并不覆盖所有 Buff。实测面板与各 Buff 的来源拆分是不同证据；模型关联不代表本击已实测应用，详见计算用途。",
+   "was": "위의 실측 기록과 코어 채택값은 서로 다른 두 관점이므로, 둘을 다시 합산해서는 안 됩니다.\n현재 직접 증거 범위: {coverage}; 상태: {status}.\n적용 목록이 모든 버프를 포괄하지는 않습니다. 실측 패널과 각 버프의 출처 분해는 서로 다른 증거입니다; 모델 연관이 이 히트에 실측 적용되었음을 의미하지는 않습니다. 자세한 내용은 계산 용도를 참고하세요.",
+   "ko": "위의 실측 기록과 코어 채택값은 서로 다른 두 관점이므로, 둘을 다시 합산해서는 안 됩니다.\n현재 직접 증거 범위: {coverage}; 상태: {status}.\n적용 목록이 모든 Buff를 포괄하지는 않습니다. 실측 패널과 각 Buff의 출처 분해는 서로 다른 증거입니다; 모델 연관이 이 히트에 실측 적용되었음을 의미하지는 않습니다. 자세한 내용은 계산 용도를 참고하세요.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "battle_report.buff_evidence.counterfactual.missing": {
+   "zh": "当前分析结果尚未生成逐 Buff 移除反事实。",
+   "was": "현재 분석 결과에는 아직 버프별 제거 반사실이 생성되지 않았습니다.",
+   "ko": "현재 분석 결과에는 아직 Buff별 제거 반사실이 생성되지 않았습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "battle_report.buff_evidence.counterfactual.partial_note": {
+   "zh": "部分数值不代表完整 Buff 收益或收益下限。",
+   "was": "일부 수치는 전체 버프 이득이나 이득 하한을 뜻하지 않습니다.",
+   "ko": "일부 수치는 전체 Buff 이득이나 이득 하한을 뜻하지 않습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "battle_report.projection.reason.target_missing": {
+   "zh": "缺少目标实例，敌方 Buff/Debuff 不跨目标推算",
+   "was": "대상 인스턴스 없음, 적 버프/디버프는 대상 간 추산하지 않음",
+   "ko": "대상 인스턴스 없음, 적 Buff/Debuff는 대상 간 추산하지 않음",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "battle_report.projection.reason.target_tags_missing": {
+   "zh": "缺少正式目标标签状态，条件 Buff 不推算",
+   "was": "정식 대상 태그 상태가 없어 조건부 버프를 추산하지 않음",
+   "ko": "정식 대상 태그 상태가 없어 조건부 Buff를 추산하지 않음",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "battle_report.projection.reason.tags_missing": {
+   "zh": "缺少正式标签状态，条件 Buff 不推算",
+   "was": "정식 태그 상태가 없어 조건부 버프를 추산하지 않음",
+   "ko": "정식 태그 상태가 없어 조건부 Buff를 추산하지 않음",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "battle_report.projection.reason.skill_tag_only": {
+   "zh": "该 Buff 修正只作用于指定技能伤害标签",
+   "was": "이 버프 보정은 지정한 스킬 피해 태그에만 적용됨",
+   "ko": "이 Buff 보정은 지정한 스킬 피해 태그에만 적용됨",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "battle_report.projection.reason.target_scope_mismatch": {
+   "zh": "{property} 与 Buff 作用对象不匹配",
+   "was": "{property}은(는) 버프 적용 대상과 일치하지 않음",
+   "ko": "{property}은(는) Buff 적용 대상과 일치하지 않음",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "static_catalog.fork_service.label.l06": {
+   "zh": "弧盘根 Buff 可精确关联 Buff/GE 资产；只有资产路径精确匹配时才返回 GA，不从描述文字猜技能。",
+   "was": "아크 루트 버프를 Buff/GE 자산과 정확히 연결할 수 있습니다. 자산 경로가 정확히 일치할 때만 GA를 반환하며, 설명 텍스트로 스킬을 추측하지 않습니다.",
+   "ko": "아크 루트 Buff를 Buff/GE 자산과 정확히 연결할 수 있습니다. 자산 경로가 정확히 일치할 때만 GA를 반환하며, 설명 텍스트로 스킬을 추측하지 않습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "static_catalog.formulas.label.l037": {
+   "zh": "读取伤害来源角色命中时面板与 Buff。",
+   "was": "피해 출처 캐릭터의 히트 시점 패널과 버프를 읽습니다.",
+   "ko": "피해 출처 캐릭터의 히트 시점 패널과 Buff를 읽습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "static_catalog.formulas.label.l172": {
+   "zh": "浸染是团队最终增伤 Buff，不生成独立“浸染伤害”，也不记录伤害后在 12 秒末统一结算。",
+   "was": "스테인은 팀 최종 피해 증가 버프로, 독립적인 “스테인 피해”를 생성하지 않으며 피해를 기록해 두었다가 12초 종료 시 일괄 정산하지도 않습니다.",
+   "ko": "스테인은 팀 최종 피해 증가 Buff로, 독립적인 “스테인 피해”를 생성하지 않으며 피해를 기록해 두었다가 12초 종료 시 일괄 정산하지도 않습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "static_catalog.formulas.label.l216": {
+   "zh": "取本条持续直伤的来源角色在命中时的冻结养成、装备和有效 Buff。",
+   "was": "이 지속 직접 피해의 출처 캐릭터가 히트 시점에 가진 고정 육성·장비·유효 버프를 가져옵니다.",
+   "ko": "이 지속 직접 피해의 출처 캐릭터가 히트 시점에 가진 고정 육성·장비·유효 Buff를 가져옵니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "ui.battle_report.progress.hit": {
+   "zh": "正在重建当前范围的 Buff 区间、伤害乘区与逐击公式…",
+   "was": "현재 범위의 버프 구간, 피해 곱연산 구간, 히트별 공식을 다시 구성하는 중…",
+   "ko": "현재 범위의 Buff 구간, 피해 곱연산 구간, 히트별 공식을 다시 구성하는 중…",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "ui.battle_report.progress.buff": {
+   "zh": "正在推断 Buff 区间并逐项计算移除反事实…",
+   "was": "버프 구간을 추정하고 항목별 제거 반사실을 계산하는 중…",
+   "ko": "Buff 구간을 추정하고 항목별 제거 반사실을 계산하는 중…",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual.calculate_group.te177fe02": {
+   "zh": "该 Buff 在当前选定时段没有覆盖对敌逐击。",
+   "was": "이 버프는 현재 선택한 시간대에 적에 대한 히트를 포함하지 않습니다.",
+   "ko": "이 Buff는 현재 선택한 시간대에 적에 대한 히트를 포함하지 않습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual.calculate.t5bb5fbed": {
+   "zh": "正在逐组计算 Buff 移除反事实…",
+   "was": "그룹별로 버프 제거 반사실을 계산하는 중…",
+   "ko": "그룹별로 Buff 제거 반사실을 계산하는 중…",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual.calculate_group.t448c1e55": {
+   "zh": "该 Buff 的相关变化缺少必要公式输入；原轴仍完整保留，未量化收益不记为 0。",
+   "was": "이 버프의 관련 변화에 필요한 공식 입력이 없습니다. 원래 축은 그대로 온전히 유지되며, 미정량화 이득은 0으로 기록하지 않습니다.",
+   "ko": "이 Buff의 관련 변화에 필요한 공식 입력이 없습니다. 원래 축은 그대로 온전히 유지되며, 미정량화 이득은 0으로 기록하지 않습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual.calculate_group.tac2215c9": {
+   "zh": "以真实逐击为锚，只缩放可安全相消或公式已完整的变化；已量化分量不代表完整 Buff 收益或收益下限。",
+   "was": "실제 히트를 앵커로 삼아 안전하게 상쇄되거나 공식이 완전한 변화만 스케일링합니다. 정량화된 성분이 완전한 버프 이득이나 이득 하한을 뜻하지는 않습니다.",
+   "ko": "실제 히트를 앵커로 삼아 안전하게 상쇄되거나 공식이 완전한 변화만 스케일링합니다. 정량화된 성분이 완전한 Buff 이득이나 이득 하한을 뜻하지는 않습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual.calculate_group.t7648074a": {
+   "zh": "已证明该 Buff 在当前时段不改变任何相关对敌逐击。",
+   "was": "이 버프가 현재 시간대의 관련 적 대상 히트를 전혀 바꾸지 않음이 증명되었습니다.",
+   "ko": "이 Buff가 현재 시간대의 관련 적 대상 히트를 전혀 바꾸지 않음이 증명되었습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual.calculate_group.t9d984408": {
+   "zh": "以真实逐击伤害为锚，按移除该 Buff 前后的公式期望比逐击缩放；未量化逐击保持原值。",
+   "was": "실제 히트 피해를 앵커로 삼아 이 버프 제거 전후의 공식 기댓값 비율로 히트별 스케일링합니다. 미정량화 히트는 원래 값을 유지합니다.",
+   "ko": "실제 히트 피해를 앵커로 삼아 이 Buff 제거 전후의 공식 기댓값 비율로 히트별 스케일링합니다. 미정량화 히트는 원래 값을 유지합니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.resolve_projection_gap.t93ac432e": {
+   "zh": "Buff 修正已投影，但当前逐击公式尚未映射该变化。",
+   "was": "버프 보정은 투영되었지만 현재 히트별 공식이 이 변화를 아직 매핑하지 않았습니다.",
+   "ko": "Buff 보정은 투영되었지만 현재 히트별 공식이 이 변화를 아직 매핑하지 않았습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.resolve_projection_gap.t047ef03a": {
+   "zh": "正式 Buff 修正已确认不适用于本击，移除前后倍率相同。",
+   "was": "정식 버프 보정이 이 히트에 적용되지 않음이 확인되어 제거 전후 배율이 같습니다.",
+   "ko": "정식 Buff 보정이 이 히트에 적용되지 않음이 확인되어 제거 전후 배율이 같습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.resolve_projection_gap.te8dc87e9": {
+   "zh": "Buff 存在未解析的数值或 Calculation，不能证明本击不受影响。",
+   "was": "버프에 해석되지 않은 수치 또는 Calculation이 있어 이 히트가 영향을 받지 않는다고 증명할 수 없습니다.",
+   "ko": "Buff에 해석되지 않은 수치 또는 Calculation이 있어 이 히트가 영향을 받지 않는다고 증명할 수 없습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.resolve_projection_gap.te7d22c64": {
+   "zh": "Buff 缺少可计算的属性修正，不能把收益记为 0。",
+   "was": "버프에 계산할 수 있는 속성 보정이 없어 이득을 0으로 기록할 수 없습니다.",
+   "ko": "Buff에 계산할 수 있는 속성 보정이 없어 이득을 0으로 기록할 수 없습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.calculate_ratios.ta10b76f8": {
+   "zh": "正在合并当前 Buff 组的公式投影…",
+   "was": "현재 버프 그룹의 공식 투영을 병합하는 중…",
+   "ko": "현재 Buff 그룹의 공식 투영을 병합하는 중…",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.calculate_ratios.td7ea442a": {
+   "zh": "正在核对当前 Buff 组的逐击覆盖范围…",
+   "was": "현재 버프 그룹의 히트별 적용 범위를 대조하는 중…",
+   "ko": "현재 Buff 그룹의 히트별 적용 범위를 대조하는 중…",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.replay.t6ff8b16e": {
+   "zh": "正在重放当前 Buff 组的固定轴逐击…",
+   "was": "현재 버프 그룹의 고정 축 히트를 리플레이하는 중…",
+   "ko": "현재 Buff 그룹의 고정 축 히트를 리플레이하는 중…",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.calculate_ratios.tbd26a1ac": {
+   "zh": "正在整理当前 Buff 组的逐击公式身份…",
+   "was": "현재 버프 그룹의 히트별 공식 식별 정보를 정리하는 중…",
+   "ko": "현재 Buff 그룹의 히트별 공식 식별 정보를 정리하는 중…",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.calculate_ratios.t9a11535a": {
+   "zh": "正在投影移除 Buff 后的逐击属性…",
+   "was": "버프 제거 후의 히트별 속성을 투영하는 중…",
+   "ko": "Buff 제거 후의 히트별 속성을 투영하는 중…",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.counterfactual_executor.calculate_ratios.tcd34e0f9": {
+   "zh": "正在汇总当前 Buff 组的逐击反事实…",
+   "was": "현재 버프 그룹의 히트별 반사실을 집계하는 중…",
+   "ko": "현재 Buff 그룹의 히트별 반사실을 집계하는 중…",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.projection_rules.module.td694367f": {
+   "zh": "与 Buff 作用对象不匹配",
+   "was": "버프 적용 대상과 일치하지 않음",
+   "ko": "Buff 적용 대상과 일치하지 않음",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.characters.awakening.character_awakening_requirement_applies.t60a46e49": {
+   "zh": "灵可觉醒五的环合兼容条件尚不能由通用 Buff 推断",
+   "was": "링코 돌파 효과 ⑤의 사이클 호환 조건은 아직 일반 버프로 추정할 수 없습니다",
+   "ko": "링코 돌파 효과 ⑤의 사이클 호환 조건은 아직 일반 Buff로 추정할 수 없습니다",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프) | SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 觉醒五 = Lv.5 각성): the 돌파 효과 ⑤ of 'was' and 'ko' is an intermediate state in the withdrawn notation (Global 2.3.7 wording); step 4 takes this 'ko' as its 'was'",
+   "category": "style"
+  },
+  "auto.services.static_catalog.formulas.service.support_entries.t20584575": {
+   "zh": "治疗事件驱动的伤害 Buff",
+   "was": "치료 이벤트 기반 피해 버프",
+   "ko": "치료 이벤트 기반 피해 Buff",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.static_catalog.formulas.service.support_entries.tf81bf1d9": {
+   "zh": "先生成治疗事件，再由伤害 Buff 消费；不从技能动作兜底猜治疗。",
+   "was": "먼저 치료 이벤트를 생성한 뒤 피해 버프가 소비하며, 스킬 액션으로 치료를 추측하는 폴백은 사용하지 않습니다.",
+   "ko": "먼저 치료 이벤트를 생성한 뒤 피해 Buff가 소비하며, 스킬 액션으로 치료를 추측하는 폴백은 사용하지 않습니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.static_catalog.formulas.service.support_entries.t52263e09": {
+   "zh": "只改变生命恢复且没有伤害 Buff/结算消费者的事件",
+   "was": "HP 회복만 바꾸고 피해 버프/정산 소비자가 없는 이벤트",
+   "ko": "HP 회복만 바꾸고 피해 Buff/정산 소비자가 없는 이벤트",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.static_catalog.formulas.service.formula_entries.t5e27c5b2": {
+   "zh": "目标身份/作用域与 Debuff 区间可绑定",
+   "was": "대상 신원/적용 범위와 디버프 구간을 바인딩할 수 있음",
+   "ko": "대상 신원/적용 범위와 Debuff 구간을 바인딩할 수 있음",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.static_catalog.formulas.service.support_entries.t9054553f": {
+   "zh": "薄荷觉醒 Buff",
+   "was": "민트 돌파 버프",
+   "ko": "민트 돌파 Buff",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프) | SUPERSEDED by rebuild step 4 (data/ko_awakening_fixes.json, maintainer decision 2026-12-01, nanoka notation Lv.N 각성 / 각성 / 돌파: 觉醒 = 각성): the 돌파 for 觉醒 in 'was' and 'ko' is an intermediate state in the withdrawn notation (Global 2.3.7 wording); step 4 takes this 'ko' as its 'was'",
+   "category": "style"
+  },
+  "auto.services.static_catalog.formulas.service.formula_entries.tc676f459": {
+   "zh": "目标身上的受伤提升 Debuff",
+   "was": "대상에게 걸린 받는 피해 증가 디버프",
+   "ko": "대상에게 걸린 받는 피해 증가 Debuff",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.static_catalog.formulas.service.support_entries.tb91ccd0f": {
+   "zh": "治疗后伤害 Buff 消费者",
+   "was": "치료 후 피해 버프 소비자",
+   "ko": "치료 후 피해 Buff 소비자",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.static_catalog.formulas.service.support_entries.t5b975c05": {
+   "zh": "治疗事件和伤害 Buff 投影分离",
+   "was": "치료 이벤트와 피해 버프 투영 분리",
+   "ko": "치료 이벤트와 피해 Buff 투영 분리",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.static_catalog.mechanics.details.module.t1263ecb2": {
+   "zh": "取当前角色装备、养成与命中时有效 Buff 的同属性百分比项。",
+   "was": "현재 캐릭터의 장비·육성 및 히트 시점에 유효한 버프의 같은 속성 백분율 항목을 사용합니다.",
+   "ko": "현재 캐릭터의 장비·육성 및 히트 시점에 유효한 Buff의 같은 속성 백분율 항목을 사용합니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.static_catalog.mechanics.details.module.te2f53445": {
+   "zh": "取当前角色装备、账号家具加成与命中时有效 Buff 的同属性固定项。",
+   "was": "현재 캐릭터의 장비·계정 가구 보너스 및 히트 시점에 유효한 버프의 같은 속성 고정 항목을 사용합니다.",
+   "ko": "현재 캐릭터의 장비·계정 가구 보너스 및 히트 시점에 유효한 Buff의 같은 속성 고정 항목을 사용합니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.static_catalog.mechanics.details.module.t0d317ac0": {
+   "zh": "取攻击方当前养成与 Buff 中，正式作用于该技能标签的倍率修正。",
+   "was": "공격자의 현재 육성과 버프 중 해당 스킬 태그에 정식으로 적용되는 배율 보정을 사용합니다.",
+   "ko": "공격자의 현재 육성과 Buff 중 해당 스킬 태그에 정식으로 적용되는 배율 보정을 사용합니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "auto.services.battle_report.buffs.interval_support.basis.fe121e51d": {
+   "zh": "冻结配装效果 {source_effect_definition_id} 的静态事件 {event_type} 与推算动作/逐击对齐；正式触发条件 {value}；区间状态置信度 {state_confidence}，不是 nte-core 实测 Buff。",
+   "was": "고정 장비 세팅 효과 {source_effect_definition_id}의 정적 이벤트 {event_type}이(가) 추산 동작/히트와 정렬됩니다. 정식 발동 조건 {value}; 구간 상태 신뢰도 {state_confidence}, nte-core 실측 버프가 아닙니다.",
+   "ko": "고정 장비 세팅 효과 {source_effect_definition_id}의 정적 이벤트 {event_type}이(가) 추산 동작/히트와 정렬됩니다. 정식 발동 조건 {value}; 구간 상태 신뢰도 {state_confidence}, nte-core 실측 Buff가 아닙니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "analysis_core.template.tcda2fd50b0": {
+   "zh": "冻结配装效果 {definition} 的静态事件 {event} 与推算动作/逐击对齐；正式触发条件 {requirement}；区间状态置信度 {v1}，不是 nte-core 实测 Buff。",
+   "was": "고정 장비 세팅 효과 {definition}의 정적 이벤트 {event}이(가) 추산 동작/히트와 정렬됩니다. 정식 발동 조건 {requirement}; 구간 상태 신뢰도 {v1}, nte-core 실측 버프가 아닙니다.",
+   "ko": "고정 장비 세팅 효과 {definition}의 정적 이벤트 {event}이(가) 추산 동작/히트와 정렬됩니다. 정식 발동 조건 {requirement}; 구간 상태 신뢰도 {v1}, nte-core 실측 Buff가 아닙니다.",
+   "reason": "zh writes the Latin word Buff/Debuff; style_ko.txt section 6 keeps Latin (Buff, DPS, QTE, GE ...) and 131 entries do, but these 51 TM candidates transliterated it as 버프/디버프 (Buff 详情 = 버프 상세 next to Buff 边际/Buff 区间 elsewhere on the same page); particles unchanged (Buff is read 버프)",
+   "category": "style"
+  },
+  "battle_report.audit.basis.dark_star_remainder": {
+   "zh": "同目标生命差 {hp_delta} 减同批主伤害 {damage} 得到 {observed}；与 toolkit 四段服务端结算中的黯星追加伤害模型及本击公式候选严格一致",
+   "was": "동일 대상 HP 차이 {hp_delta}에서 같은 배치 주 피해 {damage}를 빼면 {observed}이(가) 나옵니다. 이는 toolkit 4단계 서버 측 결산의 노바 추가 피해 모델 및 이 히트의 공식 후보와 정확히 일치합니다",
+   "ko": "동일 대상 HP 차이 {hp_delta}에서 같은 배치 주 피해 {damage}을(를) 빼면 {observed}이(가) 나옵니다. 이는 toolkit 4단계 서버 측 결산의 노바 추가 피해 모델 및 이 히트의 공식 후보와 정확히 일치합니다",
+   "reason": "numeric placeholder followed by a single-form particle: 12,340를 is wrong; style_ko.txt section 5 requires 을(를)",
+   "category": "grammar"
+  },
+  "battle_report.audit.missing.dark_star_unrecorded": {
+   "zh": "原始逐击仍上报主伤害 {damage}；公式比较只采用目标生命变化中严格分离的黯星追加伤害 {observed}，不改写原轴、伤害合计或生命上限下降",
+   "was": "원본 히트는 여전히 주 피해 {damage}를 보고합니다. 공식 비교에는 대상 HP 변화에서 엄격히 분리한 노바 추가 피해 {observed}만 사용하며, 원본 축·피해 합계·HP 상한 감소는 덮어쓰지 않습니다",
+   "ko": "원본 히트는 여전히 주 피해 {damage}을(를) 보고합니다. 공식 비교에는 대상 HP 변화에서 엄격히 분리한 노바 추가 피해 {observed}만 사용하며, 원본 축·피해 합계·HP 상한 감소는 덮어쓰지 않습니다",
+   "reason": "numeric placeholder followed by a single-form particle: 12,340를 is wrong; style_ko.txt section 5 requires 을(를)",
+   "category": "grammar"
+  },
+  "analysis_core.template.t1f44876b1e": {
+   "zh": "同目标生命差 {v1} 减同批主伤害 {v2} 得到 {v3}；与 toolkit 四段服务端结算中的黯星追加伤害模型及本击公式候选严格一致",
+   "was": "동일 대상 HP 차이 {v1}에서 같은 배치 주 피해 {v2}를 빼면 {v3}이(가) 나옵니다. 이는 toolkit 4단계 서버 측 결산의 노바 추가 피해 모델 및 이 히트의 공식 후보와 정확히 일치합니다",
+   "ko": "동일 대상 HP 차이 {v1}에서 같은 배치 주 피해 {v2}을(를) 빼면 {v3}이(가) 나옵니다. 이는 toolkit 4단계 서버 측 결산의 노바 추가 피해 모델 및 이 히트의 공식 후보와 정확히 일치합니다",
+   "reason": "numeric placeholder followed by a single-form particle: 12,340를 is wrong; style_ko.txt section 5 requires 을(를)",
+   "category": "grammar"
+  },
+  "analysis_core.template.tf8139b0aa3": {
+   "zh": "原始逐击仍上报主伤害 {v1}；公式比较只采用目标生命变化中严格分离的黯星追加伤害 {v2}，不改写原轴、伤害合计或生命上限下降",
+   "was": "원본 히트는 여전히 주 피해 {v1}를 보고합니다. 공식 비교에는 대상 HP 변화에서 엄격히 분리한 노바 추가 피해 {v2}만 사용하며, 원본 축·피해 합계·HP 상한 감소는 덮어쓰지 않습니다",
+   "ko": "원본 히트는 여전히 주 피해 {v1}을(를) 보고합니다. 공식 비교에는 대상 HP 변화에서 엄격히 분리한 노바 추가 피해 {v2}만 사용하며, 원본 축·피해 합계·HP 상한 감소는 덮어쓰지 않습니다",
+   "reason": "numeric placeholder followed by a single-form particle: 12,340를 is wrong; style_ko.txt section 5 requires 을(를)",
+   "category": "grammar"
+  },
+  "auto.features.battle_report.analysis.target_vitals.render.t5b87fefd": {
+   "zh": "目标实例 ID 部分缺失：只有可识别实例参与最大生命派生，未知目标行已排除，避免跨目标串联。",
+   "was": "대상 인스턴스 ID 일부 누락: 식별 가능한 인스턴스만 최대 HP 파생에 참여하고 알 수 없는 대상 행은 제외하여대상 간 혼합을 방지합니다.",
+   "ko": "대상 인스턴스 ID 일부 누락: 식별 가능한 인스턴스만 최대 HP 파생에 참여하고 알 수 없는 대상 행은 제외하여 대상 간 혼합을 방지합니다.",
+   "reason": "missing word space (glued words)",
+   "category": "whitespace"
+  },
+  "ui.battle_report.render.condition_note_2": {
+   "zh": "当前战报没有目标实例/怪物 ID。以上战前抗性 20% 仅是编辑初值，保存前不参与需要敌方参数的计算；不要把战斗中临时减抗重复填入。",
+   "was": "현재 전투 리포트에 대상 인스턴스/몬스터 ID가 없습니다. 위의 전투 전 저항 20%는편집 초기값일 뿐이며, 저장하기 전에는 적 매개변수가 필요한 계산에 참여하지 않습니다. 전투 중의 임시 저항 감소를 중복 입력하지 마세요.",
+   "ko": "현재 전투 리포트에 대상 인스턴스/몬스터 ID가 없습니다. 위의 전투 전 저항 20%는 편집 초기값일 뿐이며, 저장하기 전에는 적 매개변수가 필요한 계산에 참여하지 않습니다. 전투 중의 임시 저항 감소를 중복 입력하지 마세요.",
+   "reason": "missing word space (glued words)",
+   "category": "whitespace"
+  },
+  "auto.services.battle_report.forks.refinement.infer_wushoutieyu.t46be988a": {
+   "zh": "E 在技能实际结束后增加一层；本次 E 只读取释放前层数，最多两层。",
+   "was": "E는 스킬이 실제로 끝난 후 1중첩 추가; 이번 E는시전 전 중첩 수만 읽으며, 최대 2중첩입니다.",
+   "ko": "E는 스킬이 실제로 끝난 후 1중첩 추가; 이번 E는 시전 전 중첩 수만 읽으며, 최대 2중첩입니다.",
+   "reason": "missing word space (glued words)",
+   "category": "whitespace"
+  },
+  "battle_report.explanation.buff.entry_line": {
+   "zh": "- {buff_name} ×{stacks}层（{scope}，状态{state_confidence}，数值{value_confidence}{merge}）：{modifier}\n  ID：{effect_id}\n  资产：{asset_path}",
+   "was": "- {buff_name} ×{stacks}중첩({scope}, 상태{state_confidence}, 수치 {value_confidence}{merge}): {modifier}\n  ID: {effect_id}\n  에셋: {asset_path}",
+   "ko": "- {buff_name} ×{stacks}중첩({scope}, 상태 {state_confidence}, 수치 {value_confidence}{merge}): {modifier}\n  ID: {effect_id}\n  에셋: {asset_path}",
+   "reason": "Korean label glued to an inserted value (zh has no word spaces): 상태높음 / 시간 신뢰도high; the same line already writes 수치 {value_confidence} with a space",
+   "category": "whitespace"
+  },
+  "auto.features.battle_report.analysis.target_vitals.render.fac5d68f3": {
+   "zh": "归因{attribution_confidence} / 结算{calculation_confidence}",
+   "was": "귀속{attribution_confidence} / 정산{calculation_confidence}",
+   "ko": "귀속 {attribution_confidence} / 정산 {calculation_confidence}",
+   "reason": "Korean label glued to an inserted value (zh has no word spaces): 상태높음 / 시간 신뢰도high; the same line already writes 수치 {value_confidence} with a space | Korean label glued to an inserted value (zh has no word spaces): 상태높음 / 시간 신뢰도high; the same line already writes 수치 {value_confidence} with a space",
+   "category": "whitespace"
+  },
+  "auto.features.battle_report.timeline.tooltip.build_timeline_tooltip.f98841b15": {
+   "zh": "推算动作 · {character_name} · 身份置信度{identity_confidence} / 时间置信度{timing_confidence}\n{input_sequence} · {action_name}\n{value}—{value_2} · {hits} 击 · {value_3}\n{inference_basis}",
+   "was": "추정 동작 · {character_name} · 신원 신뢰도{identity_confidence} / 시간 신뢰도{timing_confidence}\n{input_sequence} · {action_name}\n{value}—{value_2} · {hits}히트 · {value_3}\n{inference_basis}",
+   "ko": "추정 동작 · {character_name} · 신원 신뢰도 {identity_confidence} / 시간 신뢰도 {timing_confidence}\n{input_sequence} · {action_name}\n{value}—{value_2} · {hits}히트 · {value_3}\n{inference_basis}",
+   "reason": "Korean label glued to an inserted value (zh has no word spaces): 상태높음 / 시간 신뢰도high; the same line already writes 수치 {value_confidence} with a space | Korean label glued to an inserted value (zh has no word spaces): 상태높음 / 시간 신뢰도high; the same line already writes 수치 {value_confidence} with a space",
+   "category": "whitespace"
+  },
+  "auto.features.battle_report.timeline.tooltip.build_timeline_tooltip.fc3b10624": {
+   "zh": "角色切换 · {character_name}\n{value} · 时间置信度{timing_confidence}\n头像表示切换结果；当前没有真实键盘槽位证据。",
+   "was": "캐릭터 전환 · {character_name}\n{value} · 시간 신뢰도{timing_confidence}\n아바타는 전환 결과를 나타냅니다. 현재 실제 키보드 슬롯 근거는 없습니다.",
+   "ko": "캐릭터 전환 · {character_name}\n{value} · 시간 신뢰도 {timing_confidence}\n아바타는 전환 결과를 나타냅니다. 현재 실제 키보드 슬롯 근거는 없습니다.",
+   "reason": "Korean label glued to an inserted value (zh has no word spaces): 상태높음 / 시간 신뢰도high; the same line already writes 수치 {value_confidence} with a space",
+   "category": "whitespace"
+  },
+  "auto.features.battle_report.timeline.tooltip.build_timeline_tooltip.f5196df9c": {
+   "zh": "推算输入 · {character_name} · {display_text}\n{value}—{value_2} · 时间置信度{timing_confidence}\n",
+   "was": "추정 입력 · {character_name} · {display_text}\n{value}—{value_2} · 시간 신뢰도{timing_confidence}\n",
+   "ko": "추정 입력 · {character_name} · {display_text}\n{value}—{value_2} · 시간 신뢰도 {timing_confidence}\n",
+   "reason": "Korean label glued to an inserted value (zh has no word spaces): 상태높음 / 시간 신뢰도high; the same line already writes 수치 {value_confidence} with a space",
+   "category": "whitespace"
+  },
+  "battle_report.marginal.status.coverage": {
+   "zh": "角色{role} {role_percent}% / 全队{team} {team_percent}%",
+   "was": "캐릭터{role} {role_percent}% / 팀 전체{team} {team_percent}%",
+   "ko": "캐릭터 {role} {role_percent}% / 팀 전체 {team} {team_percent}%",
+   "reason": "Korean label glued to an inserted value (zh has no word spaces): 상태높음 / 시간 신뢰도high; the same line already writes 수치 {value_confidence} with a space | Korean label glued to an inserted value (zh has no word spaces): 상태높음 / 시간 신뢰도high; the same line already writes 수치 {value_confidence} with a space",
+   "category": "whitespace"
+  }
+ }
+}

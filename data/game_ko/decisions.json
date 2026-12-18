@@ -1,0 +1,371 @@
+{
+ "meta": {
+  "purpose": "Hand-made decisions read by tools/gen_game_ko.py. Every entry carries its evidence; official game names come only from nanoka 1.5.4 (static.nanoka.cc/nte/1.5.4).",
+  "policy": "Source order: nanoka, then Global 2.3.7, then KO 2.3.1 (non-official fallbacks are marked global-fallback / ko-fallback). Skill, awakening, resonance and material names come from nanoka only, and so do the skill sentences (titles, descriptions, short, unlock and flavour texts) and the awakening/resonance descriptions: a desc decision for one rests on nanoka evidence only. Skill level-hint labels and value templates nanoka lacks take the Global 2.3.7 wording, then the KO 2.3.1 wording, refreshed with the current official names and the maintainer rules (maintainer amendment of 2026-12-01, 'Global 번역 사용'); a label all three lack may take a composition of official nanoka words recorded in desc_composed (coordinator decision K03, 2026-12-01: an official skill or effect name with evidence for the same character plus label words nanoka uses in level-hint labels of the same skill type, normal Korean spacing); with none of these it keeps the Chinese as a whole. A terms entry never makes a level-hint label Korean (only desc_composed may): the generator refuses a terms entry that would, and a label with no DESC text that is a whole translated TERMS key must be a game term occurring outside the level-hint labels too (coordinator ruling J01, fix round 5: 全队攻击提升 keeps the Chinese as a whole, like 攻击提升持续时间). Coordinator ruling J02a (fix round 5; K05 and K06, fix round 6): In a non-official Korean text (a Global 2.3.7 / KO 2.3.1 description, level-hint label or value template, or the Global/KO wording of a name) refresh() substitutes only (1) official names: TERMS names resting on nanoka (the nanoka rules, glossary-official with its recorded nanoka evidence, a composed title of official parts, 「」 or a tag around one), the names nanoka writes in 「」 and the old_renderings names whose ko has checked nanoka evidence; (2) the maintainer notation rules (glossary_240 seed variants, the awakening and breakthrough notation); (3) label words, the words nanoka itself uses in its level-hint labels for the same Chinese word, and only in level-hint labels and value templates (a sentence rewords them). A decisions.json terms or old_renderings entry counts only through its 'nanoka' record: kind 'official name' or 'label word' and nanoka field paths whose zh and ko hold the word and its Korean, checked against the saved nanoka files; an official name's path is a name-like field (a name or title field, a 「」 span equal to the word, or a field whose whole Chinese text is the word), never a sentence, and a label word's path is a nanoka level-hint label. A hand decision without such a record is never substituted, and a TERMS name whose only evidence is a nanoka level-hint label is substituted only through such a recorded 'label word' decision. Examples: 冷却时间 = 쿨타임 (a terms decision, nanoka character/1004.json abilities[1].param_rows[6] and abilities[2].param_rows[3]); 伤害提升 = 피해 증가 (an old_renderings 'label word' decision, nanoka character/1039.json abilities[2].param_rows[12]). A level-hint label keeps its Global/KO wording also where its whole text is a TERMS name of another kind, which stays for the other paths (coordinator ruling J02b, fix round 5: 暴击伤害提升 = 치명 피해 증가 as a label, TERMS 치명 피해 상승). Never invent an official name; with no source keep the Chinese and list it as a TODO. Exe (1074) kit names and texts stay Chinese until nanoka ko has them; a description with no Korean source is shown in Chinese as a whole."
+ },
+ "exe_todo": {
+  "reason": "Exe (1074, CN release 2026-11-26): nanoka 1.5.4 ko still has the Chinese text for the 7 abilities, 6 awakenings and 2 resonances (checked in data/nanoka 1.5.4 ko/character/1074.json). Kept Chinese until the KR client localises them.",
+  "names": [
+   "物理层侵入",
+   "数据穿透",
+   "失配拓扑",
+   "远程控制",
+   "额外得分",
+   "临时超频",
+   "量化算法",
+   "普通攻击：物理层侵入",
+   "普通攻击：垂直侵入",
+   "普通攻击：纵深侵入",
+   "极限反击：零延迟响应",
+   "垂直侵入",
+   "纵深侵入",
+   "零延迟响应",
+   "print 你好，我的世界",
+   "for 永远一起玩",
+   "kill 杀死进程",
+   "null 空指针",
+   "log 驱动骸骨的代码",
+   "save 不曾想象的未来",
+   "load 不可证明的宝物"
+  ]
+ },
+ "terms": {
+  "史诗": {
+   "ko": "영웅",
+   "category": "term",
+   "evidence": "nanoka 1.5.4 console.json set_effect.conditions[].desc: zh '史诗！[2]：光属性异能伤害提升10%。' = ko '영웅! [2]: 빛속성 이능력 피해+10%' (glossary baseline 에픽 is the Global wording); nanoka has it only inside sentences, so it has no 'nanoka' record: refresh() does not substitute it (ruling K05)"
+  },
+  "传说": {
+   "ko": "전설",
+   "category": "term",
+   "evidence": "nanoka 1.5.4 item.json names of the quality: equipment_cell_ssr_show.name '传说驱动块' = '전설 드라이브 모듈' and equipment_core_01_ssr_show.name '系列Ⅰ-传说「卡带」' = '시리즈Ⅰ-전설 「카트리지」' (also 02/03); console.json set_effect.conditions[].desc: zh '传说！[4]：…' = ko '전설! [4]: …' (glossary baseline 레전드 is the Global wording)",
+   "nanoka": {"kind": "official name", "paths": ["item.json:.equipment_cell_ssr_show.name", "item.json:.equipment_core_01_ssr_show.name"]}
+  },
+  "甲硬币": {
+   "ko": "비틀 코인",
+   "category": "item",
+   "evidence": "nanoka 1.5.4 item.json gold_1000/gold_2000/upgaradebox_01: zh '甲硬币x1000' = ko '비틀 코인x1000', '…甲硬币*150000…' = '…비틀 코인×150,000…' (glossary baseline 갑 코인 is the Global wording)",
+   "nanoka": {"kind": "official name", "paths": ["item.json:.gold_1000.name"]}
+  },
+  "海特洛市": {
+   "ko": "헤테로 시티",
+   "category": "place",
+   "evidence": "nanoka 1.5.4 monster EnemyPlace (the place of 32 enemies, e.g. monster/Boss_07_BP.json and boss_08_BP.json): zh '海特洛市' = ko '헤테로 시티'; item.json: zh '海特洛市的流通货币。' = ko '헤테로 시티에서 유통되는 화폐.', '正在登入海特洛市' = '헤테로 시티에 접속 중' (glossary baseline 하이트로 시 is the Global wording)",
+   "nanoka": {"kind": "official name", "paths": ["monster/Boss_07_BP.json:.EnemyPlace", "monster/boss_08_BP.json:.EnemyPlace"]}
+  },
+  "收藏": {
+   "ko": "소장도",
+   "category": "stat",
+   "evidence": "nanoka 1.5.4 item.json figure contexts: zh '收录后增加收藏值' = ko '수집 시 소장도가 상승한다' (home attribute Collect; glossary baseline 수집); nanoka has it only inside sentences, so it has no 'nanoka' record: refresh() does not substitute it (ruling K05)"
+  },
+  "舒适": {
+   "ko": "안락도",
+   "category": "stat",
+   "evidence": "nanoka 1.5.4 item.json figure contexts: zh '摆放在家中可增加舒适度' = ko '주택에 진열 시 안락도가 상승한다' (home attribute Comfort; glossary baseline 편안함); nanoka has it only inside sentences, so it has no 'nanoka' record: refresh() does not substitute it (ruling K05)"
+  },
+  "强化变轨技能": {
+   "ko": "강화 바이레일 스킬",
+   "category": "term",
+   "evidence": "nanoka 1.5.4 character/1057.json awaken[0].desc: zh '每次释放强化变轨技能「同调共振」时' = ko '강화 바이레일 스킬 「레조넌스」를 발동할 때마다'; nanoka has it only inside sentences, so it has no 'nanoka' record: refresh() does not substitute it (ruling K05)"
+  },
+  "冷却时间": {
+   "ko": "쿨타임",
+   "category": "term",
+   "evidence": "the label word of nanoka 1.5.4's own cooldown labels: zh '冷却时间' = ko '쿨타임' (character/1004.json abilities[1].param_rows[6].label of a 变轨技能 and abilities[2].param_rows[3].label of a 极轨终结; also 1008, 1010, 1025 and 1039); coordinator ruling J02a (fix round 5): refresh() puts it into a Global/KO wording ('「恳请众魂安息」冷却时间' = '「모든 영혼에 안식을」 재사용 대기시간' -> '… 쿨타임') only through this nanoka evidence; Global 2.3.7 labels '「离去的人们」冷却时间' = '「떠나간 사람들」 쿨타임' write it so too (glossary_240 冷却 = 쿨타임)",
+   "nanoka": {"kind": "label word", "paths": ["character/1004.json:.abilities[1].param_rows[6].label", "character/1004.json:.abilities[2].param_rows[3].label"]}
+  },
+  "持续时间": {
+   "ko": "지속 시간",
+   "category": "term",
+   "evidence": "the label word of nanoka 1.5.4's level-hint labels: zh '「噩梦」持续时间' = ko '「악몽」 지속 시간' (character/1004.json abilities[0].param_rows[14].label) and '「恶魔的礼物」攻击力持续时间' = '「악마의 선물」 공격력 지속 시간' (abilities[1].param_rows[5].label; also 1025 and 1039); Global 2.3.7 Elyms label '「错视幻觉」持续时间' = '「착시적 환각」 지속 시간'",
+   "nanoka": {"kind": "label word", "paths": ["character/1004.json:.abilities[0].param_rows[14].label", "character/1004.json:.abilities[1].param_rows[5].label"]}
+  },
+  "蓝色": {
+   "ko": "블루",
+   "category": "quality",
+   "evidence": "nanoka 1.5.4 item.json equipmentbox_corer2.context '…蓝色品质「卡带」' = '…블루 품질 「카트리지」' (glossary baseline 파란색); nanoka has it only inside sentences, so it has no 'nanoka' record: refresh() does not substitute it (ruling K05)"
+  },
+  "紫色": {
+   "ko": "퍼플",
+   "category": "quality",
+   "evidence": "nanoka 1.5.4 item.json equipmentbox_coresr2.context '…紫色品质「卡带」' = '…퍼플 품질 「카트리지」' (glossary baseline 보라색); nanoka has it only inside sentences, so it has no 'nanoka' record: refresh() does not substitute it (ruling K05)"
+  },
+  "橙色": {
+   "ko": "오렌지",
+   "category": "quality",
+   "evidence": "nanoka 1.5.4 item.json equipmentbox_coressr2.context '…橙色品质「卡带」' = '…오렌지 품질 「카트리지」' (glossary baseline 주황색); nanoka has it only inside sentences, so it has no 'nanoka' record: refresh() does not substitute it (ruling K05)"
+  },
+  "高危委托": {
+   "ko": "고위험 의뢰",
+   "category": "term",
+   "evidence": "nanoka 1.5.4 item.json adv_vision_ticket.context '首次完成高危委托后获得的奖赏勋章' = '처음으로 고위험 의뢰를 완료한 후 획득하는 훈장'; nanoka has it only inside sentences, so it has no 'nanoka' record: refresh() does not substitute it (ruling K05)"
+  }
+ },
+ "terms_allow": {
+  "reason": "Keys of the Global/KO MISC, EXTRA_TERMS and NATIVE_TERMS groups and non-game glossary categories that are game terms on 2.4.0 (stations, quality colours, elements, equipment words, confidence labels). 争锋赏宴: the feast event name heads 174 battle-analysis environment names ('争锋赏宴 · 你的名字是？ · 困难 积分倍率x3') and 10 catalog lines; nanoka 1.5.4 ko keeps it Chinese (item.json), so it takes the Global 2.3.7 wording 쟁봉 연회 the ko-KR pack uses (D-src).",
+  "keys": {
+   "始发站": "abyss",
+   "第二站": "abyss",
+   "第三站": "abyss",
+   "第四站": "abyss",
+   "第五站": "abyss",
+   "第六站": "abyss",
+   "第七站": "abyss",
+   "第八站": "abyss",
+   "第九站": "abyss",
+   "第十站": "abyss",
+   "第十一站": "abyss",
+   "终点站": "abyss",
+   "蓝色": "quality",
+   "紫色": "quality",
+   "金色": "quality",
+   "橙色": "quality",
+   "绿色": "quality",
+   "蓝": "quality",
+   "紫": "quality",
+   "金": "quality",
+   "橙": "quality",
+   "绿": "quality",
+   "光": "element",
+   "灵": "element",
+   "咒": "element",
+   "暗": "element",
+   "魂": "element",
+   "相": "element",
+   "卡带": "term",
+   "驱动块": "term",
+   "驱动": "term",
+   "套装": "term",
+   "空幕": "term",
+   "弧盘": "term",
+   "史诗": "term",
+   "传说": "term",
+   "无": "term",
+   "高": "term",
+   "低": "term",
+   "精英敌人": "term",
+   "上半": "abyss",
+   "下半": "abyss",
+   "上半场": "abyss",
+   "下半场": "abyss",
+   "方斯": "item",
+   "甲硬币": "item",
+   "空心花籽": "item",
+   "海特洛市": "place",
+   "争锋赏宴": "feast"
+  }
+ },
+ "terms_deny": {
+  "reason": "Generic or UI words that the UI pack translates; as substring keys they would corrupt ordinary Chinese text. 中: the confidence label '中' is a whole catalog message (the pack projection shows 중간), while as a key it turned the postposition of '「普通攻击：特种格斗术」中，' (during) into '중간'. 级, 乱: KO 2.3.1 UI/analysis labels with no game-text source (级 is the catalog message ' 레벨').",
+  "keys": [
+   "说明",
+   "收起",
+   "查看",
+   "中",
+   "级",
+   "乱"
+  ]
+ },
+ "desc": {
+  "<Title>强化变轨技能：同调共振</>": {
+   "ko": "<Title>강화 바이레일 스킬: 레조넌스</>",
+   "evidence": "2.4.0 title, not in nanoka 1.5.4 verbatim: nanoka character/1057.json awaken[0].desc '强化变轨技能「同调共振」' = '강화 바이레일 스킬 「레조넌스」'"
+  },
+  "<Title>极轨终结：音障爆鸣·第二段</>": {
+   "ko": "<Title>울티메이트: 클라이맥스 임팩트·2단계</>",
+   "evidence": "2.4.0 title, not in nanoka 1.5.4 verbatim: nanoka character/1057.json phases '极轨终结：音障爆鸣' = '울티메이트: 클라이맥스 임팩트', param_rows '第二段伤害倍率' = '2단계 피해 배율'"
+  },
+  "在<hot textstyle=\"TextEXPL\" param=\"nouns&AkaneCadenza\">「华彩连段」</>持续4秒后，可随时再次点按极轨终结，释放「极轨终结：音障爆鸣」第二段并提前结束<hot textstyle=\"TextEXPL\" param=\"nouns&AkaneCadenza\">「华彩连段」</>状态，对目标范围内的敌人造成<NumGreen>1</>次高额<Xiang>相属性异能伤害</>。第二段需手动释放，不会在状态结束时自动触发。状态结束时仍未释放，第二段将失效。": {
+   "ko": "<hot textstyle=\"TextEXPL\" param=\"nouns&AkaneCadenza\">「화려한 독주」</>에서 4초 경과 후에, 언제든 울티메이트를 다시 눌러 「울티메이트: 클라이맥스 임팩트」 2단계를 발동하고 <hot textstyle=\"TextEXPL\" param=\"nouns&AkaneCadenza\">「화려한 독주」</> 상태를 미리 종료할 수 있으며, 목표 범위 내의 적에게 고위력 <Xiang>상속성 이능력 피해</>를 <NumGreen>1회</> 준다. 2단계는 수동으로 발동해야 하며, 상태 종료 시 자동 발동되지 않는다. 상태 종료 시까지 발동하지 않으면 2단계 발동 기회는 사라진다.",
+   "evidence": "GA_Akane_UltraSkill_End (2.4.0) = line 2 of nanoka character/1057.json abilities[2].phases[0].desc plus the skill name; ko line 2 used verbatim with '「울티메이트: 클라이맥스 임팩트」' inserted"
+  },
+  "在<hot textstyle=\"TextEXPL\" param=\"nouns&AkaneCadenza\">「华彩连段」</>持续4秒后，再次点按极轨终结可释放第二段并提前结束<hot textstyle=\"TextEXPL\" param=\"nouns&AkaneCadenza\">「华彩连段」</>状态，对目标范围内的敌人造成高额<Xiang>相属性异能伤害</>。第二段需手动释放，不会在状态结束时自动触发。状态结束时仍未释放，第二段将失效。": {
+   "ko": "<hot textstyle=\"TextEXPL\" param=\"nouns&AkaneCadenza\">「화려한 독주」</>에서 4초 경과 후에, 울티메이트를 다시 눌러 2단계를 발동하고 <hot textstyle=\"TextEXPL\" param=\"nouns&AkaneCadenza\">「화려한 독주」</> 상태를 미리 종료할 수 있으며, 목표 범위 내의 적에게 고위력 <Xiang>상속성 이능력 피해</>를 준다. 2단계는 수동으로 발동해야 하며, 상태 종료 시 자동 발동되지 않는다. 상태 종료 시까지 발동하지 않으면 2단계 발동 기회는 사라진다.",
+   "evidence": "GA_Akane_UltraSkill_End short (2.4.0) = line 2 of nanoka character/1057.json abilities[2].phases[0].simple_desc without '再次'; ko line 2 used with that word left out"
+  }
+ },
+ "desc_composed": {
+  "reason": "Coordinator decision K03 (2026-12-01), read by tools/gen_game_ko.py (Generator.compose_label): a skill level-hint label or value template that nanoka 1.5.4, Global 2.3.7 and KO 2.3.1 all lack may be shown in Korean only when it is composed entirely of official nanoka words with evidence for the same character or skill: an official skill or effect name ('official name': its current official Korean, as nanoka writes it in 「」, and a name-like nanoka field of a character that owns the label as evidence - a name or title field, a 「」 span equal to the name or a field whose whole Chinese text is the name, never a sentence: coordinator ruling K05, fix round 6) plus label words that nanoka itself uses in level-hint labels ('label word': a nanoka abilities[].param_rows[].label of the same skill type, Skill or UltraSkill, as an ability that owns the label; a word that is a TERMS key reads as TERMS has it), with normal Korean spacing: ko is the words' Korean joined with one space. The generator checks every word against the saved nanoka files and stops on an entry that breaks a rule, and on an entry that a nanoka, Global or KO wording makes unnecessary (where Global or KO has the label, its wording with the official names refreshed wins). Each word names one nanoka field path as evidence; 'note' says where else nanoka writes it. Otherwise the label stays fully Chinese (desc_withdrawn lists the hand decisions withdrawn).",
+  "texts": {
+   "「泛音列」释放环合值": {
+    "ko": "「오버톤」 발동 시 사이클 수치",
+    "words": [
+     {"zh": "「泛音列」", "ko": "「오버톤」", "kind": "official name", "evidence": "character/1057.json:.nouns.akane_harmonic_mark.title", "note": "Akane's (1057) noun; written 「오버톤」 in the same skill's labels, character/1057.json abilities[1].param_rows[0].label"},
+     {"zh": "释放", "ko": "발동 시", "kind": "label word", "evidence": "character/1057.json:.abilities[1].param_rows[0].label", "note": "the same skill's (GA_Akane_Skill) label '「泛音列」释放伤害倍率及获得的「弦能」' = '「오버톤」 발동 시 피해 배율 및 획득하는 「파워 코드」'"},
+     {"zh": "环合值", "ko": "사이클 수치", "kind": "label word", "evidence": "character/1004.json:.abilities[1].param_rows[7].label", "note": "the label '环合值' = '사이클 수치' of a 变轨技能 (GA_Lacrimosa_Skill); also character/1025.json abilities[1].param_rows[5] and 1052 abilities[1].param_rows[1]; TERMS 环合值 = 사이클 수치 (nanoka)"}
+    ]
+   },
+   "「音域」释放环合值": {
+    "ko": "「음역」 발동 시 사이클 수치",
+    "words": [
+     {"zh": "「音域」", "ko": "「음역」", "kind": "official name", "evidence": "character/1057.json:.nouns.akane_sound_field.title", "note": "Akane's (1057) noun; written 「음역」 in the same skill's labels, character/1057.json abilities[1].param_rows[1].label"},
+     {"zh": "释放", "ko": "발동 시", "kind": "label word", "evidence": "character/1057.json:.abilities[1].param_rows[1].label", "note": "the same skill's (GA_Akane_Skill) label '「音域」释放伤害倍率及获得的「弦能」' = '「음역」 발동 시 피해 배율 및 획득하는 「파워 코드」'"},
+     {"zh": "环合值", "ko": "사이클 수치", "kind": "label word", "evidence": "character/1004.json:.abilities[1].param_rows[7].label", "note": "as in 「泛音列」释放环合值"}
+    ]
+   },
+   "「变轨技能：律动音浪」冷却时间": {
+    "ko": "「바이레일 스킬: 그루브 사운드」 쿨타임",
+    "words": [
+     {"zh": "「变轨技能：律动音浪」", "ko": "「바이레일 스킬: 그루브 사운드」", "kind": "official name", "evidence": "character/1057.json:.abilities[1].phases[0].name", "note": "the skill's own title (GA_Akane_Skill), '<Title>变轨技能：律动音浪</>' = '<Title>바이레일 스킬: 그루브 사운드</>'; written in 「」 in character/1057.json abilities[1].phases[0].desc '明音凛的「变轨技能：律动音浪」' = '아카네 린의 「바이레일 스킬: 그루브 사운드」'"},
+     {"zh": "冷却时间", "ko": "쿨타임", "kind": "label word", "evidence": "character/1004.json:.abilities[1].param_rows[6].label", "note": "the cooldown label '冷却时间' = '쿨타임' of a 变轨技能 (GA_Lacrimosa_Skill); also character/1010.json abilities[1].param_rows[1] and 1025 abilities[1].param_rows[4]; TERMS 冷却时间 = 쿨타임"}
+    ]
+   },
+   "「极轨终结」冷却时间": {
+    "ko": "「울티메이트」 쿨타임",
+    "words": [
+     {"zh": "「极轨终结」", "ko": "「울티메이트」", "kind": "official name", "evidence": "character/1057.json:.voices.battle[3].name", "note": "a name field of Akane's (1057) own file for her 极轨终结 (GA_Akane_UltraSkill): the battle voice line '极轨终结·Ⅰ' = '울티메이트·Ⅰ' (also battle[4] and [5]); her 极轨终结 text '释放极轨终结第一段' = '울티메이트 1단계를 발동하면' (abilities[2].phases[0].simple_desc) is a sentence, no evidence of a name (coordinator ruling K05); nanoka writes 「极轨终结」 = 「울티메이트」 (achievement.json categories[0].achievements[0].desc, character/1075.json abilities[0].phases[1].simple_desc); the label is the skill type's own name, so it reads the same for GA_Nitsa_UltraSkill, whose character nanoka 1.5.4 does not have"},
+     {"zh": "冷却时间", "ko": "쿨타임", "kind": "label word", "evidence": "character/1004.json:.abilities[2].param_rows[3].label", "note": "the cooldown label '冷却时间' = '쿨타임' of a 极轨终结 (GA_Lacrimosa_UltraSkill); also character/1008.json abilities[2].param_rows[2], 1010 abilities[2].param_rows[13], 1025 abilities[2].param_rows[2] and 1039 abilities[2].param_rows[13]; TERMS 冷却时间 = 쿨타임"}
+    ]
+   }
+  }
+ },
+ "desc_withdrawn": {
+  "reason": "Not read by tools/gen_game_ko.py, except that the coverage report lists each label here with what it shows now and why the decision was withdrawn ('withdrawn'). Hand decisions (desc entries, and the terms entry of 全队攻击提升) for skill level-hint labels that the coordinator's decisions withdrew: D-src (review round 2, N01: skill texts from nanoka only), the maintainer amendment of 2026-12-01 ('Global 번역 사용': a label nanoka lacks takes the Global 2.3.7 / KO 2.3.1 wording of that same label) and K03 (2026-12-01: where Global or KO has the label, its refreshed wording wins over a composition; a label all three lack takes a composition only when every word is official nanoka text, desc_composed) and coordinator ruling J01 (fix round 5: a terms entry never makes a level-hint label Korean; the generator refuses one that would). Restore one only with nanoka evidence or a maintainer approval.",
+  "texts": {
+   "「泛音列」传导倍率提升": {
+    "ko": "「오버톤」 전달 배율 증가량",
+    "evidence": "nanoka character/1057.json awaken[4].desc '「泛音列」传导普通攻击的倍率提升效果' = '「오버톤」이 전달하는 일반 공격의 배율 증가 효과' (Global 2.3.7 had the stale 「배음렬」 전도)",
+    "withdrawn": "K03: Global 2.3.7 and KO 2.3.1 have this label ('「배음렬」 전도 배율 증가량'), so it shows that wording with the official name refreshed (泛音列 = 오버톤), not a composition"
+   },
+   "「音域」传导伤害提升": {
+    "ko": "「음역」 전달 피해 증가",
+    "evidence": "nanoka character/1057.json awaken[4].desc '「音域」传导普通攻击的伤害提升效果' = '「음역」이 전달하는 일반 공격의 피해 증가 효과'",
+    "withdrawn": "K03: nanoka, Global and KO lack this label, and 传导 is neither an official name nor a word nanoka uses in level-hint labels (nanoka 1.5.4 has it only in sentences, as the verb 전달하다: character/1057.json awaken[4].desc), so the label keeps the Chinese as a whole"
+   },
+   "攻击提升持续时间": {
+    "ko": "공격력 증가 지속 시간",
+    "evidence": "2.4.0 level-hint label (黑羽/1042); Global 2.3.7 '队友攻击提升持续时间' = '파티원 공격력 증가 지속 시간' without 队友",
+    "withdrawn": "D-src (N01) and K03: nanoka, Global and KO lack this label (Global 2.3.7 has only 队友攻击提升持续时间), and 攻击提升 is neither an official name nor a word nanoka uses in level-hint labels (nanoka 1.5.4 has it only inside a sentence, character/1090.json abilities[2].phases[0].desc), so the label keeps the Chinese as a whole"
+   },
+   "全队攻击提升": {
+    "ko": "팀 전체 공격력 증가",
+    "evidence": "2.4.0 level-hint label (黑羽/1042: GA_BlackBird_UltraSkill and GA_BlackBird_Evolve_UltraSkill, ordinal 5); glossary 全队 = 팀 전체, Global 2.3.7 label wording 攻击提升 = 공격력 증가 ('队友攻击提升持续时间' = '파티원 공격력 증가 지속 시간'); shown until fix round 4 through a terms decision",
+    "withdrawn": "K03 (coordinator ruling J01, fix round 5): nanoka, Global and KO lack this label, and neither 全队 nor 攻击提升 is a word nanoka uses in level-hint labels (nanoka 1.5.4 has 全队 only in sentences, with several wordings, and 攻击提升 only inside a sentence, character/1090.json abilities[2].phases[0].desc), so the label keeps the Chinese as a whole, like 攻击提升持续时间. The terms decision that gave it this wording until round 4 is withdrawn: a terms entry never makes a level-hint label Korean (only desc_composed may), and 2.4.0 has no battle-report buff of this name (the text occurs only as this label, in both DBs, and inside the internal suit review note of Suit11, which the app never reads)"
+   }
+  }
+ },
+ "exact_only_multi": {
+  "reason": "Multi-character keys that are also ordinary words or prefixes of other names with a different Korean name; replaced only when they stand alone (no CJK neighbour), like the single-character keys. Catalog contexts that a substring key would corrupt: 清[空仓]库 (clear warehouse), 有[聚合]摘要 (aggregate summary), [白色]主题 (white theme), 或[其他]已认 (other), 物[生命]周期 (lifecycle), [华彩]乐章 vs 华彩连段 = 화려한 독주, [妖刀]家具 (furniture); 我在 is the Elyms support skill and the words 'I am here'. Every two-character skill, awakening, resonance and arc-effect name is added by the generator for the same reason.",
+  "keys": [
+   "我在",
+   "其他",
+   "生命",
+   "聚合",
+   "白色",
+   "妖刀",
+   "华彩",
+   "空仓",
+   "满仓",
+   "半仓"
+  ]
+ },
+ "strict_keys": {
+  "reason": "Single-character keys that are common morphemes or confidence/quality labels: they need a non-word boundary (no letter, digit, CJK or Hangul neighbour), so mixed text such as '전투中' or 'Boss高' keeps them.",
+  "keys": [
+   "中",
+   "高",
+   "低",
+   "无",
+   "蓝",
+   "紫",
+   "金",
+   "橙",
+   "绿"
+  ]
+ },
+ "verify": {
+  "reason": "Spot checks requested for phase D; tests/test_gamedata.py reads the same values from nanoka.",
+  "terms": {
+   "空心花籽": "속 빈 꽃씨",
+   "虚线彼方": "점선 너머",
+   "「缥缈的执手同行」": "「희미해진 동행의 기억」",
+   "曳尔沐": "엘림",
+   "静候彩铃": "연결음이 흐르는 동안"
+  },
+  "entities": {
+   "elyms_1090": [
+    "1090",
+    "GA_Elyms",
+    "fork_elyms"
+   ],
+   "akane_1057": [
+    "1057",
+    "GA_Akane",
+    "fork_prism"
+   ],
+   "oneiroi_1075": [
+    "1075",
+    "GA_Oneiroi",
+    "fork_Door"
+   ],
+   "raven_1042": [
+    "1042",
+    "GA_BlackBird",
+    "fork_twinbirds"
+   ],
+   "exe_1074": [
+    "1074",
+    "GA_Exe",
+    "fork_exe"
+   ]
+  }
+ },
+ "old_renderings": {
+  "reason": "Renderings of official names that Global 2.3.7 description texts use although their own tables (and glossary_240) record the official one, or nanoka writes the name otherwise. tools/gen_game_ko.py replaces them by the current official Korean in non-official text (coordinator decision D-rules; R09): the TERMS name, else how nanoka writes the name in 「」, else the entry's ko (with nanoka evidence) for a name neither carries. Each entry names the Global text it was found in and the official source. An entry whose 'nanoka' record is a 'label word' (coordinator ruling K06, fix round 6) is the recorded decision through which refresh() puts in a TERMS name whose only evidence is a nanoka level-hint label (its ko is the TERMS value), in level-hint labels and value templates only (ruling J02a).",
+  "names": {
+   "承轨反击": {
+    "old": ["승궤 반격"],
+    "evidence": "Global 2.3.7 DESC '承轨反击额外倾陷值' = '승궤 반격 추가 붕괴 수치' and '承轨反击「裁灭」获得「恶意」' = '승궤 반격 「재멸」의 「악의」 획득량'; official 반격기 (glossary_240 official: nanoka character abilities/awaken 「承轨反击」 = 「반격기」; Global's own OFFICIAL_TERMS also 반격기)"
+   },
+   "副手": {
+    "old": ["조수"],
+    "evidence": "Global 2.3.7 DESC '副手持续时长' (GA_Nanally_UltraSkill level hint) = '조수 지속 시간'; official 이인자 (glossary_240 official: nanoka character abilities/awaken 「副手」 = 「이인자」; Global's own tables also 이인자)"
+   },
+   "白蔷薇": {
+    "old": ["하얀 장미"],
+    "evidence": "Global 2.3.7 DESC '在花园里享受美味的下午茶……白蔷薇？这里可没有。' (clone DLC_talent_002) = '…하얀 장미? 여기엔 없습니다.'; official 백장미 (glossary_240 official: nanoka item.json field; Global's own tables also 백장미)"
+   },
+   "相属性异能伤害": {
+    "old": ["상 속성 이능 피해"],
+    "evidence": "Global 2.3.7 DESC '己方编队角色造成的相属性异能伤害和魂属性异能伤害提高<lv>45%</>。' (season buff abyss_12_buff_01) = '… 상 속성 이능 피해와 혼 속성 이능 피해가 …'; official 상속성 이능력 피해 (nanoka <Xiang>相属性异能伤害</> = <Xiang>상속성 이능력 피해</>, character/1008.json)"
+   },
+   "魂属性异能伤害": {
+    "old": ["혼 속성 이능 피해"],
+    "evidence": "the same Global 2.3.7 season-buff text; official 혼속성 이능력 피해 (nanoka <Hun>魂属性异能伤害</> = <Hun>혼속성 이능력 피해</>, 72 spans, e.g. character/1020.json and 1039.json)"
+   },
+   "月光当铺": {
+    "old": ["월광 전당포"],
+    "evidence": "Global 2.3.7 DESC '月光当铺是异象墨菲克斯产生的单独空间，只有拥有强烈愿望的人才能进入。' (clone description) = '월광 전당포는 …'; official 달빛 전당포 (nanoka 1.5.4 「月光当铺」 = 「달빛 전당포」 in both texts that name it: character/1003.json profile_detail[5].desc and achievement.json categories[6].achievements[2].desc; no Global/KO table records the name; review round 2, R09)"
+   },
+   "粉爪银行": {
+    "old": ["핑크 발바닥 은행"],
+    "evidence": "Global 2.3.7 DESC '电影《金库大劫案》爆火后，许多并不知名的劫匪开始对粉爪银行的金库蠢蠢欲动……' (clone description) = '… 핑크 발바닥 은행의 금고를 …'; official 핑크퍼스 은행 (nanoka 1.5.4: all 21 texts that name it, e.g. 「粉爪银行」 = 「핑크퍼스 은행」 in character/1073.json fashion[1].desc and item.json universal_business_card_1073.description; review round 2, R09)"
+   },
+   "德沃夏克": {
+    "old": ["드보르작"],
+    "ko": "드보르자크",
+    "evidence": "Global 2.3.7 DESC '…德沃夏克携手知名电影导演西涅莫·李推出大型综艺节目「粉爪大劫案」…' (clone description) = '…드보르작이 유명 영화감독 …'; official 드보르자크 (nanoka 1.5.4: all 6 texts that name it, e.g. character/1073.json faction '德沃夏克家族' = '드보르자크 가문' and voices.daily[20].name '关于德沃夏克' = '드보르자크에 관해'). No TERMS key or nanoka 「」 reference carries the name, so its official Korean is given here (ko); review round 2, R09",
+    "nanoka": {"kind": "official name", "paths": ["character/1073.json:.voices.daily[20].name"]}
+   },
+   "伤害提升": {
+    "old": ["피해 상승"],
+    "ko": "피해 증가",
+    "evidence": "Global 2.3.7 (and KO 2.3.1) DESC '「致约清算」伤害提升至' (GA_Kuhara_UltraSkill level hint, ordinal 3) = '「계약 청산」 피해 상승 후 수치', the one Global/KO level-hint label whose wording of 伤害提升 differs from nanoka's; nanoka 1.5.4 labels the word itself: character/1039.json abilities[2].param_rows[12].label '伤害提升' = '피해 증가' (GA_Fadia_UltraSkill, a 极轨终结 like Kuhara's), on which TERMS 伤害提升 = 피해 증가 rests. Coordinator ruling K06 (fix round 6): a 'label word' decision, so refresh() puts the label word into that label ('「계약 청산」 피해 증가 후 수치'), in level-hint labels and value templates only (sentences reword it: '피해가 30% 증가')",
+    "nanoka": {"kind": "label word", "paths": ["character/1039.json:.abilities[2].param_rows[12].label"]}
+   }
+  }
+ },
+ "watch": {
+  "resistance_penetration": {
+   "reason": "Resistance-penetration stats (抗性穿透, new in 2.4.0) follow the same rule as every name (coordinator decision D-src): nanoka 1.5.4 has no Korean for them, and neither Global 2.3.7 nor KO 2.3.1 has a wording for these stat names (both only have the generic term 抗性穿透 = 저항 관통; their own tr() shows '빛속성异能저항 관통'), so they keep the Chinese as a whole (kept-no-source: the element part is not translated alone). Listed in todo.json with their current resolution; a composed wording such as '빛속성 이능력 저항 관통' would need a maintainer decision.",
+   "keys": [
+    "光属性异能抗性穿透",
+    "灵属性异能抗性穿透",
+    "咒属性异能抗性穿透",
+    "暗属性异能抗性穿透",
+    "魂属性异能抗性穿透",
+    "相属性异能抗性穿透"
+   ]
+  }
+ }
+}

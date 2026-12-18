@@ -1,0 +1,1119 @@
+{
+ "fetched": "2026-12-01",
+ "files": {
+  "ko/achievement.json": {
+   "bytes": 130531,
+   "sha256": "1011660ee6a4ab381d0e2a2dd9d841291d152f0e5ccc728fdcda295eb78362a5",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/achievement.json"
+  },
+  "ko/monster/Boss_07_BP.json": {
+   "bytes": 1613,
+   "original_bytes": 175046,
+   "original_sha256": "42f26b583d9e83034447f9618beb26a965b4d5e69b9a4d378c72bfd72ce170da",
+   "reduced": true,
+   "sha256": "47971f207b486983ca0e0e3d923d477d97b313cfc7f8bb1fc3583b5dfabd274a",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/Boss_07_BP.json"
+  },
+  "ko/monster/boss_05_BP.json": {
+   "bytes": 1801,
+   "original_bytes": 61927,
+   "original_sha256": "4ec66b23f97a139fd4729c8b40f8fa0e85299d1d5adfaa7f49244acb89570a66",
+   "reduced": true,
+   "sha256": "8e23000aa9db946ca6724a95828f87a1f58db1de3d77cbc59f578dc240be2e61",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/boss_05_BP.json"
+  },
+  "ko/monster/boss_08_BP.json": {
+   "bytes": 1375,
+   "original_bytes": 366092,
+   "original_sha256": "b0031b812c6a9cabb256fd9f39a881c2a6ceffc7182c2c61b9dc83ad8b20f547",
+   "reduced": true,
+   "sha256": "446f8d84ecee7120553eda26a2b4ce9424ffad2c1c3ee645731dab19c8c707af",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/boss_08_BP.json"
+  },
+  "ko/monster/boss_09_BP.json": {
+   "bytes": 1711,
+   "original_bytes": 415275,
+   "original_sha256": "13db2a7e1ada9ad86b2676dead98cd8095fa2942ddc5ce3e9255a79a0e97820b",
+   "reduced": true,
+   "sha256": "c5a6776a84952e610cd726063993d597b68a8f9c58d4698b41670a2237c4b205",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/boss_09_BP.json"
+  },
+  "ko/monster/boss_10_BP.json": {
+   "bytes": 1873,
+   "original_bytes": 18913,
+   "original_sha256": "fbd1c1b38410680a16ff59ff93a6c2a3d4233c4cf679ade4adcc9546e28f99e3",
+   "reduced": true,
+   "sha256": "44e32b92851549d5ac007e30d6773355852491f3f5122d7c1a974304af461a57",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/boss_10_BP.json"
+  },
+  "ko/monster/boss_13_BP.json": {
+   "bytes": 1809,
+   "original_bytes": 361890,
+   "original_sha256": "acfa3cbb3b80e741eed18cf0b285836dcfec4284f7a1c405af40fbe27ac8a859",
+   "reduced": true,
+   "sha256": "b9f2b7181d6e60778114cdcfe3beb4edac28f7be43c723b38e9e0eedeb32692c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/boss_13_BP.json"
+  },
+  "ko/monster/boss_15_BP.json": {
+   "bytes": 1452,
+   "original_bytes": 462074,
+   "original_sha256": "d5df9ea79861b2fb442d824916924441bb1522b4344a1746a6b634d7003936bd",
+   "reduced": true,
+   "sha256": "76b680533fd7776dba6673e47e2230976042ce64903032fda58a4e5a5db185c6",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/boss_15_BP.json"
+  },
+  "ko/monster/boss_19_BP.json": {
+   "bytes": 1549,
+   "original_bytes": 249872,
+   "original_sha256": "8f0384a3c57882ab0a49e2f855824d08616cd915454637e0602064aef05b47b9",
+   "reduced": true,
+   "sha256": "3129a31d98cef86dfb0efdfd15d99465447691062b1962adaa0561391ec1cc7b",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/boss_19_BP.json"
+  },
+  "ko/monster/boss_26_BP.json": {
+   "bytes": 1476,
+   "original_bytes": 55946,
+   "original_sha256": "5e8c5d9e2c93a8165dba1ad53e0ec849b8f2d2db69ea6484bd6ad18c42e07363",
+   "reduced": true,
+   "sha256": "2a6957807247c8d3ad9dfe143b9abc9c9e471138f15e91bbcea600543d3fbd49",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/boss_26_BP.json"
+  },
+  "ko/monster/boss_33_BP.json": {
+   "bytes": 1436,
+   "original_bytes": 376755,
+   "original_sha256": "afbaa2a2da0c4b4dbe667c54fa7983dbedad1890a356b6068265269a4bd6cf07",
+   "reduced": true,
+   "sha256": "2bd7553991ca2343efc2681a2d2c5f71522bdd5080e11f928317df4ddfedec3c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/boss_33_BP.json"
+  },
+  "ko/monster/mon_011_BP.json": {
+   "bytes": 1619,
+   "original_bytes": 231855,
+   "original_sha256": "f7114e93dc339236834c328c1c7f4af528b621425739c788ee628ec8faf7a241",
+   "reduced": true,
+   "sha256": "399ff79f3d1675ba4d353199deb6f43e68382212587ad5f956abe1ac92a157c8",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_011_BP.json"
+  },
+  "ko/monster/mon_012_BP.json": {
+   "bytes": 1709,
+   "original_bytes": 777588,
+   "original_sha256": "6db524264d74209da7deb0ad701575b19e347ef348539199f4aac22b00a5a7f1",
+   "reduced": true,
+   "sha256": "bb377ec7bcb5400931ad2699d05e9962468d4b83424e9cf906fef4573a7a67f4",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_012_BP.json"
+  },
+  "ko/monster/mon_013_BP.json": {
+   "bytes": 1433,
+   "original_bytes": 764431,
+   "original_sha256": "ad91f03a5715f6f50d8bb57d2bd0165a9b23067aa9036d4c45e9a2e05d37141d",
+   "reduced": true,
+   "sha256": "0b6b9826ce9c0e5e3e025465c9ebd8477b99a23013c6673941358a61dcab5353",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_013_BP.json"
+  },
+  "ko/monster/mon_014_BP.json": {
+   "bytes": 1366,
+   "original_bytes": 650960,
+   "original_sha256": "12c6acb7d1ff44db6f8adedd1db8e0d07777b8162ad2a96e5bc6cb8b2ac634ce",
+   "reduced": true,
+   "sha256": "c7a50ad15dbcfe15d54acc61bd3ee7f763a9c6d3bc2a705b4283a617db61ca1c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_014_BP.json"
+  },
+  "ko/monster/mon_015_BP.json": {
+   "bytes": 1551,
+   "original_bytes": 273907,
+   "original_sha256": "48784abe44e3396d01039dc9aa49f67e6870c1dd593a062d95a76353849eb1ba",
+   "reduced": true,
+   "sha256": "f411b1768f45bda2e72ec7a0ec698a7620a1b897c86399ae2f2d3f1f943f4688",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_015_BP.json"
+  },
+  "ko/monster/mon_016_BP.json": {
+   "bytes": 1382,
+   "original_bytes": 450885,
+   "original_sha256": "1100ac99714e35df326032f87d86ed1d3bc3fd9e75aecb68d6080c2f578056f3",
+   "reduced": true,
+   "sha256": "f89b3a1b87fcb98a153511a040c0cc790e2cd894309a3cf88b1d070bd14a1a38",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_016_BP.json"
+  },
+  "ko/monster/mon_017_BP.json": {
+   "bytes": 2370,
+   "original_bytes": 334146,
+   "original_sha256": "f85c54a95bec33e47e7e2268df4be2bf7a8954fc1b095d2aa0816d6d9407d095",
+   "reduced": true,
+   "sha256": "3fe48d76433aa4cdc1d0ef1a9a6e7f43b33179420458ce9d85f492e0466c6287",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_017_BP.json"
+  },
+  "ko/monster/mon_018_BP.json": {
+   "bytes": 1569,
+   "original_bytes": 318330,
+   "original_sha256": "7578efcc1fb508f0605b8d7b8dc47e0dcb26f13cd0a7a587cb1fde232e7a33e0",
+   "reduced": true,
+   "sha256": "7e27a438c0e78b3cc55bf042beda04aca320c3f98525c5f57d5fde8fe46640ba",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_018_BP.json"
+  },
+  "ko/monster/mon_019_SadBear_BP.json": {
+   "bytes": 2080,
+   "original_bytes": 188369,
+   "original_sha256": "cb89246be62d271d9e369475cfc3a43c370512fe8bcaa1970f4f3fa04694546a",
+   "reduced": true,
+   "sha256": "24951faf0b5ab1be21d71bee4f420fe2d7e1c2161c703f1c12c1b12ee2217522",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_019_SadBear_BP.json"
+  },
+  "ko/monster/mon_01_BP.json": {
+   "bytes": 1255,
+   "original_bytes": 252023,
+   "original_sha256": "092c9a4196045a4b2ccf4db6706ef5a956c3b1c2537df8507e5402c66b85df05",
+   "reduced": true,
+   "sha256": "7cc95b8aa836f16bbfbb077513de3052cf0d5b6e78e9acca2e12d695a9f62f96",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_01_BP.json"
+  },
+  "ko/monster/mon_020_BP.json": {
+   "bytes": 1626,
+   "original_bytes": 416182,
+   "original_sha256": "3563f47484360c431ccc5243d959833f4452960c673f6da2096f7a10e0d43d77",
+   "reduced": true,
+   "sha256": "0fe0ce6190dbda1e7bb6d116b69aaeae445f2279c5f24c6ad5c831dd6ee00036",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_020_BP.json"
+  },
+  "ko/monster/mon_023_BP.json": {
+   "bytes": 1308,
+   "original_bytes": 237174,
+   "original_sha256": "a2f67ff3d3a3e4ac35d0e9923896f20521a35f090e51dae4bfa882075f02b9f9",
+   "reduced": true,
+   "sha256": "deda5df85c1d6ae5def47ba4fef59af8af8dc481b518dfd0ff9eb2e90559a9bd",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_023_BP.json"
+  },
+  "ko/monster/mon_024_BP.json": {
+   "bytes": 1447,
+   "original_bytes": 382932,
+   "original_sha256": "b5ddbf90d3dc41cb2250f3a6e0953a8ffcc80d5e89560f443ba723139c15d0cc",
+   "reduced": true,
+   "sha256": "612675d0a0b69ce8a53882ddeea27e72234cd28c5436bb863f9a7c291272836c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_024_BP.json"
+  },
+  "ko/monster/mon_025_BP.json": {
+   "bytes": 1800,
+   "original_bytes": 476417,
+   "original_sha256": "469b3586b3961c1eb51497c590910155de0ab4365b17993dbfe3b66723825ee1",
+   "reduced": true,
+   "sha256": "b2c0b220b8ea3a995dd5375e6e169b65f9ff8e71f7c695ffa53c6f80e94bb177",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_025_BP.json"
+  },
+  "ko/monster/mon_026_BP.json": {
+   "bytes": 1743,
+   "original_bytes": 113821,
+   "original_sha256": "3046bcb1f17889c4a4a181fbadf09ed530a201edb347a25798adf1ac9ebdbb33",
+   "reduced": true,
+   "sha256": "2887355684ae998a89a61540704b4273f52ee4e8f4df5624bcb0073801ed1730",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_026_BP.json"
+  },
+  "ko/monster/mon_027_BP.json": {
+   "bytes": 1664,
+   "original_bytes": 416496,
+   "original_sha256": "95254d93fe7f86e454fd8f18fdde668cbdd68a3869e5968232c72500d0346b5e",
+   "reduced": true,
+   "sha256": "96d71f70aa1b02ff9d22bf0aa5f941ac0a554d7aa5555148ac52870bcedc0125",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_027_BP.json"
+  },
+  "ko/monster/mon_029_BP.json": {
+   "bytes": 1669,
+   "original_bytes": 303029,
+   "original_sha256": "a736b04ea3618d28c55730dc41a426a211b485426285e346dd3d6e589b25b456",
+   "reduced": true,
+   "sha256": "773e6dc9d5097bcdc7f8a526c39872a9d2ca2fbc5adcc3d8b13b4c4829ea986f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_029_BP.json"
+  },
+  "ko/monster/mon_02_BP.json": {
+   "bytes": 1407,
+   "original_bytes": 130394,
+   "original_sha256": "85ad09aebe7769847f6f8e3f54cd98ff4753bce2c770253517ee760c9f71dbb1",
+   "reduced": true,
+   "sha256": "08976fa25e9a80b760405a66e5761463c8a8ea8b337d460b7ce02583f9b9ca39",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_02_BP.json"
+  },
+  "ko/monster/mon_030_BP.json": {
+   "bytes": 1972,
+   "original_bytes": 614715,
+   "original_sha256": "8ce6e097ff4645aca74145054e5c7be1b5c561b8fd24ab6132660a85f853aac9",
+   "reduced": true,
+   "sha256": "421f32e890dc40513b0328d9a4a5c17f0af23f4c58ad626bdd5b5c5cea8cbdab",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_030_BP.json"
+  },
+  "ko/monster/mon_033_BP.json": {
+   "bytes": 1511,
+   "original_bytes": 308466,
+   "original_sha256": "499316d6eef5e63efbfeeab24ceea74e0e3b8498a220992b23f2fad9a72253cc",
+   "reduced": true,
+   "sha256": "e9baf53040801c4a4d3be28fa04fd20447c8148266fb2ac9a134380acb5a93f0",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_033_BP.json"
+  },
+  "ko/monster/mon_037_BP.json": {
+   "bytes": 1521,
+   "original_bytes": 193267,
+   "original_sha256": "1f657f077b57e081ed2334756e30c3aac32d01de884d3fc3dc97d2d7684c7868",
+   "reduced": true,
+   "sha256": "6f66fdf70c9da0a9333f06a2a9c2fe81479250c49b050614ba7ab85b25ea87fb",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_037_BP.json"
+  },
+  "ko/monster/mon_038_BP.json": {
+   "bytes": 1604,
+   "original_bytes": 388262,
+   "original_sha256": "bae1b126baa2768dc652b7fab43caaf04e3a69e37dcba6310037386c46cc5c77",
+   "reduced": true,
+   "sha256": "593982dbda959e5c01f34edf1a2a6a735f0472cda6d18d1c23b642ac9a3cb74d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_038_BP.json"
+  },
+  "ko/monster/mon_041_BP.json": {
+   "bytes": 1658,
+   "original_bytes": 301499,
+   "original_sha256": "9da90d6a8766f95580a1d7c4511a928a2525b78d079511abc559209ced239980",
+   "reduced": true,
+   "sha256": "49983db2c2f78a690d2f8e6f674a6baa1262ea2ce13ed8cde76db6c2416577cb",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_041_BP.json"
+  },
+  "ko/monster/mon_048_BP.json": {
+   "bytes": 1582,
+   "original_bytes": 112701,
+   "original_sha256": "7d20f309a56e7609f70bcf1785d351e5b9b22226b442485acb5e5fee3b1ae362",
+   "reduced": true,
+   "sha256": "f2d23d0c19cc4667cc208c01744c26e5f3849ae7c5e0928e4d8b36a08546613f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_048_BP.json"
+  },
+  "ko/monster/mon_04_BP.json": {
+   "bytes": 1374,
+   "original_bytes": 344034,
+   "original_sha256": "64ffdd61c8e1f782a5b16888281e81f51e49097ae0fcd09c9fc9cd19f6eb452c",
+   "reduced": true,
+   "sha256": "ec0ad7399a1e9ffb22d69af0b32c20c78197b7cdd56e1e173848005a4fe28c97",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_04_BP.json"
+  },
+  "ko/monster/mon_05_BP.json": {
+   "bytes": 1601,
+   "original_bytes": 283970,
+   "original_sha256": "71baa84dcc5e9a16e731d58f0ab79c4bd5f3c333a3c06ca8f5499141d1b1fef9",
+   "reduced": true,
+   "sha256": "6b912a6c59800960339a66955881fe8570a3d278542c16235368403c2b98f8e9",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/monster/mon_05_BP.json"
+  },
+  "ko/weapon/fork_BitGame.json": {
+   "bytes": 6904,
+   "sha256": "6b89fd460bdf358f6cae3a462d54b32bfac9949982275f5e66f3be1a0f719a2d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_BitGame.json"
+  },
+  "ko/weapon/fork_BitterCake.json": {
+   "bytes": 6004,
+   "sha256": "42f7cba889157ba6635745352b1cd0e3b648006c1680aca3e42c63e959efb6be",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_BitterCake.json"
+  },
+  "ko/weapon/fork_BlackBook.json": {
+   "bytes": 6867,
+   "sha256": "7d8a833590cac6b3045205a5664c0886398f1e58c4a0587c0f4ec217039789c8",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_BlackBook.json"
+  },
+  "ko/weapon/fork_BlastCandy.json": {
+   "bytes": 5914,
+   "sha256": "42ee26fdd11a8dc2e3c68671f3cefab560b49d8e8b587c3ddf2ffcb708184a1f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_BlastCandy.json"
+  },
+  "ko/weapon/fork_BoxingCandy.json": {
+   "bytes": 5844,
+   "sha256": "56c67788454a59dbcb8f1626af90f8d88cf333767e9e2e5d6ed8ee3b7a5a8237",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_BoxingCandy.json"
+  },
+  "ko/weapon/fork_Butterfly.json": {
+   "bytes": 6230,
+   "sha256": "01dd9ec8bb238750e957e87d9eddd910dc16e334749c887e61d82aa4da980da4",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Butterfly.json"
+  },
+  "ko/weapon/fork_Castle.json": {
+   "bytes": 6044,
+   "sha256": "791083aca40f48bd83e5209a6b737474df6ce7e9f0c9c09952a6ab8d478dbf0e",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Castle.json"
+  },
+  "ko/weapon/fork_Crowbar.json": {
+   "bytes": 6076,
+   "sha256": "e9f83f4995cad4bd25983df7e030d9805508f045f8ae15551c28b23ae6fe5834",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Crowbar.json"
+  },
+  "ko/weapon/fork_DemonBlade.json": {
+   "bytes": 6214,
+   "sha256": "6434496eb7a5160f727def9e335a8e4d26ecd5050e92781b5fa043d38dfbaefc",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_DemonBlade.json"
+  },
+  "ko/weapon/fork_Door.json": {
+   "bytes": 6413,
+   "sha256": "2bdf0c0c715a8101e62f6e686e1595270a3d9309e9cd9813b6e0113740f05d1d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Door.json"
+  },
+  "ko/weapon/fork_GoldRecord.json": {
+   "bytes": 6662,
+   "sha256": "082874f9460da23ab815ed0f1136abefc9de13ca582cc0481c92e684d2805a30",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_GoldRecord.json"
+  },
+  "ko/weapon/fork_GoldWool.json": {
+   "bytes": 6442,
+   "sha256": "809c2a2824e7b611316c54a1294d8d1709f1ee7fcc4885673841d6027be35bd9",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_GoldWool.json"
+  },
+  "ko/weapon/fork_Kite.json": {
+   "bytes": 6094,
+   "sha256": "47c5e97def41a54905628893c3c841c03b317964ce94cb374e4b390f67fa648d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Kite.json"
+  },
+  "ko/weapon/fork_KnightCandy.json": {
+   "bytes": 5952,
+   "sha256": "55363aeaf4585b7a33379d3147266d8fb728721828e6e63f0edad9b797fbaf9c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_KnightCandy.json"
+  },
+  "ko/weapon/fork_LunarPhase.json": {
+   "bytes": 6710,
+   "sha256": "998c2fd72ef4990c60f4783175ae0059b9cbe6969512ff898d618daf84385de0",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_LunarPhase.json"
+  },
+  "ko/weapon/fork_MotorCandy.json": {
+   "bytes": 5893,
+   "sha256": "3cdc765d5f0939cc340ed223e93af60c45892ea3856234d8e737b226d5b84d38",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_MotorCandy.json"
+  },
+  "ko/weapon/fork_Nakupeda.json": {
+   "bytes": 7035,
+   "sha256": "1d9369f7490a35de85d566a1b72f2191a07580e27a0410a86de2b9f405da6ea1",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Nakupeda.json"
+  },
+  "ko/weapon/fork_NestBird.json": {
+   "bytes": 5613,
+   "sha256": "0677611a6c493b2e3e5c421fdffa26980fcc566e34d5b4008ecc028c42215b10",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_NestBird.json"
+  },
+  "ko/weapon/fork_PaperPlane.json": {
+   "bytes": 5576,
+   "sha256": "3c37f9c8040fc170144354eb841481cc0f645ffebe41820743eee81cc31d2783",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_PaperPlane.json"
+  },
+  "ko/weapon/fork_PoliceRat.json": {
+   "bytes": 6561,
+   "sha256": "3b3d718d69e6383bed60a59267adfdd570a56f38572eac333442b7a574bec0a4",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_PoliceRat.json"
+  },
+  "ko/weapon/fork_Prokaryon.json": {
+   "bytes": 5500,
+   "sha256": "98c905bd5d2552b878293ad260e46c3ac51053bee116ae1669ee27b065b3b647",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Prokaryon.json"
+  },
+  "ko/weapon/fork_Rose.json": {
+   "bytes": 6889,
+   "sha256": "309ac1646bf393bb6b1b29f648b228e4fb31446c138f2f3481469f3eae2fd957",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Rose.json"
+  },
+  "ko/weapon/fork_ThiefCandy.json": {
+   "bytes": 5962,
+   "sha256": "f8fe69f72e477a49d02dfd642b211a1cb46e89e128c83762c326e880337731d2",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_ThiefCandy.json"
+  },
+  "ko/weapon/fork_TigerTally.json": {
+   "bytes": 7350,
+   "sha256": "7cef2d4823f04a029dfcf3fc4c036f01f7a07c7f99d86a3bb3081e499c50c3f9",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_TigerTally.json"
+  },
+  "ko/weapon/fork_Time.json": {
+   "bytes": 7238,
+   "sha256": "4a7e4100fa79c71a61df6ad2f95447e1202aed27cf6ef19ffee0ac2f7881003c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Time.json"
+  },
+  "ko/weapon/fork_Whale.json": {
+   "bytes": 6292,
+   "sha256": "e616c162d3e831d2159d0bb0d83271a47e842c658cdd6e0076b95378c4890934",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Whale.json"
+  },
+  "ko/weapon/fork_appliance.json": {
+   "bytes": 5583,
+   "sha256": "e8cf863af395e798bd3c462a91c8fe08b4259d95d8fdf7aba5fe618e228af4e7",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_appliance.json"
+  },
+  "ko/weapon/fork_bopu.json": {
+   "bytes": 5951,
+   "sha256": "5faf5785a1edfc8053e665724da19716977cfc2d4692877ac42523764a2410be",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_bopu.json"
+  },
+  "ko/weapon/fork_dustbin.json": {
+   "bytes": 5915,
+   "sha256": "f45b544f192f45ada131a29449f8f7df66dfa62b11b7763217da56f792f35537",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_dustbin.json"
+  },
+  "ko/weapon/fork_elyms.json": {
+   "bytes": 7356,
+   "sha256": "4bed89e9212cc54491c16cee9d731908120abf9122084810cce0d652779e39e9",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_elyms.json"
+  },
+  "ko/weapon/fork_exe.json": {
+   "bytes": 6530,
+   "sha256": "db762d28047d744af86217f8b1a302d138530d87ca3281716cac8df7f3ef3218",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_exe.json"
+  },
+  "ko/weapon/fork_jiaojuan.json": {
+   "bytes": 5836,
+   "sha256": "3de14323e0cb55b2d0b967b9c57b549e3ab487014791667a0b8b62acdf1c135f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_jiaojuan.json"
+  },
+  "ko/weapon/fork_jingmotingyuan.json": {
+   "bytes": 7269,
+   "sha256": "30db9e43c66f566b297f1db4e67e15d884d30cd7480126eb5a0fa431a4f8cc04",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_jingmotingyuan.json"
+  },
+  "ko/weapon/fork_koinobori.json": {
+   "bytes": 6101,
+   "sha256": "26f848b632c19b182ff31c0dd15eba93316d1038282a4c7691d37b1808f1aed8",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_koinobori.json"
+  },
+  "ko/weapon/fork_lingganzhongjiezhe.json": {
+   "bytes": 5902,
+   "sha256": "85c1d866f887e1afe5c9744139139a21739162f6f3e275504dcf4cd3f432780c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_lingganzhongjiezhe.json"
+  },
+  "ko/weapon/fork_mamen.json": {
+   "bytes": 5892,
+   "sha256": "37e3f077ef40b3aeea5f14ecb80d0af1bb63113496309149bf316ef5a88fc680",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_mamen.json"
+  },
+  "ko/weapon/fork_mofeikesi.json": {
+   "bytes": 6398,
+   "sha256": "96626964d2c0d46ecd10781c490362b7915775827e3ef240aec8a5508e01ce0f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_mofeikesi.json"
+  },
+  "ko/weapon/fork_moon.json": {
+   "bytes": 6284,
+   "sha256": "24c2bd38d24571f175e4bb31d5c91ceffe01b3183de1c856abcb5d6cc527680f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_moon.json"
+  },
+  "ko/weapon/fork_nonos.json": {
+   "bytes": 5898,
+   "sha256": "4f1de4d6daadeccfd57443e6b54e172c57fe6b67ac3f9edab105237dfebf775d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_nonos.json"
+  },
+  "ko/weapon/fork_oulaquantao.json": {
+   "bytes": 6060,
+   "sha256": "44a7ba4002fab293a86c58844ccb70214f5cab40835640da3cb0ad99a392ea6c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_oulaquantao.json"
+  },
+  "ko/weapon/fork_prism.json": {
+   "bytes": 6736,
+   "sha256": "ed1920e109f1e6994b4fa05bcf445540228b14a3b761de150b6f36b310327c76",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_prism.json"
+  },
+  "ko/weapon/fork_rishi.json": {
+   "bytes": 6730,
+   "sha256": "0f1bf22cd738e9ecb6622ca497488322e93eb68fe528a64f3a8f37c0ffa9e746",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_rishi.json"
+  },
+  "ko/weapon/fork_snowman.json": {
+   "bytes": 5653,
+   "sha256": "9357cdf403958103f107cd16b1b2aecc81108093670cf62be3085d765b8acbcd",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_snowman.json"
+  },
+  "ko/weapon/fork_spider.json": {
+   "bytes": 6405,
+   "sha256": "bbe950344ed574aa44040c9d50f9d655235036ff70db05462ac8c0b746860352",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_spider.json"
+  },
+  "ko/weapon/fork_tuansanlang.json": {
+   "bytes": 6124,
+   "sha256": "8178ae2fe38f32ed84c8ee095639ddc5287980ea58a6640913cd277f1aa82994",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_tuansanlang.json"
+  },
+  "ko/weapon/fork_twinbirds.json": {
+   "bytes": 6619,
+   "sha256": "d2c7baf60e3ee67e64235a15504b89d611fb11ab0ae64f7e27ecaff5dcb91d56",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_twinbirds.json"
+  },
+  "ko/weapon/fork_vine.json": {
+   "bytes": 5603,
+   "sha256": "74132790103e0cf08f661117824e1bd4a49f29cf9428f42477f7e4c61c905312",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_vine.json"
+  },
+  "ko/weapon/fork_worldrain.json": {
+   "bytes": 6275,
+   "sha256": "dc3bd8ec4c9a699d11ffb4683d17bbdf983d4996d532a18dd0cdfbc13055e58e",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_worldrain.json"
+  },
+  "ko/weapon/fork_wuhuakuang.json": {
+   "bytes": 5823,
+   "sha256": "20da8e97680c540a4a0b9336c209c18bd5ec5fbb6d9bd39b888f1f83edf267cd",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_wuhuakuang.json"
+  },
+  "ko/weapon/fork_wushoutieyu.json": {
+   "bytes": 6711,
+   "sha256": "dd2660a4f9edb38afa00e0d0327fd7c832cb4dbb05e5518706febe1f57d8c3aa",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_wushoutieyu.json"
+  },
+  "ko/weapon/fork_yaodao.json": {
+   "bytes": 5778,
+   "sha256": "4515bffca756ca50c8a1f91a7ca1b5e7fceb35a5aa7897a6e0522b6bfed25f89",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_yaodao.json"
+  },
+  "ko/weapon/fork_yuren.json": {
+   "bytes": 5882,
+   "sha256": "98a7d2735e05a3a56d100390f4438e2d20f4177d7f838faf32d18d71dcb59b88",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_yuren.json"
+  },
+  "monster.json": {
+   "bytes": 74614,
+   "sha256": "a02b0b6a27c71d3a6444b910f3473ec1113a9d24be52c462bfc8045296fbceb2",
+   "url": "https://static.nanoka.cc/nte/1.5.4/monster.json"
+  },
+  "zh/achievement.json": {
+   "bytes": 127119,
+   "sha256": "922af51bc41fa0140e318b6b15f231e20a2cce79919eafd29b08cbe8d257070f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/achievement.json"
+  },
+  "zh/monster/Boss_07_BP.json": {
+   "bytes": 1379,
+   "original_bytes": 174812,
+   "original_sha256": "91c09e4d375e25d1e4f9e1ba4113eb9ab00ab7dcfb0c2206c34f3bf4a27aadfc",
+   "reduced": true,
+   "sha256": "b8cfd026d95e81c11d26ec33caff12eed83678dd99a901aaddbba586e63224c6",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/Boss_07_BP.json"
+  },
+  "zh/monster/boss_05_BP.json": {
+   "bytes": 1543,
+   "original_bytes": 61669,
+   "original_sha256": "176f801e9342263a310f6391db976ef45426cdedf2412c27b79a0cc1a29cb19c",
+   "reduced": true,
+   "sha256": "ebdc470a014e9b51344afd9a05c4984f6fe089ad8254ba2a87ea95b0a61679b2",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/boss_05_BP.json"
+  },
+  "zh/monster/boss_08_BP.json": {
+   "bytes": 1196,
+   "original_bytes": 365467,
+   "original_sha256": "deb19ef72a1c5fbd49752bebd35b5ed871f0a7cfbeaf884398cab275d9f70dca",
+   "reduced": true,
+   "sha256": "777910e858970b30232f1fc74be17d10f22c7130a8ad803f4dc8cc90e91f2ef5",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/boss_08_BP.json"
+  },
+  "zh/monster/boss_09_BP.json": {
+   "bytes": 1507,
+   "original_bytes": 413282,
+   "original_sha256": "a2b41551b34069725e2a34a9933d146e782bc32b7f7cfc78033ed9c0357fc9e2",
+   "reduced": true,
+   "sha256": "9d7fa6b9f54f0bc443d8d1ddb1cc998612c24bdb7e9a71dd296a76675847b721",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/boss_09_BP.json"
+  },
+  "zh/monster/boss_10_BP.json": {
+   "bytes": 1631,
+   "original_bytes": 18671,
+   "original_sha256": "358986eb5f8b0a726255caf50c1989b01c5cb8111c0dc43f7a73b4a2d75a8592",
+   "reduced": true,
+   "sha256": "6beef901ad94b650fd5965a6b2c501ad4ebbf7aaf66f059300e919e1147d5136",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/boss_10_BP.json"
+  },
+  "zh/monster/boss_13_BP.json": {
+   "bytes": 1530,
+   "original_bytes": 359934,
+   "original_sha256": "2b8bbedddfc175d2586af0bf0fa9321fa10ec2a941f01205fcca924bd2fe84ea",
+   "reduced": true,
+   "sha256": "e48c4c88cc747e6a372c04ec6833a832ea3e3b89823ca09a6591e73b223f6a29",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/boss_13_BP.json"
+  },
+  "zh/monster/boss_15_BP.json": {
+   "bytes": 1356,
+   "original_bytes": 460053,
+   "original_sha256": "2ad16b60fcbca2e67a8593fe13331d2abac0a4d59dbce1e787c0923661ff0b77",
+   "reduced": true,
+   "sha256": "a6a4ff7e060e9185d1f530523b09613b5460ec73a47f4c67cd27f6fba9ca7392",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/boss_15_BP.json"
+  },
+  "zh/monster/boss_19_BP.json": {
+   "bytes": 1308,
+   "original_bytes": 248144,
+   "original_sha256": "55bb02ad221b898c2bd97f10f35934e86a042170c58a3a57feb4af1c2f58cd38",
+   "reduced": true,
+   "sha256": "ad186116dd1c2b395f97333990438936ebac7cea748d548e78ca1533c40ba3c2",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/boss_19_BP.json"
+  },
+  "zh/monster/boss_26_BP.json": {
+   "bytes": 1306,
+   "original_bytes": 55776,
+   "original_sha256": "c003289d0b159f096f2cfb5ff066c5f5ec27ae92d7618bb8494802652b25ff00",
+   "reduced": true,
+   "sha256": "a035e91289174a9355c2f5b56ce3481ea6f9cc3bc6ef205994db376f4e4d5ab8",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/boss_26_BP.json"
+  },
+  "zh/monster/boss_33_BP.json": {
+   "bytes": 1346,
+   "original_bytes": 374962,
+   "original_sha256": "9cf4b2f59215276cb6d25259efafad27229ac29382445839c3e27594ac9de47e",
+   "reduced": true,
+   "sha256": "fe5b1f97a44746cffa7785a0b2d276356f5bbccae103feed63abe607f55045c1",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/boss_33_BP.json"
+  },
+  "zh/monster/mon_011_BP.json": {
+   "bytes": 1333,
+   "original_bytes": 231569,
+   "original_sha256": "88539e382b27d1f99bf07c1c180e0b3041113a18104052d866e14c0c0a3c72b7",
+   "reduced": true,
+   "sha256": "b08eb5f449cb42f6bd0af19a296dcd45da3f110f177bab9732c29729f4aca767",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_011_BP.json"
+  },
+  "zh/monster/mon_012_BP.json": {
+   "bytes": 1557,
+   "original_bytes": 777451,
+   "original_sha256": "2feffae588fef27dcd2ae44dd6b9ba51c258f5d4078c5063444f886540978db2",
+   "reduced": true,
+   "sha256": "4aacb674154442f379684ff725a8c624c404fb340e0a135be6c744887e8884f7",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_012_BP.json"
+  },
+  "zh/monster/mon_013_BP.json": {
+   "bytes": 1257,
+   "original_bytes": 764255,
+   "original_sha256": "4596fb10cb16241f36940d8a9c728c4f06a4ad8ebaed1c5bb163bf977ff5a71e",
+   "reduced": true,
+   "sha256": "20b9aa460a5d3716b63a3fd52c12f19a13b98e5cadc5401eef4f583cede135c3",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_013_BP.json"
+  },
+  "zh/monster/mon_014_BP.json": {
+   "bytes": 1196,
+   "original_bytes": 650790,
+   "original_sha256": "5ad47e95572296fa0a40a9133298513585c77dfa2709910a5d04418634acc39e",
+   "reduced": true,
+   "sha256": "ec7b3ccabe8f5d8294c291e2c3a3fed97faa5fad577afa7ef5508ea1cc5e3a4d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_014_BP.json"
+  },
+  "zh/monster/mon_015_BP.json": {
+   "bytes": 1338,
+   "original_bytes": 273622,
+   "original_sha256": "db4aee5aa6b2f58ac6103ad0887989651d29e8089ef32bad986cf1ce1caf9942",
+   "reduced": true,
+   "sha256": "6fd089ff527774e13ffab0a0f3f4a452699b4c8cd93d7bf96abb377866b4dfe7",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_015_BP.json"
+  },
+  "zh/monster/mon_016_BP.json": {
+   "bytes": 1283,
+   "original_bytes": 450786,
+   "original_sha256": "ffa539f25a0a42e85e8566c7136733da19a4bd9ff04d15bcd5dd66431b2d78fd",
+   "reduced": true,
+   "sha256": "91e423774ca3a540fad0c075bf0bc1e76b46217d07dffacde5e0964127b14e66",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_016_BP.json"
+  },
+  "zh/monster/mon_017_BP.json": {
+   "bytes": 1810,
+   "original_bytes": 333484,
+   "original_sha256": "9a3fe77c6fa833285b8835cad5a56e29bcece42e66b5f37337d8c84063949cb5",
+   "reduced": true,
+   "sha256": "5d55d9a9b8b8e5bec6952f6c953d170e0c0e9378a6d919cfb45bc30f0657ce9d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_017_BP.json"
+  },
+  "zh/monster/mon_018_BP.json": {
+   "bytes": 1335,
+   "original_bytes": 318054,
+   "original_sha256": "f2b524891249f3a03e4a4e8c1b40cc9a44a1d290f38d26926c47540ebfdec037",
+   "reduced": true,
+   "sha256": "a02d7699a6b6fbbc1f98ed31a2207938db876f7576500c869f775f1b1c9e6d77",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_018_BP.json"
+  },
+  "zh/monster/mon_019_SadBear_BP.json": {
+   "bytes": 1765,
+   "original_bytes": 188054,
+   "original_sha256": "f513c3d99473ebf646579971766fb0d60c11a842bcfcc4e5711e42f1404cce2b",
+   "reduced": true,
+   "sha256": "1ca224876b2a69c3695e78f099df7c044e62e870c8bae49386eaeff86258d96f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_019_SadBear_BP.json"
+  },
+  "zh/monster/mon_01_BP.json": {
+   "bytes": 1176,
+   "original_bytes": 251944,
+   "original_sha256": "c23519a33dd833f1e649561f76a555bee5547b6cf52d38779f3c4fbf0dc9e8dd",
+   "reduced": true,
+   "sha256": "5aed3a72a29eb571909d860b51024891c1a0b66875b08c6d7df0ddec1acfea4c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_01_BP.json"
+  },
+  "zh/monster/mon_020_BP.json": {
+   "bytes": 1418,
+   "original_bytes": 415829,
+   "original_sha256": "92bd3b62305d1af9d4ada868261d044cc6344e653a190938ac1b9626ef138a6a",
+   "reduced": true,
+   "sha256": "b630788ca591bf8925b23596805bb4f156bc018521dd47c24188bf1edf863131",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_020_BP.json"
+  },
+  "zh/monster/mon_023_BP.json": {
+   "bytes": 1181,
+   "original_bytes": 236809,
+   "original_sha256": "603d3efc66d00b9b9d41df50e9e4dacc6c4b32c9a6b27a8465ba6cdcfde17d65",
+   "reduced": true,
+   "sha256": "d361ec4865121ced648d8105547575ee0cfd204a7beba304affdf2923b043ecb",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_023_BP.json"
+  },
+  "zh/monster/mon_024_BP.json": {
+   "bytes": 1275,
+   "original_bytes": 382544,
+   "original_sha256": "3d7591d1c3b2118375a2252771aee38a94ef2d7ccebf99d98378986a493825cf",
+   "reduced": true,
+   "sha256": "d0e5521479b042ffbd3280ee54ae4620898645218a9a35810e1f9932543fd4a0",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_024_BP.json"
+  },
+  "zh/monster/mon_025_BP.json": {
+   "bytes": 1493,
+   "original_bytes": 475837,
+   "original_sha256": "bb6b7e7fd532a842c844e5d90e0df1b3f2f1624a4a9660657bf014764d0494b2",
+   "reduced": true,
+   "sha256": "a51f8c876e8155edd0bd5702d8f2b84bbe9e7ff562183f647eaac8e4b3554e6f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_025_BP.json"
+  },
+  "zh/monster/mon_026_BP.json": {
+   "bytes": 1391,
+   "original_bytes": 113469,
+   "original_sha256": "cc09d637b58673b9195c869e28a93b40293278a251d00bcbaeb7beb3feff48c2",
+   "reduced": true,
+   "sha256": "33c0b398c2abacc5a2646d20912a56e31d12fd2c75aff14e16df501c76b586ae",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_026_BP.json"
+  },
+  "zh/monster/mon_027_BP.json": {
+   "bytes": 1430,
+   "original_bytes": 416262,
+   "original_sha256": "66968709f44ca55959c8ec768eb3d99d75c45d523651c5d85b72db02b30c3684",
+   "reduced": true,
+   "sha256": "21e35a18f48e8c8b738117037e7979152ba55af2309e8bb6cdd98ab576ac1b36",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_027_BP.json"
+  },
+  "zh/monster/mon_029_BP.json": {
+   "bytes": 1426,
+   "original_bytes": 302786,
+   "original_sha256": "5ccaa2ed390b0e8781cbd719ef1e71794578ff156ccd47ac40507776e5e8f2db",
+   "reduced": true,
+   "sha256": "4b5f692ae5e7b805c4d7ec422680605567f2371801dc18bae4c25ba0e1735214",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_029_BP.json"
+  },
+  "zh/monster/mon_02_BP.json": {
+   "bytes": 1218,
+   "original_bytes": 130205,
+   "original_sha256": "d6fd9bcab0497dd78147da069c80b0e2d59fc3a73f565f0a9b514d1448f35b81",
+   "reduced": true,
+   "sha256": "9e8e704b6628c2a40d1bf8a7c72a9134b7a45830c466eb0ec7fc6dca6a375a01",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_02_BP.json"
+  },
+  "zh/monster/mon_030_BP.json": {
+   "bytes": 1673,
+   "original_bytes": 614232,
+   "original_sha256": "f0f805780c1181e0b834dfaa64eb6d8695d96a2699d218e5f21bfa91bac05749",
+   "reduced": true,
+   "sha256": "ef3b67c7070656e143eaedbc1a90e9c0ef160812a43f4a137e4093325930b9e5",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_030_BP.json"
+  },
+  "zh/monster/mon_033_BP.json": {
+   "bytes": 1358,
+   "original_bytes": 308313,
+   "original_sha256": "8acaf09487033363ba82096bd17e8db2aaac05980d1674a64da3107fc3a9af7c",
+   "reduced": true,
+   "sha256": "9d584d480b523cb69df3620451a0c349bd9b357ba39de8195e390fb849e65799",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_033_BP.json"
+  },
+  "zh/monster/mon_037_BP.json": {
+   "bytes": 1303,
+   "original_bytes": 193049,
+   "original_sha256": "1c54ca8da845b4f97756f0191a68f336018f2c713a1a2c84d504a3f1414cfa15",
+   "reduced": true,
+   "sha256": "73735fac7227eeac5019771c37bcb46c52228bf84b580c84027142d7340e1f46",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_037_BP.json"
+  },
+  "zh/monster/mon_038_BP.json": {
+   "bytes": 1389,
+   "original_bytes": 388047,
+   "original_sha256": "ca3b7cec7c7452d697d94d99a1748ec9613f4202965799b5811ad49000e8623a",
+   "reduced": true,
+   "sha256": "5be7012ff296ec4025e7f97a9fcea3ab44e3f124f1ca6239d7a289d95bf1e5e6",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_038_BP.json"
+  },
+  "zh/monster/mon_041_BP.json": {
+   "bytes": 1428,
+   "original_bytes": 301073,
+   "original_sha256": "402466da0d78da90717f44f24d88947c032507dee0a137e9882125513ea6eab3",
+   "reduced": true,
+   "sha256": "a3729681def14481ca5c578fa72dc1aba086601268f17e21138aad0bed16166c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_041_BP.json"
+  },
+  "zh/monster/mon_048_BP.json": {
+   "bytes": 1408,
+   "original_bytes": 112527,
+   "original_sha256": "56ef64da5d6fccf033581d49ca00f8fed6e45362fff1d3bb2a4b8c2c765cd730",
+   "reduced": true,
+   "sha256": "e16a2e8df63eb956114fa7815702ff5ba3b9dbfaa2532963e81d8c63f1752068",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_048_BP.json"
+  },
+  "zh/monster/mon_04_BP.json": {
+   "bytes": 1197,
+   "original_bytes": 343857,
+   "original_sha256": "73d2de7316d79e3c66aaf97adc26ae12c8dbd8b211abcebb8246baa764a3c71c",
+   "reduced": true,
+   "sha256": "bfd38e14ab08ddd0627e7c4d5cff7a1b35e67291210e4f575ac9b90136cb68f7",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_04_BP.json"
+  },
+  "zh/monster/mon_05_BP.json": {
+   "bytes": 1314,
+   "original_bytes": 283683,
+   "original_sha256": "ef4ddcb4731e3a636a683c381c6881425b07ce773d3c0f76b08685b5fe21ccba",
+   "reduced": true,
+   "sha256": "bc7c3e37c25de3ee8c8356eb9451cf9a291a2d6d9c1ede5e007700533262d4bf",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/monster/mon_05_BP.json"
+  },
+  "zh/weapon/fork_BitGame.json": {
+   "bytes": 6866,
+   "sha256": "73e1c3332b9d3b53a8e5c7d236860ea954b522c5512a66d298346739c353f7cc",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_BitGame.json"
+  },
+  "zh/weapon/fork_BitterCake.json": {
+   "bytes": 5986,
+   "sha256": "df85fec56431c90d5dfff3708aa3fb8813a6cbf82a9d7291b24835b1d0ebfa39",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_BitterCake.json"
+  },
+  "zh/weapon/fork_BlackBook.json": {
+   "bytes": 6777,
+   "sha256": "5a2985cbeb60d526813f0e19b8c88810c27dce00d58675fc8ebb5e36eaaf9daf",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_BlackBook.json"
+  },
+  "zh/weapon/fork_BlastCandy.json": {
+   "bytes": 5833,
+   "sha256": "e31d538fae082f28bcaac4d38e363f05a63a45aa7e339b2c87bb6966024af2bc",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_BlastCandy.json"
+  },
+  "zh/weapon/fork_BoxingCandy.json": {
+   "bytes": 5841,
+   "sha256": "5ad21a7e5845c26d3f5963c533ea1717c83e6cb8e35fd0854f10afde1b9559f9",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_BoxingCandy.json"
+  },
+  "zh/weapon/fork_Butterfly.json": {
+   "bytes": 6167,
+   "sha256": "8368f82cd0ce22e117d8c4306c05824ac34642358ad73b06f9ce8dcfe671cd69",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Butterfly.json"
+  },
+  "zh/weapon/fork_Castle.json": {
+   "bytes": 5893,
+   "sha256": "846621bf054cb3ade654909b7a1ef7d0eccf918a903ecddf31b02317742d43ec",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Castle.json"
+  },
+  "zh/weapon/fork_Crowbar.json": {
+   "bytes": 5918,
+   "sha256": "666cab71f65d2637cc3c021f61bb88f82992bad1db4453256844afdef043ccd6",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Crowbar.json"
+  },
+  "zh/weapon/fork_DemonBlade.json": {
+   "bytes": 6145,
+   "sha256": "cb598b055bc83d341823220fea4595fed3c6eaf01c133bb269d1c9c70b9029d5",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_DemonBlade.json"
+  },
+  "zh/weapon/fork_Door.json": {
+   "bytes": 6345,
+   "sha256": "5c21ccd962f4ee0a2b21ac37987c82faaffc52695d97d6ee70b02dc3ab4454f3",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Door.json"
+  },
+  "zh/weapon/fork_GoldRecord.json": {
+   "bytes": 6552,
+   "sha256": "15567d216dcf34b9bfe5227913ceec7cd943f08b907de5e1e17ffdd4fceab06d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_GoldRecord.json"
+  },
+  "zh/weapon/fork_GoldWool.json": {
+   "bytes": 6252,
+   "sha256": "2322f69f6ab669b35b436d1d8b48ea8d095c6b12c6cc97811ac8fcffdb6fddf2",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_GoldWool.json"
+  },
+  "zh/weapon/fork_Kite.json": {
+   "bytes": 5986,
+   "sha256": "4884ceaffd00f7fb7bdccb0ca17897fb9c6fd70a7c7e0fd6a6c771ca49e376eb",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Kite.json"
+  },
+  "zh/weapon/fork_KnightCandy.json": {
+   "bytes": 5912,
+   "sha256": "3b38058cca0eb6cee5e8667db8b417eaf68995b3f0b543d648f0952beaa96e0b",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_KnightCandy.json"
+  },
+  "zh/weapon/fork_LunarPhase.json": {
+   "bytes": 6504,
+   "sha256": "ed879e18ea3bbe5025b3e750e40e462feaccf552328d659e1bc8f1c1ee947e83",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_LunarPhase.json"
+  },
+  "zh/weapon/fork_MotorCandy.json": {
+   "bytes": 5868,
+   "sha256": "5e778203e90444ab253ddf66e6a22b3779acf2bc0d632c13c4916ac0a59609f7",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_MotorCandy.json"
+  },
+  "zh/weapon/fork_Nakupeda.json": {
+   "bytes": 6964,
+   "sha256": "3ad7ad6b181caf35f4bab0801e54cd705853b12728f5d1802cd16db461b98396",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Nakupeda.json"
+  },
+  "zh/weapon/fork_NestBird.json": {
+   "bytes": 5541,
+   "sha256": "ccf5497ca2b68ce51ee3fc6c9e0a322de2a0f783be7ac0586181df9a380da021",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_NestBird.json"
+  },
+  "zh/weapon/fork_PaperPlane.json": {
+   "bytes": 5573,
+   "sha256": "b6758fd076c4109ec20110afdb74ba722ea16b3b9ce042f6093dfcfc4b33d96d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_PaperPlane.json"
+  },
+  "zh/weapon/fork_PoliceRat.json": {
+   "bytes": 6463,
+   "sha256": "afa5eab3609241707d7405248bc60d4964d363316b9539f34229ea65bc488805",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_PoliceRat.json"
+  },
+  "zh/weapon/fork_Prokaryon.json": {
+   "bytes": 5529,
+   "sha256": "a6e72d1fc3c2d3d5497fb0465a71808a79f35c8a5dd5d8f900478fba14f6f933",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Prokaryon.json"
+  },
+  "zh/weapon/fork_Rose.json": {
+   "bytes": 6726,
+   "sha256": "4d3cacffb659124428ae451968d276c129c0d120efbffecc48e375938f87b8f2",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Rose.json"
+  },
+  "zh/weapon/fork_ThiefCandy.json": {
+   "bytes": 5909,
+   "sha256": "19bcaafe6a162b5ab88988c711c79f829e3d350be00def54614bab9cd583b60d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_ThiefCandy.json"
+  },
+  "zh/weapon/fork_TigerTally.json": {
+   "bytes": 7152,
+   "sha256": "ed631242df92bcded3ef7a140ca8194c695f44188ea049a27607e520f625f05e",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_TigerTally.json"
+  },
+  "zh/weapon/fork_Time.json": {
+   "bytes": 6959,
+   "sha256": "3cdafecdff281eab4baaf26bf3b2bd79a1c21e9d97485d53028501f736efd8c1",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Time.json"
+  },
+  "zh/weapon/fork_Whale.json": {
+   "bytes": 6272,
+   "sha256": "d6d0f6511e73d92fb4027f9f753866a75182bf534b1037766f85358cbb021ac8",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Whale.json"
+  },
+  "zh/weapon/fork_appliance.json": {
+   "bytes": 5487,
+   "sha256": "b8e11b7867719627db4c055d2d9be5f910c44b843807a8435ed343defb71cf49",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_appliance.json"
+  },
+  "zh/weapon/fork_bopu.json": {
+   "bytes": 5926,
+   "sha256": "c2ccfb39e31b99e218360fdb841972d6f8a292537e9eb95b9b8258083fc8a30b",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_bopu.json"
+  },
+  "zh/weapon/fork_dustbin.json": {
+   "bytes": 5882,
+   "sha256": "4718e0cf3adfc154db942d0e629c0523a8bc0bb7252697052456b5b56642283a",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_dustbin.json"
+  },
+  "zh/weapon/fork_elyms.json": {
+   "bytes": 7024,
+   "sha256": "32cb7994f854b75d4eec975b36111bca968fa846792743cd8b261d77f5429c11",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_elyms.json"
+  },
+  "zh/weapon/fork_exe.json": {
+   "bytes": 6410,
+   "sha256": "c140e8104b8383c4e0a99bd7a5c23dcf53fcb7cdf6f0d1b8b21df2ce3d66fc55",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_exe.json"
+  },
+  "zh/weapon/fork_jiaojuan.json": {
+   "bytes": 5810,
+   "sha256": "1780f1370459c0c249a00ea7725ea0050fc567e6e7624c5fa910b05919ac5ed5",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_jiaojuan.json"
+  },
+  "zh/weapon/fork_jingmotingyuan.json": {
+   "bytes": 7106,
+   "sha256": "374a8c5764552d1bce4431bde868c4f9974bf72311f9c032192097c5f94e3673",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_jingmotingyuan.json"
+  },
+  "zh/weapon/fork_koinobori.json": {
+   "bytes": 6003,
+   "sha256": "70e5b63c2160fd670e93a7a571398723bccaaa92b6e454efc864155df6ae3477",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_koinobori.json"
+  },
+  "zh/weapon/fork_lingganzhongjiezhe.json": {
+   "bytes": 5824,
+   "sha256": "ddd9a8d129fb796eacc3abb7e79af5e36754d18ce1559f6bbfdd823a5c122926",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_lingganzhongjiezhe.json"
+  },
+  "zh/weapon/fork_mamen.json": {
+   "bytes": 5875,
+   "sha256": "d49d44bc37d1854a3c37f1f1f27290d607cfa548c0a718e40516956c7c945ca4",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_mamen.json"
+  },
+  "zh/weapon/fork_mofeikesi.json": {
+   "bytes": 6343,
+   "sha256": "d666253bf962b7094bfaf1dc4869592d2be40094589121d839ae192da6a35af5",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_mofeikesi.json"
+  },
+  "zh/weapon/fork_moon.json": {
+   "bytes": 6155,
+   "sha256": "2096d0ee0cb41a91a8e2f6180b07fd277c3e39418b5b3077ecb6a577c827d4bd",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_moon.json"
+  },
+  "zh/weapon/fork_nonos.json": {
+   "bytes": 5877,
+   "sha256": "1f1a1a166da4246e63be41af20e3fd40ea6828597b1daa1f892193594190ce3a",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_nonos.json"
+  },
+  "zh/weapon/fork_oulaquantao.json": {
+   "bytes": 5978,
+   "sha256": "25d1e2c6b723cc7ecbb0b86acc51525c7eee057ce4bd214f2609ee3519451015",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_oulaquantao.json"
+  },
+  "zh/weapon/fork_prism.json": {
+   "bytes": 6617,
+   "sha256": "792df6f60c42ee580ba62169e1b49ec0d1deda98aecaa584b1f671036f5a2eb8",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_prism.json"
+  },
+  "zh/weapon/fork_rishi.json": {
+   "bytes": 6596,
+   "sha256": "9b8d4e2fa729fd662bae80dbf21b9ae381ce1a301ec15b44f5369c37d9affa49",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_rishi.json"
+  },
+  "zh/weapon/fork_snowman.json": {
+   "bytes": 5601,
+   "sha256": "62e10f08897fa0bbe78571903d63aa77bc67076efb6323226d5955db30ad727f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_snowman.json"
+  },
+  "zh/weapon/fork_spider.json": {
+   "bytes": 6269,
+   "sha256": "4ce5a43ba9ee227843910f6befcb83ec119b7edee5faad3764d701695310bd01",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_spider.json"
+  },
+  "zh/weapon/fork_tuansanlang.json": {
+   "bytes": 5875,
+   "sha256": "7eebd3d2e8ca3fe03feb75e8dab3d5c73148e5f452869be4ff708156d6cbf0e3",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_tuansanlang.json"
+  },
+  "zh/weapon/fork_twinbirds.json": {
+   "bytes": 6523,
+   "sha256": "50eab94abbd0ac27d77919a78e821cf1ce96c144b881f103a9e2cdfb50deb82f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_twinbirds.json"
+  },
+  "zh/weapon/fork_vine.json": {
+   "bytes": 5615,
+   "sha256": "cb1fe493befd07a565a051b0f9838c98118220ab03416e1902757034369c66b2",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_vine.json"
+  },
+  "zh/weapon/fork_worldrain.json": {
+   "bytes": 6163,
+   "sha256": "b3280be5ac95c0be9545eb2d1ba6c95c0d6c252317c0433bb4b1c629a3f0d20c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_worldrain.json"
+  },
+  "zh/weapon/fork_wuhuakuang.json": {
+   "bytes": 5827,
+   "sha256": "50a281ac41ee68806893c1804ea8643b31e31455f751d11d41b3a58a7720a376",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_wuhuakuang.json"
+  },
+  "zh/weapon/fork_wushoutieyu.json": {
+   "bytes": 6551,
+   "sha256": "3ecc3c76de484ad929a94702a02a843b7029c23215af85551ad83749dd67b334",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_wushoutieyu.json"
+  },
+  "zh/weapon/fork_yaodao.json": {
+   "bytes": 5619,
+   "sha256": "ca2c97812520989f0e1e2002019fb46bb595bdf68a556be371da1fb82cbdcb9c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_yaodao.json"
+  },
+  "zh/weapon/fork_yuren.json": {
+   "bytes": 5844,
+   "sha256": "3490c4bcaaa16ec73cf848f38ddc1555ebff618041cfe9468b594361656f9cdb",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_yuren.json"
+  }
+ },
+ "purpose": "zh/ko game-text pairs for tools/gen_game_ko.py, in addition to the copies in l10n-240/data/nanoka/1.5.4",
+ "reduced_files": "monster/*.json: text fields only (top-level scalar fields kept; stat packs, children and pool entries dropped to keep the repository small); original_sha256 identifies the downloaded file",
+ "source": "https://nte.nanoka.cc/ data host https://static.nanoka.cc/nte/1.5.4/ (JSON only, parsed with json.loads; nothing executed)"
+}

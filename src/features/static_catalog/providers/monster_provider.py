@@ -7,6 +7,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from src.domain.localization.catalog import localized_text
 from src.features.static_catalog.contracts import (
     CatalogDetail,
     CatalogDomain,
@@ -23,13 +24,13 @@ from src.features.static_catalog.providers._adapter_common import (
     validate_release_identity,
     validate_release_path,
 )
-from src.services.static_catalog_monster_service import (
+from src.services.static_catalog.monsters.service import (
     CatalogDetail as MonsterDetail,
     CatalogEntry,
     CatalogFilter,
     StaticCatalogMonsterService,
 )
-from src.services.static_catalog_terminology_service import (
+from src.services.static_catalog.common.terminology import (
     StaticCatalogTerminologyService,
 )
 
@@ -39,8 +40,8 @@ class StaticCatalogMonsterProvider:
 
     domain = CatalogDomain(
         key="monsters",
-        label="몬스터 및 콘텐츠",
-        description="도감, 템플릿 프로필, 쟁봉(争锋), 궤외(轨外), 던전, 이상 현상 사냥과 고위험 의뢰",
+        label="怪物与玩法",
+        description="图鉴、模板画像、争锋、轨外、副本、异象追猎与高危委托",
         order=30,
     )
 
@@ -77,8 +78,8 @@ class StaticCatalogMonsterProvider:
                     errors.append(exc)
             if errors:
                 raise RuntimeError(
-                    f"몬스터 자료 제공자를 닫는 중 구성 요소 {len(errors)}개가 실패했습니다"
-                ) from errors[0]
+                    f"关闭怪物资料提供器时有 {len(errors)} 个组件失败"
+                ) from errors[0]  # ui-text: internal
 
     def search(
         self,
@@ -110,11 +111,11 @@ class StaticCatalogMonsterProvider:
     ) -> CatalogDetail | None:
         self._validate_release(release)
         detail = self._service.get_detail(record_id)
-        return None if detail is None else self._detail(detail)
+        return None if detail is None else self._detail(detail, text_catalog=getattr(self, 'text_catalog', None))
 
     def _validate_release(self, release: StaticCatalogRelease) -> None:
         if self._closed:
-            raise RuntimeError("몬스터 자료 어댑터가 닫혔습니다")
+            raise RuntimeError("怪物资料适配器已关闭")
         validate_release_path(release, self._database_path)
         dataset = self._service.dataset()
         validate_release_identity(
@@ -136,7 +137,7 @@ class StaticCatalogMonsterProvider:
         )
 
     @classmethod
-    def _detail(cls, detail: MonsterDetail) -> CatalogDetail:
+    def _detail(cls, detail: MonsterDetail, *, text_catalog=None) -> CatalogDetail:
         sections: list[CatalogSection] = []
         for section in detail.sections:
             values: list[CatalogField] = []
@@ -152,7 +153,7 @@ class StaticCatalogMonsterProvider:
                 if value.note:
                     values.append(
                         CatalogField(
-                            label=f"{value.label} 설명",
+                            label=localized_text(text_catalog, "static_catalog.monster.note_label", "{label}说明", label=f"{value.label}"),
                             value=value.note,
                             source=CatalogValueSource.PROJECT_ANNOTATION,
                         )
@@ -175,10 +176,10 @@ class StaticCatalogMonsterProvider:
             )
             if section.note:
                 detail_note = CatalogSection(
-                    title=f"{section.title} 설명",
+                    title=localized_text(text_catalog, "static_catalog.monster.note_label", "{label}说明", label=f"{section.title}"),
                     fields=(
                         CatalogField(
-                            label="설명",
+                            label="说明",
                             value=section.note,
                             source=CatalogValueSource.PROJECT_ANNOTATION,
                         ),
@@ -188,7 +189,7 @@ class StaticCatalogMonsterProvider:
         if not sections and detail.relations:
             sections.append(
                 CatalogSection(
-                    title="관련 자료",
+                    title="关联资料",
                     fields=(),
                     references=tuple(
                         CatalogReference(

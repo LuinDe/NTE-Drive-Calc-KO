@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from src.ui.common.enum_text import ui_enum_text
+from src.ui.common.text_catalog import TextActionButton, plain_label, plain_tooltip, resolve_text_catalog
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -19,29 +21,27 @@ from PySide6.QtWidgets import (
 
 from src.app.theme import themed_style
 from src.app.dialogs import show_help
-from src.domain.battle_report import (
-    BattleAnalysisSnapshot,
-    BattleCaptureState,
-    BattleSummary,
-)
-from src.domain.battle_capture_comparison import BattleCaptureComparisonState
-from src.features.battle_report.comparison_panel import BattleCaptureComparisonPanel
-from src.features.battle_report.analysis_view import BattleLongAnalysisView
-from src.features.battle_report.analysis_progress_bar import (
+from src.domain.battle_report.analysis.snapshot import BattleAnalysisSnapshot
+from src.domain.battle_report.capture.state import BattleCaptureState
+from src.domain.battle_report.capture.summary import BattleSummary
+from src.domain.battle_report.capture.state import BattleCaptureComparisonState
+from src.features.battle_report.capture.comparison_panel import BattleCaptureComparisonPanel
+from src.features.battle_report.analysis.view import BattleLongAnalysisView
+from src.features.battle_report.analysis.progress import (
     BattleAnalysisProgressBar,
 )
-from src.services.battle_analysis_progress import BattleAnalysisProgress
-from src.features.battle_report.marginal_page import BattleMarginalPage
-from src.features.battle_report.summary_clock import summary_clock_label
-from src.services.battle_buff_counterfactual_service import (
+from src.services.battle_report.analysis.progress import BattleAnalysisProgress
+from src.features.battle_report.marginal.page import BattleMarginalPage
+from src.features.battle_report.capture.summary_clock import summary_clock_label
+from src.services.battle_report.buffs.counterfactual import (
     BUFF_COUNTERFACTUAL_MODEL_VERSION,
 )
-from src.services.battle_passive_counterfactual_service import (
+from src.services.battle_report.damage.passive_counterfactual import (
     PASSIVE_COUNTERFACTUAL_MODEL_VERSION,
 )
-from src.services.battle_report_metrics import project_report_metrics
+from src.services.battle_report.analysis.metrics import project_report_metrics
 
-from src.ui.dashboard_widgets import metric_card, set_status_badge
+from src.ui.common.dashboard_widgets import metric_card, set_status_badge
 
 
 def _section(title: str) -> tuple[QFrame, QVBoxLayout]:
@@ -50,7 +50,7 @@ def _section(title: str) -> tuple[QFrame, QVBoxLayout]:
     layout = QVBoxLayout(card)
     layout.setContentsMargins(20, 16, 20, 16)
     layout.setSpacing(10)
-    label = QLabel(title)
+    label = plain_label(title)
     label.setObjectName("cardTitle")
     layout.addWidget(label)
     return card, layout
@@ -82,10 +82,12 @@ class BattleReportPage(QWidget):
     marginal_reset_requested = Signal()
     marginal_draft_changed = Signal()
     marginal_closed = Signal()
+    axis_allocation_requested = Signal()
     analysis_details_requested = Signal(str, object)
 
-    def __init__(self, *, game_ui_asset_root, parent: QWidget | None = None) -> None:
+    def __init__(self, *, game_ui_asset_root, parent: QWidget | None = None, text_catalog=None) -> None:
         super().__init__(parent)
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self._latest_summary: BattleSummary | None = None
         self._summary_record_id: int | None = None
         self._source_analysis = None
@@ -104,7 +106,7 @@ class BattleReportPage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self._stack, 1)
-        self.analysis_progress = BattleAnalysisProgressBar(self)
+        self.analysis_progress = BattleAnalysisProgressBar(self, text_catalog=text_catalog)
         layout.addWidget(self.analysis_progress)
         self._build_report(game_ui_asset_root)
         self._build_marginal(game_ui_asset_root)
@@ -126,82 +128,81 @@ class BattleReportPage(QWidget):
         root.setContentsMargins(22, 18, 22, 22)
         root.setSpacing(16)
 
-        control_card, control_layout = _section("전투 리포트 수집 작업 공간")
+        control_card, control_layout = _section(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.control_card_control_layout'))
         status_row = QHBoxLayout()
-        self.status_badge = QLabel()
+        self.status_badge = plain_label()
         self.status_badge.setAlignment(Qt.AlignCenter)
-        set_status_badge(self.status_badge, "시작 전", "neutral")
-        self.status_detail = QLabel("아직 전투 리포트 수집을 시작하지 않았습니다.")
+        set_status_badge(self.status_badge, resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.caption'), "neutral")
+        self.status_detail = plain_label(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.status_detail'))
         self.status_detail.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
         status_row.addWidget(self.status_badge)
         status_row.addWidget(self.status_detail, 1)
         help_text = (
-            "게임 내 구성 요소로 전투를 수집합니다. 수집 중에는 가방 동기화가 일시 중지되며 종료 후 자동으로 재개됩니다."
-            "오버레이는 현재 수집 세션에서만 표시됩니다."
+            resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.help_text_text')
         )
         help_button = QPushButton("?")
         help_button.setObjectName("btnHelp")
-        help_button.setToolTip(help_text)
+        help_button.setToolTip(plain_tooltip(ui_enum_text(getattr(self, 'text_catalog', None), help_text)))
         help_button.clicked.connect(
             lambda _checked=False, button=help_button: show_help(
                 button,
-                "전투 리포트 수집 작업 공간",
+                resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.control_card_control_layout'),
                 help_text,
             )
         )
-        self.export_button = QPushButton("전투 리포트 내보내기")
+        self.export_button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.export_button'))
         self.export_button.setObjectName("btnAction")
         self.export_button.clicked.connect(self.export_requested)
         status_row.addWidget(self.export_button)
         status_row.addWidget(help_button)
         control_layout.addLayout(status_row)
         actions = QHBoxLayout()
-        self.capture_button = QPushButton("수집 시작")
+        self.capture_button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.capture_button'))
         self.capture_button.setObjectName("btnPrimary")
         self.capture_button.clicked.connect(self._request_capture_action)
         actions.addWidget(self.capture_button)
-        self.rerecord_button = QPushButton("버리고 다시 수집")
+        self.rerecord_button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.rerecord_button'))
         self.rerecord_button.setObjectName("btnDanger")
         self.rerecord_button.setToolTip(
-            "아직 저장하지 않은 이번 전투 리포트를 버리고 즉시 수집을 다시 시작합니다."
+            plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.rerecord_button_2'))
         )
         self.rerecord_button.hide()
         self.rerecord_button.clicked.connect(self.rerecord_requested)
-        self.save_result_button = QPushButton("피해 결과 저장")
+        self.save_result_button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.save_result_button'))
         self.save_result_button.setEnabled(False)
         self.save_result_button.clicked.connect(self.save_result_requested)
         actions.addWidget(self.save_result_button)
-        self.history_button = QPushButton("전투 리포트 기록 불러오기")
+        self.history_button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.history_button'))
         self.history_button.clicked.connect(self.history_requested)
         actions.addWidget(self.history_button)
         actions.addSpacing(12)
-        self.overlay_toggle = QCheckBox("실시간 오버레이 표시")
+        self.overlay_toggle = QCheckBox(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.overlay_toggle'))
         self.overlay_toggle.setChecked(True)
         self.overlay_toggle.toggled.connect(self.overlay_visibility_changed)
         actions.addWidget(self.overlay_toggle)
-        self.passthrough_toggle = QCheckBox("마우스 통과")
+        self.passthrough_toggle = QCheckBox(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.passthrough_toggle'))
         self.passthrough_toggle.setChecked(True)
-        self.passthrough_toggle.setToolTip("끄면 오버레이를 드래그할 수 있고, 켜면 마우스 조작이 게임으로 전달됩니다.")
+        self.passthrough_toggle.setToolTip(plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.passthrough_toggle_2')))
         self.passthrough_toggle.toggled.connect(self.overlay_passthrough_changed)
         actions.addWidget(self.passthrough_toggle)
         actions.addSpacing(12)
         actions.addWidget(self.rerecord_button)
         actions.addStretch()
         control_layout.addLayout(actions)
-        self.comparison_toggle = QCheckBox("동시 패킷 캡처 대조")
+        self.comparison_toggle = QCheckBox(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.comparison_toggle'))
         self.comparison_toggle.setChecked(False)
-        self.comparison_toggle.setToolTip("DLL이 준비되면 패킷 캡처를 동시에 실행해 각자 전투 리포트를 저장합니다; 이번 페어링 결과만 대조합니다.")
+        self.comparison_toggle.setToolTip(plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.comparison_toggle_2')))
         control_layout.addWidget(self.comparison_toggle)
         root.addWidget(control_card)
-        self.comparison_panel = BattleCaptureComparisonPanel(content)
+        self.comparison_panel = BattleCaptureComparisonPanel(content, text_catalog=getattr(self, 'text_catalog', None))
         root.addWidget(self.comparison_panel)
 
         metrics = QGridLayout()
         definitions = (
-            ("dps", "팀 DPS", "타이밍 데이터 대기 중"),
-            ("damage", "총 피해", "전체 전투 리포트"),
-            ("duration", "전투 시간", "타이밍 데이터 대기 중"),
-            ("taken", "받은 피해", "팀 전체"),
+            ("dps", "队伍 DPS", "等待计时数据"),
+            ("damage", "总伤害", "完整战报"),
+            ("duration", "战斗时长", "等待计时数据"),
+            ("taken", "承受伤害", "全队"),
         )
         self.metric_labels: dict[str, QLabel] = {}
         self.metric_subtitles: dict[str, QLabel] = {}
@@ -213,7 +214,8 @@ class BattleReportPage(QWidget):
         root.addLayout(metrics)
 
         self.long_analysis_view = BattleLongAnalysisView(
-            game_ui_asset_root=game_ui_asset_root
+            game_ui_asset_root=game_ui_asset_root,
+            text_catalog=getattr(self, 'text_catalog', None),
         )
         self.long_analysis_view.range_requested.connect(self.analysis_range_requested)
         self.long_analysis_view.range_reset_requested.connect(
@@ -238,7 +240,7 @@ class BattleReportPage(QWidget):
             self.build_edit_requested
         )
         root.addWidget(self.long_analysis_view)
-        self.quality_label = QLabel("데이터 품질: 수집 대기 중")
+        self.quality_label = plain_label(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.quality_label'))
         self.quality_label.hide()
         root.addWidget(self.quality_label)
         root.addStretch()
@@ -246,7 +248,9 @@ class BattleReportPage(QWidget):
     def _build_marginal(self, game_ui_asset_root) -> None:
         self.marginal_page = BattleMarginalPage(
             game_ui_asset_root=game_ui_asset_root,
+            text_catalog=getattr(self, 'text_catalog', None),
         )
+        self.marginal_page.axis_optimization_requested.connect(self.axis_allocation_requested)
         self.marginal_page.back_requested.connect(self.show_report)
         self.marginal_page.recalculate_requested.connect(
             self.marginal_recalculate_requested
@@ -368,17 +372,17 @@ class BattleReportPage(QWidget):
         if state.phase == "history":
             self.set_capture_comparison(None)
         tones = {
-            "starting": ("시작 중", "active"),
-            "running": ("수집 중", "success"),
-            "stopping": ("종료 중", "warning"),
-            "stopped": ("종료됨", "neutral"),
-            "history": ("전투 리포트 기록", "neutral"),
-            "error": ("수집 이상", "error"),
+            "starting": ("启动中", "active"),
+            "running": ("采集中", "success"),
+            "stopping": ("正在结束", "warning"),
+            "stopped": ("已结束", "neutral"),
+            "history": ("历史战报", "neutral"),
+            "error": ("采集异常", "error"),
         }
         label, tone = tones.get(state.phase, (state.phase, "neutral"))
         set_status_badge(self.status_badge, label, tone)
         self.status_detail.setText(
-            state.message if not state.error else f"{state.message}: {state.error}"
+            state.message if not state.error else f"{state.message}：{state.error}"
         )
         self._capture_running = state.running
         self._capture_busy = state.running or state.phase in {"starting", "stopping"}
@@ -386,7 +390,7 @@ class BattleReportPage(QWidget):
             not self._capture_busy and not self._comparison_running
         )
         stopping = state.phase == "stopping"
-        self.capture_button.setText("종료 후 저장" if state.running else "수집 시작")
+        self.capture_button.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.update_state.capture_button') if state.running else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.capture_button'))
         object_name = "btnDanger" if state.running else "btnPrimary"
         if self.capture_button.objectName() != object_name:
             self.capture_button.setObjectName(object_name)
@@ -397,7 +401,7 @@ class BattleReportPage(QWidget):
         self.rerecord_button.setEnabled(state.phase == "running")
         self.history_button.setEnabled(not state.running)
         is_manual = state.retention_kind == "manual"
-        self.save_result_button.setText("수동 저장됨" if is_manual else "피해 결과 저장")
+        self.save_result_button.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.update_state.save_result_button') if is_manual else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.build_report.save_result_button'))
         self.save_result_button.setEnabled(
             not state.running
             and state.battle_record_id is not None
@@ -414,8 +418,7 @@ class BattleReportPage(QWidget):
 
     def set_rerecord_hotkey_label(self, hotkey: str) -> None:
         self.rerecord_button.setToolTip(
-            "아직 저장하지 않은 이번 전투 리포트를 버리고 즉시 수집을 다시 시작합니다."
-            f"전역 단축키: {hotkey} 연속 두 번 누르기."
+            plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_rerecord_hotkey_label.rerecord_button', hotkey=f'{hotkey}'))
         )
 
     def show_rerecord_hotkey_confirmation(
@@ -424,7 +427,7 @@ class BattleReportPage(QWidget):
         seconds: float,
     ) -> None:
         self.status_detail.setText(
-            f"{seconds:g}초 안에 {hotkey}을(를) 한 번 더 눌러 현재 전투 리포트를 버리고 다시 수집할지 확인하세요."
+            resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.show_rerecord_hotkey_confirmation.status_detail', seconds=f'{seconds:g}', hotkey=f'{hotkey}')
         )
 
     def set_overlay_checked(self, visible: bool) -> None:
@@ -477,13 +480,13 @@ class BattleReportPage(QWidget):
             )
             subtitles = getattr(self, "metric_subtitles", {})
             if subtitles:
-                subtitles["dps"].setText("실제 시간(시간 정지 증거 불완전)" if metrics.partial_clock else "유효 시간")
-                subtitles["duration"].setText("시간 정지 커버리지가 불완전하여 시간 정지를 차감하지 않음" if metrics.partial_clock else "정지 시간 제외 (괄호 안은 실제 시간)")
+                subtitles["dps"].setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_analysis.subtitles_dps') if metrics.partial_clock else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_analysis.subtitles_dps_2'))
+                subtitles["duration"].setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_analysis.subtitles_duration') if metrics.partial_clock else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_analysis.subtitles_duration_2'))
                 for key in ("damage", "taken"):
                     if key in subtitles:
-                        subtitles[key].setText("현재 범위의 기록된 값 (커버리지 불완전)" if metrics.incomplete_scope else "현재 분석 범위")
+                        subtitles[key].setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_analysis.subtitles_key') if metrics.incomplete_scope else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_analysis.subtitles_key_2'))
                 if metrics.incomplete_scope:
-                    subtitles["dps"].setText("기록된 피해 / " + ("실제 시간" if metrics.partial_clock else "유효 시간"))
+                    subtitles["dps"].setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_analysis.subtitles_dps_3') + (resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_analysis.subtitles_dps_4') if metrics.partial_clock else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.set_analysis.subtitles_dps_2')))
         self.long_analysis_view.set_analysis(
             analysis,
             selected_character_id=selected_character_id,
@@ -536,7 +539,7 @@ class BattleReportPage(QWidget):
 
     def show_marginal_error(self, message: str) -> None:
         self.analysis_progress.show_error(
-            f"한계 이득 계산이 완료되지 않음: {message}. “재계산”을 클릭해 다시 시도하세요."
+            resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.show_marginal_error.analysis_progress', message=f'{message}')
         )
 
     def set_target_catalog(self, catalog: dict[str, object]) -> None:
@@ -605,7 +608,7 @@ class BattleReportPage(QWidget):
         self.set_detail_scope(self._detail_scope)
         quality = summary.quality
         self.quality_label.setText(
-            f"{quality.source} · {quality.packet_count:,}패킷 · {quality.hit_count:,}히트"
+            resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.battle_report.render_summary.quality_label', source=f'{quality.source}', packet_count=f'{quality.packet_count:,}', hit_count=f'{quality.hit_count:,}')
         )
 
     def _select_detail_scope(self, mode: str) -> None:

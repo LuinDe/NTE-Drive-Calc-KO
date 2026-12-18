@@ -1,0 +1,74 @@
+NTE Drive Calc 2.4.0 - Korean UI style (ko-KR, shared by KO and Global)
+Derived from the shipped Global 2.3.7 tables (src/i18n_data_ko.py S/T, 10,397 reviewed pairs) and KO 2.3.1.
+Counts in [brackets] are occurrences in Global 2.3.7. Terms: data/glossary_240.json (it wins over this file).
+
+1. TONE AND ENDINGS
+- Full sentence (zh ends with 。): formal polite -습니다/-ㅂ니다. [~1,660 of 2,238]
+    当前静态资料没有可展示的技能倍率。 -> 현재 정적 데이터에 표시할 스킬 배율이 없습니다.
+    可修改养成，并计算逐击和属性收益；模板聚合装备只读。 -> 육성을 수정하고 히트별·속성 이득을 계산할 수 있습니다. 템플릿 집계 장비는 읽기 전용입니다.
+- Request/instruction (请…): -세요. [506]; -주세요 only for a softened ask.
+    请等待装备接口就绪后重试。 -> 장비 인터페이스가 준비된 후 다시 시도하세요.
+    正在检查游戏状态，请保持在登录界面。 -> 게임 상태를 확인하는 중입니다. 로그인 화면에 머물러 주세요.
+- Confirmation question (确定…吗？/是否…？): -할까요? [most]; avoid -하시겠습니까?
+    确定删除这条预留规则？ -> 이 보존 규칙을 삭제할까요?
+    更新已准备好，要在退出时安装吗？ -> 업데이트가 준비되어 있습니다. 종료하면서 설치할까요?
+- Progress (正在…): …하는 중… / …하는 중입니다. (follow the source's final mark)
+    正在读取已保存的配装… -> 저장된 장비 세팅을 읽는 중…
+    正在核对采集组件兼容性。 -> 수집 컴포넌트 호환성을 점검하는 중입니다.
+- Status line or label without final punctuation: noun style, no period.
+    删除角色失败 -> 캐릭터 삭제 실패      已清理 -> 정리됨      未拥有 -> 미보유      未知 -> 알 수 없음
+  A complete statement without 。 still takes -습니다, but no period:
+    养成历史文本或身份无效 -> 육성 기록 텍스트 또는 식별 정보가 잘못되었습니다
+- Final punctuation parity: add a period only where the Chinese has 。/．; keep … where it has …
+
+2. BUTTONS, MENUS, LABELS, HEADERS
+- Short Sino-Korean noun phrase, object first, no verb ending, no period.
+    删除 -> 삭제   关闭 -> 닫기   重试 -> 다시 시도   确定 -> 확인   取消 -> 취소   设置 -> 설정
+    手动保存 -> 수동 저장   更多筛选 -> 추가 필터   套装效果说明 -> 세트 효과 설명
+- Label before a value ends with ':' and no trailing space unless the source has one:
+    处理： -> 처리:      入口： -> 진입 경로:
+- Status words: 已X -> X됨 / X한, 未X -> 미X or X 안 됨 (glossary: 未提供 미제공, 未取得 미획득, 就绪 준비 완료).
+
+3. PUNCTUATION AND SPACING (Chinese full-width marks never survive) [':'/'；'/'，' converted 964/957/1,894 times]
+- ： -> ': ' (colon + space; ':' at line end)     ， -> ', '     。 -> '.'     ！ -> '!'     ？ -> '?'
+- ； -> '; ' inside one statement [398]; between two full sentences end the first with '. ' [257].
+- 、 -> ', ' in running text [169]; '·' in tight noun lists [88]; 和/与/及 in a formal list -> '및' or '·'.
+    只计算直伤，不计条件被动、机制伤害和队友加成。 -> 직접 피해만 계산하며, 조건부 패시브·메커니즘 피해·팀원 보너스는 계산하지 않습니다.
+    抓包物品观测的来源、版本或件数无效 -> 패킷 캡처 아이템 관측의 출처, 버전 또는 개수가 유효하지 않습니다
+- （） -> half-width (). Explanation after a word: one space before '(' [320]. Unit/short qualifier: no space.
+    华彩乐章（觉醒五） -> 카덴차 악장 (Lv.5 각성)      最长等待（秒） -> 최대 대기 시간(초)      E 冷却（秒） -> E 쿨타임(초)
+- Keep as in the source: 「」 [64/68], 【】, “” (or the source's own quotes), …, ·, →, –, ~, '/', ideographic spaces around →.
+- Particles attach directly after 」 or a number/unit: 「감정 시작」을, 20초간, 3중첩.
+    点击「解析图片」或「开始鉴定」，查看属性和评分。 -> 「이미지 분석」 또는 「감정 시작」을 클릭해 속성과 점수를 확인하세요.
+- Keep every \n and every leading/trailing space or separator (' · ', ' → '): they are join points.
+
+4. NUMBERS, UNITS, COUNTERS
+- Counter attached to the number or parameter, noun first: 个 개, 名 명, 次 회, 秒 초, 页 페이지, 轮 바퀴, 件套 피스.
+    {count} 个驱动 -> 드라이브 {count}개        已为 {value} 名角色生成 {plan_count} 个图纸方案。 -> 캐릭터 {value}명의 청사진 방안 {plan_count}개를 생성했습니다.
+    {0} 次时停，共 {1:.1f}s -> 시간 정지 {0}회, 합계 {1}s      {required_count} 件套 -> {required_count}피스
+- 第 N 个/件 -> N번째; 第 N 层 -> N층 (floor); 层 as stacks -> 중첩 (3중첩, 1중첩당); 第 N 页 -> N페이지.
+    第 {value} 层 -> {value}층      正在扫描第 {0} 页... -> {0}페이지 스캔 중...
+- 'Lv.' + number without space (Lv.{level}); '%' without space (14%); keep ASCII units and their spacing (ms, s, μs, DPS).
+- Ranges keep the source dash: 1–80, 1~4.   Arrows keep their spacing: 피해 {0} → {1}({2}바퀴).
+
+5. PARAMETERS AND PARTICLES
+- Keep every {name} exactly (same names, none added or removed); move them to fit Korean word order.
+  Literal braces stay doubled {{ }}; no format specs or HTML; values arrive pre-formatted.
+- Particle after a parameter or any word whose final consonant is unknown: paired form
+  이(가) [57], 은(는) [48], 을(를) [27], 과(와), (으)로.
+    确定删除循环「{0}」吗？ -> 사이클 「{0}」을(를) 삭제할까요?
+    {0} 等待「{1}」蓄满约 …秒（视为队友行动的时间，未计入时间轴） -> {0}이(가) 「{1}」이(가) 가득 찰 때까지 약 {2}초 대기 (동료 행동 시간으로 간주, 타임라인 미반영)
+- After a fixed Korean word use the correct single particle (스크린샷을, 아크의).
+
+6. TERMS (see data/glossary_240.json; status official = nanoka 1.5.4 KR name)
+- Maintainer decisions (strict): 觉醒 각성 (觉醒等级 각성 레벨, 觉醒效果 각성 효과) · 一觉…六觉 / 觉醒一…六 / N级觉醒
+  Lv.1 각성…Lv.6 각성 (零觉 Lv.0 각성, 三觉共鸣 Lv.3 각성 공명) · 突破 돌파 (突破等级 돌파 레벨, 角色突破 캐릭터 돌파, 弧盘突破 아크 돌파;
+  等级突破 레벨 돌파), as nanoka 1.5.4 writes them (decision 2026-12-01; 각성 takes 은/이/을/과/으로) · 倾陷 붕괴 ·
+  援护技 서포트 스킬 · 配装 장비 세팅 (never 장비 구성) · 卡带 카트리지 · 驱动 드라이브 · 弧盘 아크 · 空幕 콘솔.
+- Common UI terms: 战报 전투 리포트 · 倒带 되감기 · 图纸 청사진 · 方案 방안 · 槽位 슬롯 · 库存 인벤토리 · 仓库 창고 · 养成 육성 ·
+  鉴定 감정 · 截图 스크린샷 · 识别 인식 · 账号 계정 · 插件 플러그인 · 组件 컴포넌트 · 逐击 히트별 · 乘区 곱연산 구간 ·
+  词条/主词条/副词条 스탯/메인 스탯/서브 스탯 · 评分 점수 · 体力 스태미나 · 队伍 팀 (in-game party: 파티) · 层数 중첩 수 (floors: 층수).
+- Game names only from nanoka (早雾 사키리, 黯星 노바, 浊燃 스코치, 延滞 레모라, 浸染 스테인, 胡萝卜币 당근 동화 …).
+  No official Korean name -> keep the Chinese name (e.g. Exe 1074: 临时超频, 量化算法, 普通攻击：纵深侵入). Never invent one.
+- Keep Latin as is: Buff, DPS, QTE, GE, HP, ATK/DEF, E/Q, IDs, file and product names (HTGame.exe, nte-core, NTE Drive Calc).
+- Not translated at all (not in the catalog): logs, internal diagnostics, protocol fields, OCR vocabulary.

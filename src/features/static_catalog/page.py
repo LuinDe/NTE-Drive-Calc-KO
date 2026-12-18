@@ -3,6 +3,9 @@
 
 from __future__ import annotations
 
+from src.domain.localization.catalog import localized_text
+from src.ui.common.enum_text import ui_enum_text
+from src.ui.common.text_catalog import TextActionButton, plain_label, plain_tooltip, resolve_text_catalog
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
@@ -43,7 +46,7 @@ from src.features.static_catalog.controller import StaticCatalogController
 from src.features.static_catalog.menu import StaticCatalogMenu
 
 if TYPE_CHECKING:
-    from src.services.static_catalog_mechanics_service import CatalogLink
+    from src.services.static_catalog.mechanics.service import CatalogLink
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +70,9 @@ class StaticCatalogPage:
         dialog_parent: QWidget,
         game_ui_asset_root: str | Path | None = None,
         domain_pages: tuple[StaticCatalogDomainPageSpec, ...] = (),
+        text_catalog=None,
     ) -> None:
+        self.text_catalog = resolve_text_catalog(text_catalog)
         self._controller = controller
         self._dialog_parent = dialog_parent
         self._game_ui_asset_root = game_ui_asset_root
@@ -110,6 +115,7 @@ class StaticCatalogPage:
         self._menu = StaticCatalogMenu(
             game_ui_asset_root=self._game_ui_asset_root,
             parent=self._stack,
+            text_catalog=getattr(self, 'text_catalog', None),
         )
         self._menu.domain_selected.connect(self._open_domain)
         self._stack.addWidget(self._menu)
@@ -127,7 +133,7 @@ class StaticCatalogPage:
         try:
             request = self._controller.refresh_release()
         except Exception as exc:
-            self._show_error("게임 자료실을 열 수 없음", exc)
+            self._show_error(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.refresh.self'), exc)
             return
         provider_domains = tuple(
             domain for domain in request.domains if domain.key != "coverage"
@@ -151,7 +157,7 @@ class StaticCatalogPage:
             try:
                 spec.refresh()
             except Exception as exc:
-                self._show_error(f"{spec.title} 새로 고침 실패", exc)
+                self._show_error(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.refresh.self_2', title=f'{spec.title}'), exc)
         self._domain_key = ""
         self._navigation_history.clear()
         self._update_navigation_buttons()
@@ -175,8 +181,8 @@ class StaticCatalogPage:
                 errors.append(exc)
         if errors:
             raise RuntimeError(
-                f"게임 자료실을 닫는 중 구성 요소 {len(errors)}개가 실패했습니다"
-            ) from errors[0]
+                f"关闭游戏资料库时有 {len(errors)} 个组件失败"
+            ) from errors[0]  # ui-text: internal
 
     def _build_browser(self, parent: QWidget) -> QWidget:
         host = QWidget(parent)
@@ -192,7 +198,7 @@ class StaticCatalogPage:
         bar_layout = QHBoxLayout(bar)
         bar_layout.setContentsMargins(0, 0, 0, 5)
         back = self._navigation_button(bar)
-        self._domain_title = QLabel("", bar)
+        self._domain_title = plain_label("", bar)
         self._domain_title.setStyleSheet(themed_style(
             "color:#f0f6fc;font-size:16px;font-weight:900"
         ))
@@ -229,7 +235,7 @@ class StaticCatalogPage:
         bar_layout = QHBoxLayout(bar)
         bar_layout.setContentsMargins(0, 0, 0, 5)
         back = self._navigation_button(bar)
-        title = QLabel(spec.title, bar)
+        title = plain_label(spec.title, bar)
         title.setStyleSheet(themed_style(
             "color:#f0f6fc;font-size:16px;font-weight:900"
         ))
@@ -256,7 +262,7 @@ class StaticCatalogPage:
         layout.setContentsMargins(10, 12, 10, 10)
         self._search_edit = QLineEdit(pane)
         self._search_edit.setClearButtonEnabled(True)
-        self._search_edit.setPlaceholderText("이름(한글/중국어), 정식 ID, GA, GE, Buff key, Gameplay Tag, 리소스 경로 검색")
+        self._search_edit.setPlaceholderText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.build_result_pane.search_edit'))
         self._search_edit.textChanged.connect(lambda _text: self._queue_search())
         layout.addWidget(self._search_edit)
         self._result_list = QListWidget(pane)
@@ -264,9 +270,9 @@ class StaticCatalogPage:
         self._result_list.currentItemChanged.connect(self._on_result_changed)
         layout.addWidget(self._result_list, 1)
         pager = QHBoxLayout()
-        self._previous_button = QPushButton("이전 페이지", pane)
-        self._next_button = QPushButton("다음 페이지", pane)
-        self._page_label = QLabel("0개", pane)
+        self._previous_button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('teams.graduation.history_previous'), pane)
+        self._next_button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('teams.graduation.history_next'), pane)
+        self._page_label = plain_label(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.build_result_pane.page_label'), pane)
         self._page_label.setAlignment(Qt.AlignCenter)
         self._page_label.setStyleSheet(themed_style("color:#8b949e;font-size:11px"))
         self._previous_button.clicked.connect(lambda: self._change_page(-1))
@@ -295,7 +301,7 @@ class StaticCatalogPage:
         self._detail_layout.setSpacing(10)
         scroll.setWidget(host)
         outer.addWidget(scroll)
-        self._render_empty_detail("자료를 선택하면 정식 필드, 관계, 출처 표시를 볼 수 있습니다.")
+        self._render_empty_detail(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.build_detail_pane.self'))
         return pane
 
     def _queue_search(self) -> None:
@@ -320,7 +326,7 @@ class StaticCatalogPage:
                 try:
                     dedicated_page, content = self._build_domain_page(spec, stack)
                 except Exception as exc:
-                    self._show_error(f"{spec.title}을(를) 열 수 없음", exc)
+                    self._show_error(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.open_domain.self', title=f'{spec.title}'), exc)
                     self._show_menu()
                     return
                 self._domain_pages[domain_key] = dedicated_page
@@ -359,13 +365,13 @@ class StaticCatalogPage:
             self._open_domain(domain_key)
             content = self._domain_contents.get(domain_key)
             if content is None:
-                raise LookupError("이 자료 영역은 현재 사용할 수 없습니다")
+                raise LookupError("该资料领域当前不可用")
             record_id = str(link.record_id)
             if domain_key == "character":
                 try:
                     character_id = int(record_id)
                 except ValueError as exc:
-                    raise LookupError("캐릭터 자료를 더 이상 사용할 수 없습니다") from exc
+                    raise LookupError("角色资料已不可用") from exc
                 opener = getattr(content, "open_character", None)
                 argument: object = character_id
             elif domain_key == "fork":
@@ -382,9 +388,9 @@ class StaticCatalogPage:
                 opener = getattr(content, "open_record", None)
                 argument = record_id
             if not callable(opener):
-                raise LookupError("이 자료에는 열 수 있는 상세 정보가 없습니다")
+                raise LookupError("该资料暂无可打开的详情")
             if opener(argument) is False:
-                raise LookupError("이 연관 자료는 더 이상 유효하지 않습니다")
+                raise LookupError("该关联资料已失效")
         except Exception:
             del self._navigation_history[history_size:]
             self._require(self._stack).setCurrentWidget(origin_widget)
@@ -392,8 +398,8 @@ class StaticCatalogPage:
             self._update_navigation_buttons()
             QMessageBox.warning(
                 self._dialog_parent,
-                "연관 자료를 열 수 없음",
-                "이 연관 자료는 현재 사용할 수 없어 원래 페이지로 돌아갔습니다.",
+                resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.open_catalog_link.qmessagebox'),
+                plain_tooltip(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.open_catalog_link.qmessagebox_2')),
             )
             return False
         self._update_navigation_buttons()
@@ -407,7 +413,7 @@ class StaticCatalogPage:
         self._update_navigation_buttons()
 
     def _navigation_button(self, parent: QWidget) -> QPushButton:
-        button = QPushButton("‹ 자료실", parent)
+        button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.navigation_button.button'), parent)
         button.setObjectName("staticCatalogNavigateBack")
         button.setMinimumHeight(28)
         button.clicked.connect(self._go_back)
@@ -455,17 +461,17 @@ class StaticCatalogPage:
     def _update_navigation_buttons(self) -> None:
         if self._navigation_history:
             previous = self._navigation_history[-1]
-            text = f"‹ {previous.title}(으)로 돌아가기"
-            tooltip = "이전 페이지로 돌아가며 필터, 선택, 스크롤 위치를 유지합니다"
+            text = localized_text(getattr(self, 'text_catalog', None), 'auto.features.static_catalog.page.update_navigation_buttons.f09725e51', '‹ 返回{title}', title=f'{previous.title}')
+            tooltip = "返回刚才的页面并保留筛选、选中和滚动位置"
         elif local_label := self._local_back_label():
-            text = f"‹ {local_label}(으)로 돌아가기"
-            tooltip = f"{local_label}(으)로 돌아가기"
+            text = localized_text(getattr(self, 'text_catalog', None), 'auto.features.static_catalog.page.update_navigation_buttons.f0679975d', '‹ 返回{local_label}', local_label=f'{local_label}')
+            tooltip = localized_text(getattr(self, 'text_catalog', None), 'auto.features.static_catalog.page.update_navigation_buttons.fa031dfc1', '返回{local_label}', local_label=f'{local_label}')
         else:
-            text = "‹ 자료실"
-            tooltip = "게임 자료실로 돌아가기"
+            text = "‹ 资料库"
+            tooltip = "返回游戏资料库"
         for button in self._navigation_buttons:
-            button.setText(text)
-            button.setToolTip(tooltip)
+            button.setText(ui_enum_text(getattr(self, 'text_catalog', None), text))
+            button.setToolTip(plain_tooltip(ui_enum_text(getattr(self, 'text_catalog', None), tooltip)))
 
     def _run_search(self) -> None:
         if self._page is None or not self._domain_key:
@@ -478,7 +484,7 @@ class StaticCatalogPage:
                 offset=self._offset,
             )
         except Exception as exc:
-            self._show_error("게임 자료실 조회 실패", exc)
+            self._show_error(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.run_search.self_2'), exc)
             return
         self._total = page.total
         results = self._require(self._result_list)
@@ -493,7 +499,7 @@ class StaticCatalogPage:
         if results.count():
             results.setCurrentRow(0)
         else:
-            self._render_empty_detail("일치하는 자료가 없습니다.")
+            self._render_empty_detail(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.run_search.self'))
         start = page.offset + 1 if page.items else 0
         end = page.offset + len(page.items)
         self._require(self._page_label).setText(f"{start}–{end} / {page.total}")
@@ -517,26 +523,26 @@ class StaticCatalogPage:
         try:
             detail = self._controller.detail(domain_key=domain_key, record_id=record_id)
         except Exception as exc:
-            self._show_error("자료 상세 정보 읽기 실패", exc)
+            self._show_error(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.load_detail.self_2'), exc)
             return
         if detail is None:
-            self._render_empty_detail("이 기록은 더 이상 존재하지 않거나 현재 dataset에 속하지 않습니다.")
+            self._render_empty_detail(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.load_detail.self'))
             return
         self._render_detail(detail)
 
     def _render_detail(self, detail: CatalogDetail) -> None:
         layout = self._clear_detail()
-        title = QLabel(detail.item.title)
+        title = plain_label(detail.item.title)
         title.setWordWrap(True)
         title.setStyleSheet(themed_style("font-size:18px;font-weight:800;color:#f0f6fc"))
         layout.addWidget(title)
         if detail.item.subtitle:
-            subtitle = QLabel(detail.item.subtitle)
+            subtitle = plain_label(detail.item.subtitle)
             subtitle.setWordWrap(True)
             subtitle.setStyleSheet(themed_style("color:#8b949e"))
             layout.addWidget(subtitle)
         for section in detail.sections:
-            heading = QLabel(section.title)
+            heading = plain_label(section.title)
             heading.setStyleSheet(themed_style(
                 "font-size:14px;font-weight:800;color:#58a6ff;margin-top:6px"
             ))
@@ -560,7 +566,7 @@ class StaticCatalogPage:
         for group in detail.relation_groups:
             layout.addWidget(self._relation_group_widget(detail, group))
         for note in detail.notes:
-            label = QLabel(note)
+            label = plain_label(note)
             label.setWordWrap(True)
             label.setStyleSheet(themed_style(
                 "color:#d29922;background:#d2992222;border:1px solid #d2992266;"
@@ -583,13 +589,13 @@ class StaticCatalogPage:
         layout = QVBoxLayout(host)
         layout.setContentsMargins(8, 6, 8, 8)
         layout.setSpacing(7)
-        heading = QLabel(f"{group.label} ({group.total})", host)
+        heading = plain_label(f"{group.label}（{group.total}）", host)
         heading.setStyleSheet(themed_style("font-weight:800;color:#58a6ff"))
         layout.addWidget(heading)
         rows_layout = QVBoxLayout()
         rows_layout.setSpacing(7)
         layout.addLayout(rows_layout)
-        button = QPushButton(f"{group.label} 불러오기", host)
+        button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.relation_group_widget.button', label=f'{group.label}'), host)
         button.setObjectName("staticCatalogLoadRelations")
         layout.addWidget(button)
         state = {"offset": 0}
@@ -603,7 +609,7 @@ class StaticCatalogPage:
                     offset=state["offset"],
                 )
             except Exception as exc:
-                button.setText(f"불러오기 실패: {exc}")
+                button.setText(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.load_page.button_3', exc=f'{exc}'))
                 button.setEnabled(False)
                 return
             for row in page.rows:
@@ -612,8 +618,8 @@ class StaticCatalogPage:
             has_more = state["offset"] < page.total
             button.setEnabled(has_more)
             button.setText(
-                f"다음 페이지 불러오기 ({state['offset']} / {page.total})"
-                if has_more else f"모두 불러옴 ({page.total})"
+                resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.load_page.button', value=f"{state['offset']}", total=f'{page.total}')
+                if has_more else resolve_text_catalog(getattr(self, 'text_catalog', None)).render('ui.static_catalog.load_page.button_2', total=f'{page.total}')
             )
 
         button.clicked.connect(load_page)
@@ -628,7 +634,7 @@ class StaticCatalogPage:
         ))
         layout = QVBoxLayout(host)
         layout.setContentsMargins(7, 5, 7, 6)
-        title = QLabel(section.title, host)
+        title = plain_label(section.title, host)
         title.setStyleSheet(themed_style("font-weight:700;color:#c9d1d9"))
         layout.addWidget(title)
         for field in section.fields:
@@ -653,14 +659,14 @@ class StaticCatalogPage:
         layout = QHBoxLayout(row)
         layout.setContentsMargins(0, 2, 0, 2)
         layout.setSpacing(8)
-        name = QLabel(field.label)
+        name = plain_label(field.label)
         name.setMinimumWidth(96)
         name.setStyleSheet(themed_style("color:#8b949e;font-size:11px"))
-        value = QLabel(field.value or "—")
+        value = plain_label(field.value or "—")
         value.setWordWrap(True)
         value.setTextInteractionFlags(Qt.TextSelectableByMouse)
         value.setStyleSheet(themed_style("color:#c9d1d9"))
-        source = QLabel(SOURCE_LABELS[field.source])
+        source = plain_label(SOURCE_LABELS[field.source])
         source.setStyleSheet(themed_style(
             "color:#58a6ff;background:#1f6feb22;border:1px solid #1f6feb66;"
             "border-radius:5px;padding:2px 5px;font-size:10px"
@@ -669,7 +675,7 @@ class StaticCatalogPage:
         layout.addWidget(value, 1)
         layout.addWidget(source, 0, Qt.AlignTop)
         if field.copyable:
-            copy_button = QPushButton("복사")
+            copy_button = TextActionButton(resolve_text_catalog(getattr(self, 'text_catalog', None)).render('warehouse.management.rules.copy'))
             copy_button.setObjectName("btnSm")
             copy_button.clicked.connect(
                 lambda _checked=False, text=field.value: QApplication.clipboard().setText(text)
@@ -679,7 +685,7 @@ class StaticCatalogPage:
 
     def _render_empty_detail(self, message: str) -> None:
         layout = self._clear_detail()
-        label = QLabel(message)
+        label = plain_label(message)
         label.setWordWrap(True)
         label.setAlignment(Qt.AlignCenter)
         label.setStyleSheet(themed_style("color:#8b949e;padding:24px"))
@@ -711,11 +717,11 @@ class StaticCatalogPage:
         layout.deleteLater()
 
     def _show_error(self, title: str, error: Exception) -> None:
-        self._render_empty_detail(f"{title}: {error}")
+        self._render_empty_detail(f"{title}：{error}")
         QMessageBox.warning(self._dialog_parent, title, str(error))
 
     @staticmethod
     def _require(value):
         if value is None:
-            raise RuntimeError("게임 자료실 페이지가 아직 구성되지 않았습니다")
+            raise RuntimeError("游戏资料库页面尚未构建")
         return value

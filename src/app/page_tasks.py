@@ -159,7 +159,7 @@ class PageCommitLane(QObject):
             worker.deleteLater()
         success = self._delivered and error is None
         if not success and error is None:
-            error = "제출 스레드가 끝났지만 확인 응답을 받지 못했습니다. 저장된 내용을 확인하세요."
+            error = "提交线程结束但未返回确认；请核对已保存内容。"
         if callbacks is not None:
             committed, failed, application_failed = callbacks
             try:
@@ -182,6 +182,23 @@ def close_page_tasks(owner: QObject) -> bool:
     return any(lane.is_running() for lane in lanes) or any(
         lane.is_running() for lane in owner.findChildren(PageCommitLane)
     )
+
+
+def delete_when_page_tasks_finish(owner: QObject) -> None:
+    """撤销读取，等物理线程与已接受提交结束才销毁，不脱离父对象。"""
+    if close_page_tasks(owner):
+        timer = QTimer(owner)
+        timer.setInterval(25)
+
+        def finish():
+            if not close_page_tasks(owner):
+                timer.stop()
+                owner.deleteLater()
+
+        timer.timeout.connect(finish)
+        timer.start()
+    else:
+        owner.deleteLater()
 
 
 def start_ui_latency_monitor(owner: QObject, page_provider) -> QTimer:

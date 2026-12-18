@@ -1,0 +1,122 @@
+대응 소스 코드 (AGPL-3.0 §5/§6/§13 이행) - NTE Drive Calc 2.4.0 한국어 패치 v2.4.0-ko
+=====================================================================================
+
+
+- 대응 소스를 받는 곳:
+  - 이 패치와 같은 릴리스에 올린 NTE_Drive_Calc_2.4.0_KO_source.zip (SHA-256은 릴리스 페이지에 있습니다)
+  - https://github.com/LuinDe/NTE-Drive-Calc-KO 의 태그 v2.4.0-ko (zip과 같은 파일)
+  zip과 저장소에는 src/(실행 파일에 들어간 소스 전체), tools/(재구성·빌드·생성 도구), data/(게임 데이터 번역 기록),
+  l10n/(UI 언어 팩, 번역 데이터, 생성·검사 도구), installer/(설치 스크립트), docs/payload/(이 안내문),
+  assets/guide_ko/(한국어 튜토리얼 이미지), tests/(테스트), export/(이 소스 묶음을 만드는 도구)와, 내보낼 때 만든
+  KO_MODIFICATIONS.diff(상류 src/와의 차이), SOURCE_TREE.md(구성과 출처), SOURCE_MANIFEST.json(파일 목록과 해시)이
+  들어 있습니다.
+- 상류 저장소: https://github.com/NTE-tools/NTE-Drive-Calculator (2026-11-20에 hxwd94666/NTE-Drive-Calculator에서 이전)
+  기준 커밋 5a9e554d1a126093a719fd3d23296108335f7a02 (버전 2.4.0, 2026-11-18). 상류의 태그 "2.4.0"은 이 커밋을 가리킵니다.
+  공식 2.4.0 실행 파일(NTE_Drive_Calc.exe, SHA-256 3376f0cd526ea4b376600d53f756f2131e51991fef4c9a8e2b7c6da2ccd5eb83)의
+  src.* 모듈 1,312개 전부가 이 커밋과 구조 일치합니다.
+- 원저작자: hxwd94666 및 NTE Drive Calc 기여자 (현재 NTE-tools에서 관리).
+  라이선스는 GNU AGPL-3.0(LICENSE.txt)이며, 구성 요소별 고지는 상류의 NOTICE를 그대로 따릅니다(NOTICE.txt).
+- 수정 날짜: 2026-12-18 (AGPL-3.0 §5(a)). 수정한 사람: LuinDe (https://github.com/LuinDe).
+  파일별 수정 내용은 아래 목록과 소스의 SOURCE_OFFER.md에, 상류와의 정확한 차이는 소스의 KO_MODIFICATIONS.diff에
+  있습니다.
+- 이 패치의 변경점:
+  - 게임 명칭과 설명을 한국어로 보여 주는 표시 계층 추가 (공식 명칭과 설명은 nanoka의 한국어 데이터)
+  - 한글·초성 검색
+  - 공유 이미지에서 MiSans에 없는 글자만 Windows의 맑은 고딕(Malgun Gothic)으로 그림 (한국어 화면에서는 각성 배지를
+    상류의 'N觉' 대신 'Lv.N'으로 표시)
+  - 처음 실행할 때 사용자가 언어를 고른 적이 없으면 한국어 화면을 한 번 선택하고, 설치 폴더의 한국어 언어 팩을
+    데이터 폴더와 맞춤
+  - 공식 업데이트를 자동으로 확인하지 않고(그래서 업데이트 창의 알림 옵션 두 개는 비활성화), 공식 업데이트를
+    시작하기 전에 확인 창 표시
+  - 게임 폴더 보호 (계산기가 설치하지 않은 게임 폴더 파일은 덮어쓰거나 지우지 않음)
+
+  게임 명칭·설명 표시와 한글 검색은 한국어(ko-KR) 화면에서만 켜집니다. 업데이트 규칙과 알림 옵션 비활성화, 게임
+  폴더 보호, 공유 이미지 글꼴 대체는 중국어(zh-CN) 화면에서도 적용됩니다. 시작할 때의 언어 팩 동기화와 설치 표시
+  파일(ko_patch\select_locale) 처리는 모든 언어에서 실행되지만, 사용자가 고른 언어는 바꾸지 않습니다. 한국어 화면은
+  사용자가 언어를 한 번도 고르지 않았을 때만 선택되므로, 중국어(zh-CN)를 고른 사용자는 중국어 화면을 그대로 씁니다.
+  UI 문구는 상류 형식의 언어 팩 config\locales\ko-KR.json으로 제공합니다 (실행 파일 밖의 JSON 파일).
+- 추가된 모듈 7개:
+  - src/i18n_display.py
+  - src/i18n_desc.py
+  - src/i18n_data_ko.py
+  - src/i18n_ko_texts.py
+  - src/i18n_search.py
+  - src/integrations/components/game_folder_guard.py
+  - src/integrations/components/known_component_hashes.py
+- 다시 컴파일한 상류 모듈 21개:
+  - src/domain/inventory/warehouse_filter.py
+  - src/domain/names/name_search.py
+  - src/features/inventory/warehouse/display/cards.py
+  - src/features/settings/updates/controller.py
+  - src/features/settings/updates/dialogs.py
+  - src/features/static_catalog/controller.py
+  - src/features/static_catalog/domain_pages/characters/page.py
+  - src/features/static_catalog/domain_pages/equipment/page.py
+  - src/features/static_catalog/domain_pages/forks/page.py
+  - src/features/static_catalog/domain_pages/mechanics/page.py
+  - src/features/static_catalog/domain_pages/monsters/page.py
+  - src/integrations/components/legacy_cleanup.py
+  - src/integrations/components/legacy_game_proxy.py
+  - src/integrations/components/native_files.py
+  - src/integrations/sharing/loadout_share_image.py
+  - src/integrations/sharing/practice_share_image.py
+  - src/services/components/upgrade_guide.py
+  - src/services/work_modes/runtime.py
+  - src/ui/app.py
+  - src/ui/controllers/native_plugin_deployment_ui.py
+  - src/ui/startup/application_runtime.py
+- 실행 파일은 공식 2.4.0 PyInstaller 패키지의 PYZ 아카이브에서 위 src.* 모듈만 교체·추가한 것이며, src가 아닌 PYZ 항목
+  1,576개와 그 밖의 아카이브 항목은 원본과 같습니다 (PE 체크섬만 재계산). 패치된 실행 파일의 SHA-256: 4ab9ab36babe51f0511f22ed59e0ff335b20d05740a4bac3a3f5004ec78c04dd
+  nte-core, 네이티브 컴포넌트, MiSans 글꼴, 공유 이미지 템플릿(NTEUID 아트워크)은 이 패치에 들어 있지 않으며,
+  공식 설치본의 파일이 그대로 쓰입니다.
+- 재현: CPython 3.11(빌드에는 3.11.15)로 소스의 맨 위 폴더에서 아래를 실행합니다.
+    python -I -B tools\rebuild_exe_l10n.py "<공식 NTE_Drive_Calc.exe>" src "<출력 폴더>\NTE_Drive_Calc.exe" --list-added
+  설치 파일은 tools\build_installer_ko240.py로 만듭니다. 이 스크립트가 입력(패치 실행 파일, ko-KR.json, 튜토리얼 이미지,
+  안내문, 공식 2.4.0 설치 폴더)을 확인하고 해시와 payload 폴더를 /D 정의로 넘겨 Inno Setup 6.7.3으로
+  installer\setup_240.iss를 컴파일합니다.
+- 생성·빌드 도구 (소스와 함께 제공):
+  - tools/gen_game_ko.py: src/i18n_data_ko.py와 src/i18n_desc.py를 생성
+  - tools/sweep_game_db.py: 게임 DB의 표시 문자열 수집 (입력은 상류 태그 2.4.0의 data/game_static.sqlite3와
+    data/role_catalog/game_static.sqlite3)
+  - tools/collect_component_hashes_240.py: src/integrations/components/known_component_hashes.py를 생성
+  - tools/rebuild_exe_l10n.py: PYZ 교체 도구 (NTE Drive Calc Global 저장소에서 가져옴, CPython 3.11에서 실행)
+  - tools/build_exe_ko240.py, tools/exe_gates_ko240.py: 실행 파일 빌드 제어와 검사
+  - tools/build_installer_ko240.py: 설치 파일 빌드(입력 확인, ISCC 컴파일, 두 번 컴파일해 같은지 확인)
+  - tools/frozen_tree.py: 상류 커밋의 src/에서 공식 실행 파일에 들어 있는 모듈만 골라 src/의 바탕을 만드는 도구
+  - l10n/tools/: UI 언어 팩 생성·검사 도구
+- 텍스트 출처 (게임 데이터 항목별 출처와 규칙은 data/game_ko/provenance.json에 기록했습니다):
+  - 공식 한국어 명칭과 설명은 nanoka(https://static.nanoka.cc/nte/1.5.4/)의 데이터입니다. 스킬 이름과 스킬 설명
+    문장, 각성, 공명, 재료는 nanoka에서만 가져오며, nanoka에 한국어가 없으면(예: Exe의 텍스트) 중국어 원문을 그대로
+    보여 줍니다. 각성과 돌파는 nanoka의 표기를 따릅니다 (觉醒 = 각성, 一觉 = Lv.1 각성, 突破 = 돌파). nanoka,
+    Global 2.3.7, KO 2.3.1 어디에도 없는 스킬 레벨 힌트 라벨 4개는 nanoka의 공식 단어로만 조합했습니다
+    (예: 「极轨终结」冷却时间 = 「울티메이트」 쿨타임).
+  - 게임 데이터는 nanoka에 없는 경우에만 NTE Drive Calc Global 2.3.7(그다음 KO 2.3.1)의 비공식 번역을 쓰며, 지금은
+    모두 Global 2.3.7의 번역입니다: 이름 82개, 용어집 glossary_240의 Global 용어 151개(능력치 62, 일반 용어 55,
+    심연 역·전후반 16, 연회 라벨 13, 품질 색 5)와 같은 용어집의 설명 라벨 2개, 스킬 레벨 힌트 라벨과 수치 템플릿
+    188개(그중 42개는 공식 명칭으로 갱신), 스킬 외 설명 67개(던전 30, 시즌 버프 13, 메커니즘 상수 12, 마녀의 축복 7,
+    아크 유형 적합 문구 5). 스킬 이름과 스킬 설명 문장, 각성, 공명, 재료에는 쓰지 않습니다.
+  - UI 언어 팩 ko-KR.json(메시지 10,900개)은 NTE Drive Calc Global 2.3.7과 KO 2.3.1의 한국어 번역(번역 메모리)을
+    바탕으로 합니다: 7,708개는 그 번역으로 채웠고(두 버전의 번역이 같은 것 7,131개, Global 2.3.7만 171개, KO
+    2.3.1만 406개), 3,192개는 2.4.0을 위해 새로 번역했습니다. 그 뒤 검토와 게임 데이터 명칭 맞춤으로 일부 문구를
+    고쳤습니다.
+- 게임 자료: Neverness To Everness / 异环의 명칭, 캐릭터, 아트워크, 텍스트 등의 권리는 각 권리자에게 있습니다.
+  이 패치는 공식과 관계없는 비공식 도구입니다.
+
+[中文摘要]
+对应源码（AGPL-3.0 第 5、6、13 条）：随发布附带的 NTE_Drive_Calc_2.4.0_KO_source.zip，以及
+https://github.com/LuinDe/NTE-Drive-Calc-KO 的标签 v2.4.0-ko（两者文件相同）。上游：https://github.com/NTE-tools/NTE-Drive-Calculator ，
+基准提交 5a9e554d1a126093a719fd3d23296108335f7a02（标签 2.4.0）。韩语补丁只在官方 2.4.0 可执行文件的 PYZ 中替换或新增
+上列 src.* 模块（新增 7 个、重新编译 21 个），其余组件与官方相同（仅重算 PE 校验和）。修改日期：2026-12-18。
+界面文本以上游格式的语言包 ko-KR.json 提供。官方韩语名称与说明来自 nanoka；技能名称与技能说明句、觉醒、共鸣和材料只用
+nanoka（nanoka 没有韩语时显示中文原文），觉醒与突破采用 nanoka 的写法（觉醒 = 각성，突破 = 돌파）。
+启动时的语言包同步与安装标记处理在所有界面语言下都会运行，但从不更改用户已选择的语言。原作者为 hxwd94666 及 NTE Drive Calc 贡献者。
+
+[English]
+Corresponding Source (AGPL-3.0 sections 5, 6 and 13): NTE_Drive_Calc_2.4.0_KO_source.zip, attached to the same release,
+and tag v2.4.0-ko of https://github.com/LuinDe/NTE-Drive-Calc-KO (the same files). Upstream:
+https://github.com/NTE-tools/NTE-Drive-Calculator, base commit 5a9e554d1a126093a719fd3d23296108335f7a02 (tag 2.4.0).
+The Korean patch recompiles 21 and adds 7 src.* modules inside the official 2.4.0 PYZ; everything else stays identical
+(only the PE checksum is recomputed). Modified on 2026-12-18. Reproduce with CPython 3.11 (3.11.15 was used):
+python -I -B tools\rebuild_exe_l10n.py "<official NTE_Drive_Calc.exe>" src "<output folder>\NTE_Drive_Calc.exe" --list-added
+The installer is built by tools\build_installer_ko240.py, which checks the inputs and passes the hashes and the payload
+folder as /D definitions to Inno Setup 6.7.3 to compile installer\setup_240.iss.

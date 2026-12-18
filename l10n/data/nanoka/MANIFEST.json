@@ -1,0 +1,320 @@
+{
+ "commit": "23fc5a71a1b1b102f2faf5a6af1c82af813185d0",
+ "files": {
+  "character.json": {
+   "bytes": 9468,
+   "sha256": "b7f30d4822076c1e79e8f51d9a8c7f0a1e7a62f0e81d89742f813630f6947680",
+   "url": "https://static.nanoka.cc/nte/1.5.4/character.json"
+  },
+  "ko/character/1003.json": {
+   "bytes": 64295,
+   "sha256": "8ac2dd8057cb9f846b1cc87b414770e2bf016c022a1e3ae32d671d1fc9300adf",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1003.json"
+  },
+  "ko/character/1004.json": {
+   "bytes": 84921,
+   "sha256": "840c72148d7495aa914bace2ad8b6cad38b62ee3de922d84d3a57a1f9634f769",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1004.json"
+  },
+  "ko/character/1008.json": {
+   "bytes": 72141,
+   "sha256": "d5772b1d41c337fe46e006b0445552c59e9f9252977974be1c587a410c0ec7a0",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1008.json"
+  },
+  "ko/character/1010.json": {
+   "bytes": 76177,
+   "sha256": "e207307b99b16402980f68192fe6992c2a9d4c6bf8f425317da6c860f3124f23",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1010.json"
+  },
+  "ko/character/1019.json": {
+   "bytes": 69152,
+   "sha256": "4cb23391def6c53d0b2c8fa3c67330441931342034ecf9d048d1e644e292a74c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1019.json"
+  },
+  "ko/character/1020.json": {
+   "bytes": 69609,
+   "sha256": "2e43b701ec09be953b8585baf31de5e0cec51f4047e22d97c72510242604570e",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1020.json"
+  },
+  "ko/character/1021.json": {
+   "bytes": 67966,
+   "sha256": "920c98e2bb50e593211d43dbf00b9052779672e2c580440d6fa83adc8945b3a2",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1021.json"
+  },
+  "ko/character/1023.json": {
+   "bytes": 74147,
+   "sha256": "fe6dddc228eb8415f05c4dcc163588e6394ae1d8d1b4c4bf427613905941ea54",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1023.json"
+  },
+  "ko/character/1025.json": {
+   "bytes": 76167,
+   "sha256": "4edcae60131488d3b0c66adc63a78c9afa8947875561471eb601e93cccba2a63",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1025.json"
+  },
+  "ko/character/1033.json": {
+   "bytes": 69489,
+   "sha256": "6d0463479d5e3299f6ad11cd36e85c698b962e119b2f0f37471d193b5d410d6a",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1033.json"
+  },
+  "ko/character/1036.json": {
+   "bytes": 115474,
+   "sha256": "70d45f9c441e73d02273b7fd4727e7a7a749124cea83c28b52a57b8ba4241c5c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1036.json"
+  },
+  "ko/character/1039.json": {
+   "bytes": 72705,
+   "sha256": "ea9d3b568eaca1db2a90ad3ea8a87a31d5d95890e43a3eeda9b6d25737cb16fe",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1039.json"
+  },
+  "ko/character/1042.json": {
+   "bytes": 114228,
+   "sha256": "97ef1ce8a09679c8dd84ef525837e48a8b6d34cb6339d6d3c748db6ab56c5341",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1042.json"
+  },
+  "ko/character/1046.json": {
+   "bytes": 52985,
+   "sha256": "cee29b8c30d95df923c21bf2cddc460371030fd4a22404cd35017cfd477fca24",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1046.json"
+  },
+  "ko/character/1051.json": {
+   "bytes": 46818,
+   "sha256": "b915790fcd85e7800bb8cc344cffb84a4bc11d74d3aecd92c531525a4c5bb54d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1051.json"
+  },
+  "ko/character/1052.json": {
+   "bytes": 74023,
+   "sha256": "b63ad09b0be554408df75d49685736249314bc50e492cc93625ab4f38757ffca",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1052.json"
+  },
+  "ko/character/1054.json": {
+   "bytes": 69508,
+   "sha256": "7c67d5056ff2144bd381b772ef518d6f08a7af1813218f1e3b7f651db7eaba03",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1054.json"
+  },
+  "ko/character/1055.json": {
+   "bytes": 73951,
+   "sha256": "9ddc45254b6c6086274577ffa0574a44a3d323df0f147bdb052b7fa6bcf88a95",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1055.json"
+  },
+  "ko/character/1057.json": {
+   "bytes": 89575,
+   "sha256": "d65a871bbba47348109a84ff88ef00f2b4d586e8e9c6cb9f42583e995f73a3a6",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1057.json"
+  },
+  "ko/character/1070.json": {
+   "bytes": 80030,
+   "sha256": "ded9090cf5ab9eb216fe84328d6ec9effd63aaf188cea7cd141d32c909632324",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1070.json"
+  },
+  "ko/character/1071.json": {
+   "bytes": 77668,
+   "sha256": "f212202c61ce2c2eb27a82b3d38b60566bac868f41063f2ddf8f643bad6c8521",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1071.json"
+  },
+  "ko/character/1072.json": {
+   "bytes": 102525,
+   "sha256": "f50bfde4b4a0828c5f2217d8c4ecc7240ffcafff0eeb896426fbdce7c443c761",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1072.json"
+  },
+  "ko/character/1073.json": {
+   "bytes": 89726,
+   "sha256": "1e6fbfa6bd19606b83e9e7ea0edfafd194f1e9df59b93e14388a47e447a3ceba",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1073.json"
+  },
+  "ko/character/1074.json": {
+   "bytes": 55432,
+   "sha256": "d7718e62c2700559423192c2c50931ff037be4430c6f72764934252977b58f89",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1074.json"
+  },
+  "ko/character/1075.json": {
+   "bytes": 87628,
+   "sha256": "9816b68fb685f10336e9dbd18ccb18d3b320a5f318a4f23c270a383382705363",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1075.json"
+  },
+  "ko/character/1076.json": {
+   "bytes": 94249,
+   "sha256": "2a113c7cfe86d5227807a26ab1602c2abcddd74c4d473e15aff28041bb2f1464",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1076.json"
+  },
+  "ko/character/1090.json": {
+   "bytes": 109694,
+   "sha256": "83ede6aef748193530947e005b9699691d1576edd8991c83f17a0788d9909c92",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/character/1090.json"
+  },
+  "ko/console.json": {
+   "bytes": 82798,
+   "sha256": "47d8d575bc83de1d1405da4090b43fac889ef0aec49bcea60cde5f7eda99935a",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/console.json"
+  },
+  "ko/item.json": {
+   "bytes": 1741523,
+   "sha256": "452d9addac7f4fb627b4b8cc1ecff81d44c2f430f9115b8d05305b16ebdeef30",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/item.json"
+  },
+  "ko/weapon/fork_Arachne.json": {
+   "bytes": 6199,
+   "sha256": "85b2ba8421c7fd83f971833227d9993aa862408fa18399e8cbc29ec421c479a5",
+   "url": "https://static.nanoka.cc/nte/1.5.4/ko/weapon/fork_Arachne.json"
+  },
+  "weapon.json": {
+   "bytes": 21327,
+   "sha256": "e1168ad44f0509cd5177a11bf3f6cbcba21e39ef0be437269a5358e689fa1c72",
+   "url": "https://static.nanoka.cc/nte/1.5.4/weapon.json"
+  },
+  "zh/character/1003.json": {
+   "bytes": 60973,
+   "sha256": "a48f849cd9caad8560dce0de68029fbd7fef4c88565483b5ccb5e096ca703f5b",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1003.json"
+  },
+  "zh/character/1004.json": {
+   "bytes": 79747,
+   "sha256": "0c51ada42fdb4d807e178af732c8acf069166401c69eeb5b4348f0080db658fa",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1004.json"
+  },
+  "zh/character/1008.json": {
+   "bytes": 67940,
+   "sha256": "19353a15188a2a460c5d4f77630538176805e1ebec511943d5044fb19e258d45",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1008.json"
+  },
+  "zh/character/1010.json": {
+   "bytes": 71552,
+   "sha256": "3aa475e1299e10863bc0f24927bbdabf71c235c912ebacbbb8d9339f1a8aba4f",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1010.json"
+  },
+  "zh/character/1019.json": {
+   "bytes": 65901,
+   "sha256": "dd345a36675067faf64eb7289a99592041709d34463f6d63a587872b95b5f8c3",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1019.json"
+  },
+  "zh/character/1020.json": {
+   "bytes": 65040,
+   "sha256": "2832637f4b3f18f56e2befa35860e0d89703eaae3e8ad7e7689812400b81636a",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1020.json"
+  },
+  "zh/character/1021.json": {
+   "bytes": 61336,
+   "sha256": "08a7e3f3930786b14551e9940bb48ea52a8175f1cfeb1b1e1b18b51a9795c348",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1021.json"
+  },
+  "zh/character/1023.json": {
+   "bytes": 69474,
+   "sha256": "81bab5cd9a467f883aea8705bccd457ab11208c25c26910cb1b9004c8dbdc8b5",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1023.json"
+  },
+  "zh/character/1025.json": {
+   "bytes": 70248,
+   "sha256": "2b87ee2a44fe6bd89040b99753e941926dd6d8b5e0fbf24fb24a89ef63b0cd93",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1025.json"
+  },
+  "zh/character/1033.json": {
+   "bytes": 63569,
+   "sha256": "b5489e24d97dafb0649e29e2d1985e96448bcd42216de68dc0ca562661218b9d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1033.json"
+  },
+  "zh/character/1036.json": {
+   "bytes": 99564,
+   "sha256": "f9fd49218108ea52d07b0ffa1e2f98bf281509fc6772355cebf2f1630722935d",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1036.json"
+  },
+  "zh/character/1039.json": {
+   "bytes": 69024,
+   "sha256": "7dead4ee0fa645a3e7d7c0a6cb9c1fa8823b31341a12c1c15ddca35ce50fb5cc",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1039.json"
+  },
+  "zh/character/1042.json": {
+   "bytes": 100231,
+   "sha256": "df9c92a80f20e71e1b1a937a2ee142cec02e4c4238e9f4f746661406b56da66a",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1042.json"
+  },
+  "zh/character/1046.json": {
+   "bytes": 51014,
+   "sha256": "227eb1dada17c9f565fbd2e733e5b9eba7fa4069b05211285e27649323165920",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1046.json"
+  },
+  "zh/character/1051.json": {
+   "bytes": 45299,
+   "sha256": "9c292eaf3897a57ab0fcf943f8751b1be3e5d28517adec78a5a35189ec6e11b0",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1051.json"
+  },
+  "zh/character/1052.json": {
+   "bytes": 68869,
+   "sha256": "14a23b24cc13b8fcc0b6435b3210af85bb1e2f131157f0f3451293c0bf981d6c",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1052.json"
+  },
+  "zh/character/1054.json": {
+   "bytes": 64216,
+   "sha256": "b5a9d889f4c949314ea61e517ca7b691ec213982d20c2a58da3f0442acc879cb",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1054.json"
+  },
+  "zh/character/1055.json": {
+   "bytes": 67101,
+   "sha256": "d383773b1c7149b5f525f95a7d5b584a47bfcd2c762a7e308948e7c6af716e36",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1055.json"
+  },
+  "zh/character/1057.json": {
+   "bytes": 79957,
+   "sha256": "6c79b888fa089843ee6a1619bd472464bec2c1d5428c2097a44b9745e02b04de",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1057.json"
+  },
+  "zh/character/1070.json": {
+   "bytes": 71729,
+   "sha256": "ed266f6df64ecd55621d76c923c2443648e318986e49836447a533d4816cee3a",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1070.json"
+  },
+  "zh/character/1071.json": {
+   "bytes": 69401,
+   "sha256": "4cb043f60ba1cb2529398bec4fac8b29891bfef1f279879a0ad9f873c45a4247",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1071.json"
+  },
+  "zh/character/1072.json": {
+   "bytes": 90225,
+   "sha256": "e6d5e7682a43258d915f16dee0812e0166960fdea640d75b650941e26f8a9634",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1072.json"
+  },
+  "zh/character/1073.json": {
+   "bytes": 79731,
+   "sha256": "46974b93a8d0c35d1e119cf472458e53e5399669493efa9272621b43e9df49ef",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1073.json"
+  },
+  "zh/character/1074.json": {
+   "bytes": 54801,
+   "sha256": "c10a544c8165af75755c46bc4e61bbe81f6fa796bece69903bfe40f16b7cb5da",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1074.json"
+  },
+  "zh/character/1075.json": {
+   "bytes": 79593,
+   "sha256": "a463ffac04ed96703fd5efd2aadbcba7a4a36dc4fb28486228cbfeaca89fac99",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1075.json"
+  },
+  "zh/character/1076.json": {
+   "bytes": 85445,
+   "sha256": "d38a6ed6361b5db93d90413325f3f8847b9de9440b1ca9cbb5b092cebc37543b",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1076.json"
+  },
+  "zh/character/1090.json": {
+   "bytes": 99193,
+   "sha256": "72cbf8ffa1170fb72d63eb276e779f30f954eff88e0489995d01f979cebcbb66",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/character/1090.json"
+  },
+  "zh/console.json": {
+   "bytes": 82276,
+   "sha256": "761a75aa6e25d369674b8245fc7afa95cc5ef015dd7beb5d03b24d3df7922566",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/console.json"
+  },
+  "zh/item.json": {
+   "bytes": 1611768,
+   "sha256": "4d71a87cb92c53e8ae83c16005ec274d1287c0b5a724adbf8e702b927f0ebf32",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/item.json"
+  },
+  "zh/weapon/fork_Arachne.json": {
+   "bytes": 6181,
+   "sha256": "5aea50bccfdeabec013f8f65050e7e0d6c3d38432bd150f0e2da6d0dcac11d95",
+   "url": "https://static.nanoka.cc/nte/1.5.4/zh/weapon/fork_Arachne.json"
+  }
+ },
+ "not_included": {
+  "names_zh_ko.json": "tools/nanoka_names.py output: the official zh -> ko name pairs it extracts from the files above"
+ },
+ "purpose": "the nanoka 1.5.4 JSON files that l10n/tools (nanoka_names.py, build_glossary.py) and tools/gen_game_ko.py read from l10n-240/data/nanoka/1.5.4; third-party data with unknown redistribution terms, so not published: fetch each from its url and check its bytes and sha256 (those of the copies saved in the l10n-240 commit named here)",
+ "source": "https://nte.nanoka.cc/ data host https://static.nanoka.cc/nte/1.5.4/ (JSON only)"
+}
